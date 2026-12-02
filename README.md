@@ -1,58 +1,59 @@
-# Smart Ratings: An AU-NZ Longsword – Probabilistic Strength & Seeding Model using HEMA Ratings Data
+# Smart Ratings: AU/NZ HEMA strength and seeding
 
-This dashboard transforms raw HEMA Ratings competition data into a probabilistic performance model designed to estimate *true competitive strength* beyond raw rating values.
+A single-page tool that re-ranks Australian and New Zealand HEMA fencers using the published [HEMA Ratings](https://hemaratings.com) data, with the uncertainty in each rating taken into account. It is meant for local seeding and near-term match prediction, where the published rating alone can mislead: a fencer with few results has a rating that looks precise but is not.
 
-## What the table shows
+**Open `index.html`** (or the hosted copy of it). No build step, no dependencies.
 
-Each row represents a fencer ranked by **estimated skill strength**, not their published rating.
+## What you can see
 
-Key columns:
+**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, and an **Overall (Big 3)** view that combines Longsword, Rapier and Sabre into one cross-weapon estimate.
 
-* **Rank**: Ordering by inferred skill (highest to lowest).
-* **Tier**: Quantile-based grouping of athletes into 6 performance bands.
-* **Athlete / Club**: Identity metadata from HEMA Ratings.
-* **Rating**: Published rating value from the source system.
-* **Skill**: Bayesian-adjusted estimate of true strength.
-* **Uncertainty (σ)**: Model uncertainty in skill estimate.
-* **Win %**: Expected win probability against the population mean.
+**Modes** (the same data, four lenses):
 
-Tier labels include subtle intra-tier grading (+ / blank / -), indicating relative position within each tier band.
+| Mode | Use it for | What it does |
+|---|---|---|
+| Raw | Checking the source | Published rating only, no adjustment. |
+| Seeding | Seeding a tournament | Cautious. Discounts uncertain ratings (rating minus 0.75 x RD), so a fencer must show reliability to rank high. |
+| Leaderboard | A balanced ranking | Pulls uncertain ratings toward the local median without discounting or inflating anyone. |
+| Rising Stars | Spotting emerging talent | Gives uncertain improvers below the field average a bounded upside bonus, and removes established fencers so the list is not just the existing elite. Compared against #1 by default. |
 
----
+**Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
 
-## Methodology
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference). `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or `threeWeapon`.
 
-The system combines **Glicko-style rating principles** with a lightweight Bayesian adjustment to account for confidence in each rating.
+## Method in brief
 
-### 1. Bayesian Skill Adjustment
+- The source confidence value is read as a Glicko-2 rating deviation (RD): lower means more trusted.
+- Win probability against a reference uses a normal CDF on the rating difference with both sides' uncertainty combined.
+- Overall view: each weapon's rating is weighted by inverse variance, where the variance is the rating's RD squared plus a per-weapon term (`WEAPON_SIGMA` in `index.html`, currently Longsword 40, Rapier 55, Sabre 60) for how well that weapon predicts general strength. Those three values are hand-set, not yet calibrated against results.
+- Tiers are quantile-based over the fencers currently shown.
+- Modes are analytical lenses on the published ratings. They do not replace the underlying Glicko-2 rating.
 
-Each fencer’s observed rating is adjusted toward the population mean:
+## Architecture
 
-* Players with higher confidence retain more of their raw rating.
-* Players with lower confidence regress more strongly toward the mean.
+```
+browser (index.html)  ->  Cloudflare Worker (worker.js)  ->  hemaratings.com
+```
 
-This produces a more stable estimate of true ability, reducing volatility from small sample sizes.
+hemaratings.com has no public API and does not allow cross-origin requests, so `worker.js` fetches `periods/details/?ratingsetid=N`, parses the table and returns JSON with CORS enabled (5 minute cache). The page filters the result to Australia and New Zealand.
 
-### 2. Uncertainty Model (σ)
+Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `9` (sidesword). Anything else returns 400.
 
-Uncertainty is inversely related to confidence:
+## Run and deploy
 
-* High confidence → low σ (stable estimate)
-* Low confidence → high σ (uncertain estimate)
+- **Page:** serve or open `index.html`. Set `CONFIG.dataUrl` near the top of the script to your worker URL.
+- **Worker:** create a Cloudflare Worker, paste in `worker.js`, deploy (for example with `wrangler deploy`). It needs no secrets or bindings.
 
-### 3. Win Probability
+## Limitations
 
-Win probability is derived using a logistic-style comparison between a fencer’s skill and the population mean skill.
+- Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
+- Shows the current rating period only. There is no history.
+- Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
+- Rising Stars and Overall involve judgement calls (bonus size, `WEAPON_SIGMA`). Treat them as aids to seeding discussion, not official rankings.
+- Not affiliated with HEMA Ratings or the AHFL.
 
----
+## Repository layout
 
-## Purpose
-
-The goal is not only ranking fencers, but identifying:
-
-* true underlying strength
-* hidden performance clusters
-* relative competitiveness within tiers
-* likely match outcomes beyond raw rating comparison
-
-This enables more informed seeding, matchup analysis, and identification of underrated or overperforming athletes within the AU/NZ competitive fencing ecosystem.
+- `index.html` - the app
+- `worker.js` - data proxy
+- `RapierIndex.html`, `RapierDaggerIndex.html`, `SabreIndex.html`, `SideswordIndex.html` - redirects from the old per-weapon pages to `index.html`

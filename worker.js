@@ -15,7 +15,15 @@ export default {
     }
 
     try {
-      const url = "https://hemaratings.com/periods/details/?ratingsetid=1";
+      // Weapon selection: ?ratingsetid=1 (longsword), 3 (sabre), 4 (rapier & dagger), 5 (rapier), 9 (sidesword).
+      const ratingsetId = new URL(request.url).searchParams.get("ratingsetid") || "1";
+      if (!ALLOWED_RATINGSETS.has(ratingsetId)) {
+        return json(
+          { error: "Unknown ratingsetid. Use one of: " + [...ALLOWED_RATINGSETS].join(", ") },
+          400
+        );
+      }
+      const url = `https://hemaratings.com/periods/details/?ratingsetid=${ratingsetId}`;
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
@@ -104,6 +112,8 @@ export default {
     }
   },
 };
+
+const ALLOWED_RATINGSETS = new Set(["1", "3", "4", "5", "9"]);
 
 function parsePlayers(html) {
   const players = [];
