@@ -53,7 +53,8 @@ tr.nobase td{color:#7d8590;}
   <button data-set="4" onclick="setRatingset(4)">Rapier & Dagger</button>
   <button data-set="3" onclick="setRatingset(3)">Sabre</button>
   <button data-set="9" onclick="setRatingset(9)">Sidesword</button>
-  <button data-set="threeWeapon" onclick="setRatingsetGroup('threeWeapon')">Overall (Big 3)</button>
+  <button data-set="threeWeapon" onclick="setRatingsetGroup('threeWeapon')">Big 3</button>
+  <button data-set="overall" onclick="setRatingsetGroup('overall')">Overall (all weapons)</button>
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
@@ -161,7 +162,7 @@ tr.nobase td{color:#7d8590;}
       <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
         <li>  Uses a heatmap, scaled to the fencers currently shown, to make relative strength across the displayed list easier to compare at a glance.</li>
           <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
-            <li>The Overall view combines an athlete's Longsword, Rapier, and Sabre ratings into a single cross-weapon estimate, weighted by each rating's reliability.</li>
+            <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
 </ul>
 </details>
 
@@ -178,16 +179,18 @@ let currentRatingset = 1;
 let currentGroup = null;
 
 const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword"};
+// Multi-division categories (divisions are in WEAPON_GROUPS). "threeWeapon" is the Big 3 key used by existing links.
+const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "Overall (all weapons)"};
 const MODES = ["raw", "conservative", "balanced", "optimistic"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon>&m=<mode>&r=<reference>
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>
 let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   currentView = q.get("v") === "ytd" ? "ytd" : "current";
   const w = q.get("w");
-  if (w === "threeWeapon") currentGroup = "threeWeapon";
+  if (GROUP_NAMES[w]) currentGroup = w;
   else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
   const m = q.get("m");
   if (MODES.includes(m)) document.getElementById("mode").value = m;
@@ -208,8 +211,8 @@ function writeHash() {
 }
 
 function updateTitle() {
-  const name = currentGroup === "threeWeapon"
-    ? "Overall (Longsword, Rapier, Sabre)"
+  const name = currentGroup
+    ? GROUP_NAMES[currentGroup]
     : (WEAPON_NAMES[currentRatingset] || "Unknown");
   const modeText = currentView === "ytd" ? "Year to date" : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
@@ -313,15 +316,14 @@ updateTitle();
   };
 
    const WEAPON_GROUPS = {
-  threeWeapon: [1, 5, 3] // longsword, rapier, sabre
+  threeWeapon: [1, 5, 3],      // Big 3: longsword, rapier, sabre
+  overall: [1, 5, 4, 3, 9]     // all available: longsword, rapier, rapier & dagger, sabre, sidesword
 };
-  const WEAPON_SIGMA = {
-  // Estimated 2026-12-02 from worldwide fencers rated in 2+ of these weapons
-  // (spread between a fencer's weapon ratings beyond what RD explains). Rapier is the least certain.
-  1: 90, // longsword
-  5: 90, // rapier
-  3: 60  // sabre
-};
+  // Big 3 and Overall = average of a fencer's best OVERALL_BEST_N ratings; only fencers rated in at least that many divisions are listed.
+  const OVERALL_BEST_N = 3;
+  // Added for each division beyond OVERALL_BEST_N, to reward fencing more divisions (chosen by Nelson, 2026-12-02).
+  // Only Overall can reach it: Big 3 has exactly 3 divisions.
+  const EXTRA_DIVISION_BONUS = 50;
 
   const dom = {
     tbody: document.getElementById("b"),
@@ -628,53 +630,41 @@ return { ...p, skill, sigma, change };
       };
     },
 
+    // Big 3 / Overall: average of each fencer's best OVERALL_BEST_N division ratings, plus EXTRA_DIVISION_BONUS
+    // for each further division. Fencers rated in fewer divisions are left out.
+    // Uncertainty is the SD of the best-N average (RDs treated as independent); the bonus adds none.
     aggregateMultiWeapon(players) {
   const map = new Map();
 
   for (const p of players) {
-    const key = p.athlete;
-
-    const sigmaW = WEAPON_SIGMA[p.weapon] ?? 50;
-    const sigmaObs = Math.max(p.confidence || 50, 1);
-
-    const variance = sigmaObs * sigmaObs + sigmaW * sigmaW;
-
-    if (!map.has(key)) {
-      map.set(key, {
-        athlete: p.athlete,
-        club: p.club,
-        nationality: p.nationality,
-        _r: [],
-        _v: []
-      });
+    if (!map.has(p.athlete)) {
+      map.set(p.athlete, { athlete: p.athlete, club: p.club, nationality: p.nationality, byWeapon: new Map() });
     }
-
-    const entry = map.get(key);
-    entry._r.push(p.rating || 0);
-    entry._v.push(variance);
+    const entry = map.get(p.athlete);
+    const prev = entry.byWeapon.get(p.weapon);
+    // One rating per division; if a name appears twice in a division, keep the higher rating.
+    if (!prev || (p.rating || 0) > (prev.rating || 0)) entry.byWeapon.set(p.weapon, p);
   }
 
-  return Array.from(map.values()).map(p => {
-    let num = 0;
-    let den = 0;
-
-    for (let i = 0; i < p._r.length; i++) {
-      const w = 1 / p._v[i];
-      num += p._r[i] * w;
-      den += w;
-    }
-
-    const theta = num / den;
-    const posteriorVar = 1 / den;
-
-    return {
-      athlete: p.athlete,
-      club: p.club,
-      nationality: p.nationality,
-      rating: theta,
-      confidence: Math.sqrt(posteriorVar)
-    };
-  });
+  return Array.from(map.values())
+    .filter(e => e.byWeapon.size >= OVERALL_BEST_N)
+    .map(e => {
+      const best = [...e.byWeapon.values()]
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+        .slice(0, OVERALL_BEST_N);
+      const n = best.length;
+      const extra = e.byWeapon.size - OVERALL_BEST_N;
+      const rating = best.reduce((s, p) => s + (p.rating || 0), 0) / n + EXTRA_DIVISION_BONUS * extra;
+      const variance = best.reduce((s, p) => s + Math.max(p.confidence || 50, 1) ** 2, 0) / (n * n);
+      return {
+        athlete: e.athlete,
+        club: e.club,
+        nationality: e.nationality,
+        rating,
+        confidence: Math.sqrt(variance),
+        divisions: e.byWeapon.size
+      };
+    });
 },
 
     normName(s) {
@@ -687,7 +677,7 @@ return { ...p, skill, sigma, change };
       if (!B || !B.weapons) return null;
       const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
       const current = new Map(this.rawRows.map(r => [r.weapon + "|" + this.normName(r.athlete), r]));
-      const baseRows = [], nowRows = [], baseNames = new Set();
+      const baseRows = [], nowRows = [];
       for (const id of ids) {
         for (const b of (B.weapons[id] || [])) {
           const key = id + "|" + this.normName(b.n);
@@ -696,7 +686,6 @@ return { ...p, skill, sigma, change };
           const conf = c.confidence || 100;
           baseRows.push({ athlete: c.athlete, club: c.club || "", rating: b.r, confidence: conf, weapon: id });
           nowRows.push({ athlete: c.athlete, club: c.club || "", rating: c.rating, confidence: conf, weapon: id });
-          baseNames.add(this.normName(b.n));
         }
       }
       const base = currentGroup ? this.aggregateMultiWeapon(baseRows) : baseRows;
@@ -705,10 +694,11 @@ return { ...p, skill, sigma, change };
         const n = now.get(this.normName(b.athlete));
         return { athlete: b.athlete, club: n.club || b.club, start: b.rating, now: n.rating, change: n.rating - b.rating };
       }).sort((a, b) => b.change - a.change);
+      const rankedNames = new Set(ranked.map(r => this.normName(r.athlete)));
       const seen = new Set();
       const noBase = this.players.filter(p => {
         const k = this.normName(p.athlete);
-        if (baseNames.has(k) || seen.has(k)) return false;
+        if (rankedNames.has(k) || seen.has(k)) return false;
         seen.add(k); return true;
       });
       return { ranked, noBase };
@@ -724,7 +714,7 @@ return { ...p, skill, sigma, change };
       const label = window.BASELINE.label || "1 January";
       hint.textContent = `Change in published rating since ${label}, same weapon like for like. ` +
         `Big swings for fencers with few events are partly noise. ` +
-        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating are listed after the ranked fencers.` : "");
+        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating${currentGroup ? ` (or baselines in fewer than ${OVERALL_BEST_N} divisions)` : ""} are listed after the ranked fencers.` : "");
       const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
         `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.change)}</td></tr>`);
@@ -766,7 +756,8 @@ return { ...p, skill, sigma, change };
       ? WEAPON_GROUPS[currentGroup]
       : [currentRatingset];
 
-    for (const id of ids) {
+    // Fetch the divisions in parallel (Overall needs all five).
+    const lists = await Promise.all(ids.map(async id => {
       const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}`);
 
       if (!res.ok) {
@@ -776,8 +767,9 @@ return { ...p, skill, sigma, change };
       const data = await res.json();
 
       data.forEach(p => p.weapon = id);
-      players.push(...data);
-    }
+      return data;
+    }));
+    lists.forEach(data => players.push(...data));
 
   } catch (err) {
     console.error("Failed to load player data:", err);

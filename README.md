@@ -6,7 +6,7 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 ## What you can see
 
-**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, and an **Overall (Big 3)** view that combines Longsword, Rapier and Sabre into one cross-weapon estimate.
+**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, and two categories for fencers who compete across divisions: **Big 3** (Longsword, Rapier and Sabre; fencers active in all three) and **Overall** (all five divisions; fencers active in at least 3). Both start from a fencer's best 3 ratings; Overall adds a bonus for each further division.
 
 **Modes** (the same data, four lenses):
 
@@ -19,17 +19,17 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 **Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
 
-**Year to date:** the *View* switch shows each fencer's change in published rating since the 1 January baseline, ranked by gain (for the Overall view, the combined rating). It compares the same weapon like for like, so a fencer who took up a new weapon this year is not credited for it. Fencers with no baseline rating are listed after the ranked fencers. Swings for fencers with few events are partly noise.
+**Year to date:** the *View* switch shows each fencer's change in published rating since the 1 January baseline, ranked by gain (for Big 3 and Overall, the best-3 score). It compares the same weapon like for like, so a fencer who took up a new weapon this year is not credited for it. Fencers with no baseline rating (for Big 3 and Overall, baselines in fewer than 3 divisions) are listed after the ranked fencers. Swings for fencers with few events are partly noise.
 
 The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
 
-**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or `threeWeapon`.
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
 ## Method in brief
 
 - The source confidence value is read as a Glicko-2 rating deviation (RD): lower means more trusted.
 - Win probability against a reference uses a normal CDF on the rating difference with both sides' uncertainty combined.
-- Overall view: each weapon's rating is weighted by inverse variance, where the variance is the rating's RD squared plus a per-weapon term (`WEAPON_SIGMA` in `index.html`, currently Longsword 90, Rapier 90, Sabre 60) for how well that weapon predicts general strength. The values were estimated from worldwide fencers rated in two or more of the three weapons: how far apart a fencer's weapon ratings are, beyond what their RDs explain. Rapier's value is the least certain. They have not been tested against match results, and the view assumes the three weapons share one rating scale, although for the same fencer longsword ratings currently run higher than rapier and sabre.
+- Big 3 and Overall: meant to commend fencers who compete, and win, across several divisions, and to encourage entering more of them. Big 3 needs a rating in all of Longsword, Rapier and Sabre; Overall needs ratings in at least 3 of the five divisions. Only active fencers (competed in the last 24 months) have ratings in the data, so Big 3 fencers are active in all three. In both, the score is the average of the best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3 (up to +100 for all five), to reward fencing more divisions; in Year to date this bonus is the same at both ends and cancels out. A standout result in one division counts for a third of the score, so a fencer much stronger in one division than the others ranks below an even all-rounder. Its uncertainty is that of the average of those 3 ratings. Longsword ratings tend to run higher than other divisions for the same fencer, because it is most fencers' main weapon; this is treated as real skill, not corrected.
 - Tiers are quantile-based over the fencers currently shown.
 - Modes are analytical lenses on the published ratings. They do not replace the underlying Glicko-2 rating.
 
@@ -53,7 +53,7 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 - Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
 - Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The baseline holds fencers active in December 2025, so new or returning fencers appear as having no baseline. Fencers who have since gone inactive (no competition in 24 months) drop out, because the live data lists active fencers only.
 - Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
-- Rising Stars and Overall involve judgement calls (bonus size, `WEAPON_SIGMA`). Treat them as aids to seeding discussion, not official rankings.
+- Rising Stars and Overall involve judgement calls (bonus size; for Big 3 and Overall, which divisions count, the best-3 rule and the 50-point division bonus). Treat them as aids to seeding discussion, not official rankings.
 - Not affiliated with HEMA Ratings or the AHFL.
 
 ## Repository layout
