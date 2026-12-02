@@ -116,6 +116,7 @@ tr.nobase td{color:#7d8590;}
 <th scope="col" title="Estimated strength for the selected mode. Same scale as the published rating.">Skill</th>
 <th scope="col" title="How uncertain the estimate is. Lower means more reliable (rating deviation).">Uncertainty</th>
 <th scope="col" id="winPctHeader" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">Vs Median <span class="help" aria-hidden="true">?</span></th>
+<th scope="col" id="spreadHeader" hidden title="Best rating minus 3rd-best rating, in points: low means similar strength across divisions (generalist), high means much stronger in one (specialist). Labels split the fencers listed here into thirds. Does not affect the score.">Spread</th>
 </tr>
 </thead>
 
@@ -182,6 +183,7 @@ tr.nobase td{color:#7d8590;}
           <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
             <li>The Season view shows this season's high performers by the difficulty of the matches they won, as a measure alongside placings points. For each division it uses bouts at Australian and New Zealand events since 1 January. A fencer's season performance is the rating level their results show against the opponents they actually fenced, each judged by that opponent's published rating, so beating strong fencers counts for much more than beating weak ones. Every record also counts four assumed draws against a median fencer, so a handful of bouts cannot produce an extreme result. Fencers need at least 10 bouts to be listed; those with bouts at only one event are marked provisional, and Rapier &amp; Dagger is provisional as a whole this season because it had few events.</li>
             <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
+            <li>The Spread column (Big 3 and Overall only) shows how specialised a fencer is: their best rating minus their 3rd-best, in points. A low spread means similar strength across divisions; a high one means much stronger in one. The label splits the fencers listed into thirds: Generalist (lowest third), Balanced, Specialist (highest third). It is descriptive only and does not change the score or rank.</li>
 </ul>
 </details>
 
@@ -558,8 +560,13 @@ return { ...p, skill, sigma, change };
       dom.summaryNote.textContent = `${preset.label} is a curated analytical lens on the same published rating base.`;
     },
 
-    renderTable(sorted, tierMap, gradeMap, heat, winProb) {
+    spreadLabel(spread, cuts) {
+      return spread < cuts[0] ? "Generalist" : spread < cuts[1] ? "Balanced" : "Specialist";
+    },
+
+    renderTable(sorted, tierMap, gradeMap, heat, winProb, spreadCuts) {
       dom.tbody.innerHTML = "";
+      document.getElementById("spreadHeader").hidden = !spreadCuts;
       sorted.forEach((p, i) => {
         const tier = tierMap.get(p.athlete);
         const grade = gradeMap.get(p.athlete);
@@ -574,7 +581,8 @@ return { ...p, skill, sigma, change };
           `<td>${labels.formatChange(p.change ?? 0)}</td>` +
           `<td>${(p.skill ?? 0).toFixed(2)}</td>` +
           `<td>${(p.sigma ?? 0).toFixed(1)}</td>` +
-          `<td>${(winProb(p.skill, p.sigma) * 100).toFixed(1)}%</td>`;
+          `<td>${(winProb(p.skill, p.sigma) * 100).toFixed(1)}%</td>` +
+          (spreadCuts ? `<td>${Math.round(p.spread ?? 0)} <span class="muted">${this.spreadLabel(p.spread ?? 0, spreadCuts)}</span></td>` : "");
         dom.tbody.appendChild(tr);
       });
     },
@@ -585,7 +593,7 @@ return { ...p, skill, sigma, change };
       dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">?</span>`;
       dom.winPctHeader.title = `Chance of beating the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent, using displayed skill and combined uncertainty.`;
       this.renderSummary(state, derived);
-      this.renderTable(derived.sorted, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb);
+      this.renderTable(derived.sorted, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb, derived.spreadCuts);
     }
   };
 
@@ -650,7 +658,8 @@ return { ...p, skill, sigma, change };
         averageChange,
         maxAbsChange,
         top16DifferenceCount,
-        top16MaxRd
+        top16MaxRd,
+        spreadCuts: currentGroup ? this.spreadCuts : null
       };
     },
 
@@ -686,7 +695,9 @@ return { ...p, skill, sigma, change };
         nationality: e.nationality,
         rating,
         confidence: Math.sqrt(variance),
-        divisions: e.byWeapon.size
+        divisions: e.byWeapon.size,
+        // Specialist/generalist spread: best rating minus the Nth-best (descriptive only, not part of the score).
+        spread: (best[0].rating || 0) - (best[n - 1].rating || 0)
       };
     });
 },
@@ -838,8 +849,14 @@ return { ...p, skill, sigma, change };
   this.players = players.filter(p => this.isAUorNZ(p.nationality));
   this.rawRows = this.players.slice(); // per-weapon rows, before any Overall aggregation
 
+  this.spreadCuts = null;
   if (currentGroup) {
     this.players = this.aggregateMultiWeapon(this.players);
+    // Generalist / Balanced / Specialist = lowest / middle / highest third of spreads among fencers listed.
+    const spreads = this.players.map(p => p.spread).sort((a, b) => a - b);
+    if (spreads.length) {
+      this.spreadCuts = [spreads[Math.floor(spreads.length / 3)], spreads[Math.floor(2 * spreads.length / 3)]];
+    }
   }
 
   if (!this.players.length) {
