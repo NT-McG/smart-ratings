@@ -127,6 +127,7 @@ tr.nobase td{color:#7d8590;}
 </div>
 
 <div id="risingView" hidden>
+  <h3 id="risingMainTitle">Climbing from outside the top 16</h3>
   <p class="hint" id="risingHint"></p>
   <div class="tablewrap">
   <table>
@@ -140,6 +141,22 @@ tr.nobase td{color:#7d8590;}
       <th scope="col" title="AU/NZ rank in this weapon on 1 January, and now.">AU/NZ rank</th>
     </tr></thead>
     <tbody id="risingBody"></tbody>
+  </table>
+  </div>
+  <h3 id="risingTopTitle">Already in the top 16 on 1 Jan</h3>
+  <p class="hint" id="risingTopHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by rating change since 1 January.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
+      <th scope="col" title="Published rating now.">Now</th>
+      <th scope="col" title="Now minus 1 Jan.">Change</th>
+      <th scope="col" title="AU/NZ rank in this weapon on 1 January, and now.">AU/NZ rank</th>
+    </tr></thead>
+    <tbody id="risingTopBody"></tbody>
   </table>
   </div>
   <h3>New this year</h3>
@@ -204,7 +221,7 @@ tr.nobase td{color:#7d8590;}
   
 <li>Seeding discounts uncertain ratings to produce a more cautious ordering, and reduces displayed uncertainty (σ) to the residual left over after that discount, so seed order and win% broadly agree.</li>
   <li>Leaderboard pulls uncertain ratings toward the local median, tempering extreme uncertain placements without inflating or discounting anyone.</li>
-<li>The Rising Stars view shows emerging talent in one weapon: fencers who were outside the AU/NZ top 16 on 1 January, ranked by the published rating they have gained since, with their AU/NZ rank then and now. Below it, "New this year" lists the highest-rated fencers with no 1 January rating in that weapon (newly rated, new to the weapon, or back after more than 24 months away). Big gains from few events are partly noise.</li>
+<li>The Rising Stars view shows emerging talent in one weapon: fencers who were outside the AU/NZ top 16 on 1 January, ranked by the published rating they have gained since, with their AU/NZ rank then and now. The fencers who were already in the top 16 have their own section below, ranked by rating change (gains and losses). "New this year" lists the highest-rated fencers with no 1 January rating in that weapon (newly rated, new to the weapon, or back after more than 24 months away). Big gains from few events are partly noise.</li>
 <li>Change shows how far the displayed skill moves from the published rating.</li>
 <li>The "Vs [Reference]" column estimates the chance of beating a synthetic reference fencer from the selected comparison pool (median field, mean field, top 16, or #1), using both displayed skill and both sides' uncertainty.</li>
   <li>The alternative modes are analytical lenses on the same rating base, not replacements for the underlying Glicko-2 style rating.</li>
@@ -766,26 +783,33 @@ return { ...p, skill, sigma, change };
       const baseRank = new Map(base.map((b, i) => [this.normName(b.n), { r: b.r, rank: i + 1 }]));
       const now = this.players.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
       const nowRank = new Map(now.map((p, i) => [this.normName(p.athlete), i + 1]));
-      const climbers = [], newcomers = [];
+      const climbers = [], top = [], newcomers = [];
       for (const p of now) {
         const k = this.normName(p.athlete);
         const b = baseRank.get(k);
         if (!b) { newcomers.push({ athlete: p.athlete, club: p.club || "", now: p.rating || 0, nowRank: nowRank.get(k) }); continue; }
         const gain = (p.rating || 0) - b.r;
-        if (b.rank > RISING_EXCLUDE_TOP && gain > 0) {
-          climbers.push({ athlete: p.athlete, club: p.club || "", start: b.r, now: p.rating || 0, gain, startRank: b.rank, nowRank: nowRank.get(k) });
-        }
+        const row = { athlete: p.athlete, club: p.club || "", start: b.r, now: p.rating || 0, gain, startRank: b.rank, nowRank: nowRank.get(k) };
+        if (b.rank <= RISING_EXCLUDE_TOP) top.push(row);
+        else if (gain > 0) climbers.push(row);
       }
       climbers.sort((a, b) => b.gain - a.gain);
-      return { climbers, newcomers };
+      top.sort((a, b) => b.gain - a.gain);
+      const topMissing = Math.min(RISING_EXCLUDE_TOP, base.length) - top.length; // 1 Jan top fencers no longer listed (inactive)
+      return { climbers, top, topMissing, newcomers };
     },
 
     renderRising() {
       const esc = ui.esc;
       const body = document.getElementById("risingBody"), hint = document.getElementById("risingHint");
       const newBody = document.getElementById("risingNewBody"), newHint = document.getElementById("risingNewHint");
+      const topBody = document.getElementById("risingTopBody"), topHint = document.getElementById("risingTopHint");
       newHint.textContent = "";
       newBody.innerHTML = "";
+      topHint.textContent = "";
+      topBody.innerHTML = "";
+      document.getElementById("risingMainTitle").textContent = `Climbing from outside the top ${RISING_EXCLUDE_TOP}`;
+      document.getElementById("risingTopTitle").textContent = `Already in the top ${RISING_EXCLUDE_TOP} on 1 Jan`;
       if (currentGroup) {
         hint.textContent = "";
         body.innerHTML = `<tr><td colspan="7">Rising Stars is per weapon. Pick a weapon.</td></tr>`;
@@ -802,6 +826,13 @@ return { ...p, skill, sigma, change };
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td><span class="pos">+${p.gain.toFixed(1)}</span></td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
         : `<tr><td colspan="7">No fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
+      const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
+      topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by rating change since, gains and losses.` +
+        (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
+      topBody.innerHTML = res.top.map((p, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.gain)}</td>` +
+        `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("");
       newHint.textContent = res.newcomers.length
         ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
         : `Every fencer listed had a ${label} rating in this weapon.`;
