@@ -6,7 +6,7 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 ## What you can see
 
-**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, and two categories for fencers who compete across divisions: **Big 3** (Longsword, Rapier and Sabre; fencers active in all three) and **Overall** (all five divisions; fencers active in at least 3). Both start from a fencer's best 3 ratings; Overall adds a bonus for each further division.
+**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, Sword & Buckler, and two categories for fencers who compete across divisions: **Big 3** (Longsword, Rapier and Sabre; fencers active in all three) and **Overall** (all six divisions; fencers active in at least 3). Both start from a fencer's best 3 ratings; Overall adds a bonus for each further division.
 
 **Modes** (the same data, four lenses):
 
@@ -23,17 +23,17 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
 
-**Season:** a secondary measure to the AHFL's placings points. It shows the season's high performers by the difficulty of the matches they won, since some events make a medal much easier to win than others. For each division it takes the bouts at Australian and New Zealand events since 1 January and finds each fencer's *season performance*: the rating level their results show against the opponents they actually fenced, with each opponent judged by their published rating. Every record also counts 4 assumed draws against the AU/NZ median fencer, so a few bouts cannot produce an extreme score. Fencers need 10 or more bouts to be listed; those with bouts at only one event are marked provisional, and Rapier & Dagger is provisional as a whole for 2026 (too few events). The view is per division (not Big 3 or Overall).
+**Season:** a secondary measure to the AHFL's placings points. It shows the season's high performers by the difficulty of the matches they won, since some events make a medal much easier to win than others. For each division it takes the bouts at Australian and New Zealand events since 1 January and finds each fencer's *season performance*: the rating level their results show against the opponents they actually fenced, with each opponent judged by their published rating. Every record also counts 4 assumed draws against the AU/NZ median fencer, so a few bouts cannot produce an extreme score. Fencers need 10 or more bouts to be listed; those with bouts at only one event are marked provisional, and Rapier & Dagger and Sword & Buckler are provisional as a whole for 2026 (too few events). The view is per division (not Big 3 or Overall).
 
 The season data lives in `season.js`, built by `node tools/build-season.js [year] [--cache <dir>]` (Node 18+, no dependencies). It reads hemaratings.com event pages (2 seconds apart) and the published ratings via the worker. **Rerun it after new AU/NZ events** and commit the new `season.js`; the page does not fetch event results itself.
 
-**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view or `v=season` for the Season view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view or `v=season` for the Season view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword, 6 sword & buckler) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
 ## Method in brief
 
 - The source confidence value is read as a Glicko-2 rating deviation (RD): lower means more trusted.
 - Win probability against a reference uses a normal CDF on the rating difference with both sides' uncertainty combined.
-- Big 3 and Overall: meant to commend fencers who compete, and win, across several divisions, and to encourage entering more of them. Big 3 needs a rating in all of Longsword, Rapier and Sabre; Overall needs ratings in at least 3 of the five divisions. Only active fencers (competed in the last 24 months) have ratings in the data, so Big 3 fencers are active in all three. In both, the score is the average of the best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3 (up to +100 for all five), to reward fencing more divisions; in Year to date this bonus is the same at both ends and cancels out. A standout result in one division counts for a third of the score, so a fencer much stronger in one division than the others ranks below an even all-rounder. Its uncertainty is that of the average of those 3 ratings. Longsword ratings tend to run higher than other divisions for the same fencer, because it is most fencers' main weapon; this is treated as real skill, not corrected.
+- Big 3 and Overall: meant to commend fencers who compete, and win, across several divisions, and to encourage entering more of them. Big 3 needs a rating in all of Longsword, Rapier and Sabre; Overall needs ratings in at least 3 of the six divisions. Only active fencers (competed in the last 24 months) have ratings in the data, so Big 3 fencers are active in all three. In both, the score is the average of the best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3 (up to +150 for all six), to reward fencing more divisions; in Year to date this bonus is the same at both ends and cancels out. A standout result in one division counts for a third of the score, so a fencer much stronger in one division than the others ranks below an even all-rounder. Its uncertainty is that of the average of those 3 ratings. Longsword ratings tend to run higher than other divisions for the same fencer, because it is most fencers' main weapon; this is treated as real skill, not corrected.
 - Spread (Big 3 and Overall): a fencer's best rating minus their 3rd-best, in points, labelled among the fencers listed in that category: lowest 10% Super-generalist, next 15% Generalist, highest 10% Super-specialist, next 15% Specialist, and no label for the middle half (today, for Overall: up to 46, 46-90, 260-398 and 398+ points). It describes how specialised a fencer is and does not affect the score or rank.
 - Tiers are quantile-based over the fencers currently shown.
 - Modes are analytical lenses on the published ratings. They do not replace the underlying Glicko-2 rating.
@@ -46,7 +46,7 @@ browser (index.html)  ->  Cloudflare Worker (worker.js)  ->  hemaratings.com
 
 hemaratings.com has no public API and does not allow cross-origin requests, so `worker.js` fetches `periods/details/?ratingsetid=N`, parses the table and returns JSON with CORS enabled (5 minute cache). The page filters the result to Australia and New Zealand.
 
-Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `9` (sidesword). Anything else returns 400.
+Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `6` (sword & buckler), `9` (sidesword). Anything else returns 400.
 
 ## Run and deploy
 

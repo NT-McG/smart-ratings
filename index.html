@@ -53,6 +53,7 @@ tr.nobase td{color:#7d8590;}
   <button data-set="4" onclick="setRatingset(4)">Rapier & Dagger</button>
   <button data-set="3" onclick="setRatingset(3)">Sabre</button>
   <button data-set="9" onclick="setRatingset(9)">Sidesword</button>
+  <button data-set="6" onclick="setRatingset(6)">Sword & Buckler</button>
   <button data-set="threeWeapon" onclick="setRatingsetGroup('threeWeapon')">Big 3</button>
   <button data-set="overall" onclick="setRatingsetGroup('overall')">Overall (all weapons)</button>
 </nav>
@@ -181,8 +182,8 @@ tr.nobase td{color:#7d8590;}
       <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
         <li>  Uses a heatmap, scaled to the fencers currently shown, to make relative strength across the displayed list easier to compare at a glance.</li>
           <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
-            <li>The Season view shows this season's high performers by the difficulty of the matches they won, as a measure alongside placings points. For each division it uses bouts at Australian and New Zealand events since 1 January. A fencer's season performance is the rating level their results show against the opponents they actually fenced, each judged by that opponent's published rating, so beating strong fencers counts for much more than beating weak ones. Every record also counts four assumed draws against a median fencer, so a handful of bouts cannot produce an extreme result. Fencers need at least 10 bouts to be listed; those with bouts at only one event are marked provisional, and Rapier &amp; Dagger is provisional as a whole this season because it had few events.</li>
-            <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
+            <li>The Season view shows this season's high performers by the difficulty of the matches they won, as a measure alongside placings points. For each division it uses bouts at Australian and New Zealand events since 1 January. A fencer's season performance is the rating level their results show against the opponents they actually fenced, each judged by that opponent's published rating, so beating strong fencers counts for much more than beating weak ones. Every record also counts four assumed draws against a median fencer, so a handful of bouts cannot produce an extreme result. Fencers need at least 10 bouts to be listed; those with bouts at only one event are marked provisional, and Rapier &amp; Dagger and Sword &amp; Buckler are provisional as a whole this season because they had few events.</li>
+            <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, Sword & Buckler) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
             <li>The Spread column (Big 3 and Overall only) shows how specialised a fencer is: their best rating minus their 3rd-best, in points. A low spread means similar strength across divisions; a high one means much stronger in one. Among the fencers listed, the lowest 10% of spreads are labelled Super-generalist and the next 15% Generalist; the highest 10% are Super-specialist and the next 15% Specialist. The middle half has no label. It is descriptive only and does not change the score or rank.</li>
 </ul>
 </details>
@@ -200,7 +201,7 @@ tr.nobase td{color:#7d8590;}
 let currentRatingset = 1;
 let currentGroup = null;
 
-const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword"};
+const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword", 6: "Sword & Buckler"};
 // Multi-division categories (divisions are in WEAPON_GROUPS). "threeWeapon" is the Big 3 key used by existing links.
 const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "Overall (all weapons)"};
 const MODES = ["raw", "conservative", "balanced", "optimistic"];
@@ -343,7 +344,7 @@ updateTitle();
 
    const WEAPON_GROUPS = {
   threeWeapon: [1, 5, 3],      // Big 3: longsword, rapier, sabre
-  overall: [1, 5, 4, 3, 9]     // all available: longsword, rapier, rapier & dagger, sabre, sidesword
+  overall: [1, 5, 4, 3, 9, 6]  // all available: longsword, rapier, rapier & dagger, sabre, sidesword, sword & buckler
 };
   // Big 3 and Overall = average of a fencer's best OVERALL_BEST_N ratings; only fencers rated in at least that many divisions are listed.
   const OVERALL_BEST_N = 3;
@@ -831,7 +832,7 @@ return { ...p, skill, sigma, change };
       ? WEAPON_GROUPS[currentGroup]
       : [currentRatingset];
 
-    // Fetch the divisions in parallel (Overall needs all five).
+    // Fetch the divisions in parallel (Overall needs all six).
     const lists = await Promise.all(ids.map(async id => {
       const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}`);
 
