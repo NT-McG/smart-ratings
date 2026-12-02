@@ -4,7 +4,7 @@ Owner: Nelson McGuigan (AHFL state rep). Purpose: a proof of concept for the AHF
 
 ## Layout
 - `index.html`: the whole app (HTML, CSS, JS). No build step.
-- `baseline.js`: 1 Jan baseline ratings (`window.BASELINE`), used by the Year to date view. Replace each season.
+- `baseline.js`: 1 Jan baseline ratings (`window.BASELINE`), used by the Year to date view. Replace each season. Each weapon's list is the AU/NZ rows of hemaratings' December list, active fighters only, in page order, as `{n, r, nat}`. Historical months: `https://hemaratings.com/periods/details/?ratingsetid=<id>&year=2025&month=12` (add `&includeinactive=true` for inactive fighters; not used for the baseline). The worker's `parsePlayers` reads these pages unchanged. Weapons in the file are stored in the order 1, 5, 4, 3, 9.
 - `worker.js`: Cloudflare Worker proxy for hemaratings.com (`?ratingsetid=1|3|4|5|9`). The page's `CONFIG.dataUrl` points at the deployed worker: https://icy-term-5678.nt-mcguigan.workers.dev
 - `RapierIndex.html` etc.: redirects to `index.html`.
 
@@ -16,15 +16,15 @@ Owner: Nelson McGuigan (AHFL state rep). Purpose: a proof of concept for the AHF
 
 ## Testing
 Open `index.html` directly, or `python -m http.server` and visit http://localhost:8000. Useful hashes: `#w=3&m=conservative&r=top16`, `#w=1&v=ytd`.
-Earlier testing used stubbed data only. Real worker responses have not been checked by Claude.
+Real worker data was checked on 2026-12-02 by running the page's YTD matching logic in Node. The page itself has not been rendered in a browser by Claude (headless Edge produced no output on this machine).
 
 ## Status (as of 2026-12-02)
 Done on branch `proof-of-concept-prep` (PR #1): README rewrite, navigation/at-a-glance changes, worker `ratingsetid` support, Year to date view.
 
 ## Open items
-1. Verify the live worker honours `ratingsetid` (older versions ignored it and always returned longsword). Redeploy `worker.js` if not.
-2. Test the page against real worker data, especially YTD name matching between `baseline.js` and current names.
-3. `baseline.js` longsword list has no NZ fencers (the source list was Australia-only). NZ longsword fencers show "no baseline". Needs an NZ longsword Dec 2025 snapshot.
+1. Done (2026-12-02): the live worker honours `ratingsetid` for 1, 3, 4, 5 and 9. It is older than the repo `worker.js` (an unknown id gives a 502 instead of a 400). Redeploying is optional.
+2. Done (2026-12-02): YTD names match exactly where both lists have the fencer. Baseline fencers missing today have gone inactive (no competition in 24 months), and the worker's default list hides inactive fighters. Whether to show them is undecided; ask Nelson.
+3. Done (2026-12-02): the longsword baseline was a copy of a recent list, not December 2025. It was replaced with the real December 2025 active list (287 fencers: 218 AU, 69 NZ).
 4. `WEAPON_SIGMA` is still the hand-set 40/55/60. Calibrated values were never committed; ask Nelson.
 5. "Seasonal competition" layer is not built (awards, minimum events, category winners). Needs the AHFL rules. Event counts are not available from the current data.
 6. Escape athlete and club names in `ui.renderTable`.
