@@ -59,7 +59,7 @@ tr.nobase td{color:#7d8590;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding, Leaderboard or Rising Stars. Hover a column heading for what it means. Up to 100 fencers are shown. Switch to <b>Year to date</b> to see who has gained the most rating since 1 January.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding or Leaderboard. Hover a column heading for what it means. Up to 100 fencers are shown. Switch to <b>Year to date</b> to see who has gained the most rating since 1 January, or <b>Rising Stars</b> for the fencers climbing from outside the top 16.</p>
 
   
   
@@ -70,6 +70,7 @@ tr.nobase td{color:#7d8590;}
     <button class="view" data-view="current" onclick="setView('current')">Current ratings</button>
     <button class="view" data-view="ytd" onclick="setView('ytd')" title="Change in published rating since the 1 January baseline">Year to date</button>
     <button class="view" data-view="season" onclick="setView('season')" title="This season's results against the strength of the opponents actually fenced">Season</button>
+    <button class="view" data-view="rising" onclick="setView('rising')" title="Fencers outside the top 16 on 1 January, ranked by rating gained since">Rising Stars</button>
   </nav>
 </div>
 
@@ -81,7 +82,6 @@ tr.nobase td{color:#7d8590;}
       <option value="raw">Raw HEMA Rating</option>
       <option value="conservative">Seeding</option>
       <option value="balanced" selected>Leaderboard</option>
-      <option value="optimistic">Rising Stars</option>
     </select>
   </label>
   <label>
@@ -126,6 +126,37 @@ tr.nobase td{color:#7d8590;}
 </div>
 </div>
 
+<div id="risingView" hidden>
+  <p class="hint" id="risingHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by rating gained since 1 January.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
+      <th scope="col" title="Published rating now.">Now</th>
+      <th scope="col" title="Now minus 1 Jan.">Gain</th>
+      <th scope="col" title="AU/NZ rank in this weapon on 1 January, and now.">AU/NZ rank</th>
+    </tr></thead>
+    <tbody id="risingBody"></tbody>
+  </table>
+  </div>
+  <h3>New this year</h3>
+  <p class="hint" id="risingNewHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Published rating now.">Now</th>
+      <th scope="col" title="AU/NZ rank in this weapon now.">AU/NZ rank</th>
+    </tr></thead>
+    <tbody id="risingNewBody"></tbody>
+  </table>
+  </div>
+</div>
+
 <div id="ytdView" hidden>
   <p class="hint" id="ytdHint"></p>
   <div class="tablewrap">
@@ -165,18 +196,17 @@ tr.nobase td{color:#7d8590;}
 <ul>
 <li>Ranks AU/NZ fencers in the selected weapon (or the Overall view) for local seeding and near-term match prediction, 
     rather than relying on published rating alone.</li>
-  <li> Offers four views of the same Glicko-style data: Raw rating, 
-    Seeding (cautious lower-bound ordering), Leaderboard (balanced local-centre shrinkage), 
-    and Rising Stars (bounded upside for uncertain improvers). </li>
+  <li> Offers three modes on the same Glicko-style data: Raw rating, 
+    Seeding (cautious lower-bound ordering) and Leaderboard (balanced local-centre shrinkage). </li>
   <li>Interprets the source dataset's confidence value as Glicko-2 rating deviation (RD), 
   where lower values mean higher trust and higher values mean more uncertainty.</li>
 <li>Raw uses published rating only, with no uncertainty adjustment.</li>
   
 <li>Seeding discounts uncertain ratings to produce a more cautious ordering, and reduces displayed uncertainty (σ) to the residual left over after that discount, so seed order and win% broadly agree.</li>
   <li>Leaderboard pulls uncertain ratings toward the local median, tempering extreme uncertain placements without inflating or discounting anyone.</li>
-<li>Rising Stars gives uncertain improvers below the field average a bounded upside bonus, and removes already-established fencers — those whose skill, even pessimistically (skill − z·σ), still sits clearly above the field — so the list highlights emerging talent rather than restating the existing elite.</li>
+<li>The Rising Stars view shows emerging talent in one weapon: fencers who were outside the AU/NZ top 16 on 1 January, ranked by the published rating they have gained since, with their AU/NZ rank then and now. Below it, "New this year" lists the highest-rated fencers with no 1 January rating in that weapon (newly rated, new to the weapon, or back after more than 24 months away). Big gains from few events are partly noise.</li>
 <li>Change shows how far the displayed skill moves from the published rating.</li>
-<li>The "Vs [Reference]" column estimates the chance of beating a synthetic reference fencer from the selected comparison pool (median field, mean field, top 16, or #1), using both displayed skill and both sides' uncertainty; Rising Stars defaults this to Vs #1, to show how close an emerging fencer is to the top seed.</li>
+<li>The "Vs [Reference]" column estimates the chance of beating a synthetic reference fencer from the selected comparison pool (median field, mean field, top 16, or #1), using both displayed skill and both sides' uncertainty.</li>
   <li>The alternative modes are analytical lenses on the same rating base, not replacements for the underlying Glicko-2 style rating.</li>
     <li> Groups athletes into quantile-based letter tiers, with + / – markers indicating whether a fencer sits near the top or bottom of their tier.</li>
       <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
@@ -204,11 +234,11 @@ let currentGroup = null;
 const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword", 6: "Sword & Buckler"};
 // Multi-division categories (divisions are in WEAPON_GROUPS). "threeWeapon" is the Big 3 key used by existing links.
 const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "Overall (all weapons)"};
-const MODES = ["raw", "conservative", "balanced", "optimistic"];
+const MODES = ["raw", "conservative", "balanced"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season]
-const VIEWS = ["current", "ytd", "season"];
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising]
+const VIEWS = ["current", "ytd", "season", "rising"];
 let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
@@ -218,6 +248,8 @@ function readHash() {
   else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
   const m = q.get("m");
   if (MODES.includes(m)) document.getElementById("mode").value = m;
+  // Old links to the removed Rising Stars mode open the Rising Stars view.
+  if (m === "optimistic" && !q.get("v")) currentView = "rising";
   const r = q.get("r");
   if (REFERENCES.includes(r)) {
     document.getElementById("referenceMode").value = r;
@@ -240,12 +272,14 @@ function updateTitle() {
     : (WEAPON_NAMES[currentRatingset] || "Unknown");
   const modeText = currentView === "ytd" ? "Year to date"
     : currentView === "season" ? `Season ${(window.SEASON && window.SEASON.year) || ""}`.trim()
+    : currentView === "rising" ? "Rising Stars"
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = `${name} – ${modeText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
   document.getElementById("seasonView").hidden = currentView !== "season";
+  document.getElementById("risingView").hidden = currentView !== "rising";
   document.querySelectorAll("#viewButtons button").forEach(b => {
     const on = b.dataset.view === currentView;
     b.classList.toggle("active", on);
@@ -309,35 +343,24 @@ updateTitle();
     baseTiers: 6,
     baseTierLabels: ["S", "A", "B", "C", "D", "F"],
     dataUrl: "https://icy-term-5678.nt-mcguigan.workers.dev",
-    risingStarsZ: 1, // how many σ of benefit-of-the-doubt before someone counts as "established"
     modePresets: {
       raw: {
         strength: 0,
         scale: 60,
-        useUnderdog: false,
         label: "Raw",
         summary: "Published rating only, with no local uncertainty adjustment."
       },
       conservative: {
         strength: 0.75,
         scale: 60,
-        useUnderdog: false,
         label: "Seeding (Conservative Algorithm)",
         summary: "Cautious lens that discounts uncertain ratings and favors proven stability."
       },
       balanced: {
         strength: 0.9,
         scale: 80,
-        useUnderdog: false,
         label: "Leaderboard (Balanced Algorithm)",
         summary: "Middle-ground lens that shrinks uncertain extremes toward the local centre without overwhelming the published rating."
-      },
-      optimistic: {
-        strength: 60,
-        scale: 35,
-        useUnderdog: true,
-        label: "Rising Stars (Optimistic Algorithm)",
-        summary: "Upside-sensitive lens that gives uncertain improvers a bounded boost."
       }
     }
   };
@@ -351,6 +374,9 @@ updateTitle();
   // Added for each division beyond OVERALL_BEST_N, to reward fencing more divisions (chosen by Nelson, 2026-12-02).
   // Only Overall can reach it: Big 3 has exactly 3 divisions.
   const EXTRA_DIVISION_BONUS = 50;
+  // Rising Stars view: leave out fencers already in the AU/NZ top N on 1 Jan; show this many "new this year" fencers.
+  const RISING_EXCLUDE_TOP = 16;
+  const RISING_NEW_SHOWN = 10;
   // Percentile cut points for the Spread labels (see spreadLabel).
   const SPREAD_BANDS = [0.10, 0.25, 0.75, 0.90];
 
@@ -420,10 +446,7 @@ updateTitle();
       if (mode === "conservative") {
         return `Seeding mode discounts uncertain ratings to create a more cautious ordering. ${referenceText}`;
       }
-      if (mode === "balanced") {
-        return `Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. ${referenceText}`;
-      }
-      return `Rising Stars mode gives a bounded uncertainty-based upside bonus while staying anchored to published ratings. ${referenceText}`;
+      return `Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. ${referenceText}`;
     },
 
     formatChange(value) {
@@ -469,13 +492,6 @@ updateTitle();
           const scaledPenalty = preset.strength * Math.pow(rd / preset.scale, 2);
           const weight = 1 / (1 + scaledPenalty);
           skill = ratingContext.medianRating + (rating - ratingContext.medianRating) * weight;
-        } else if (mode === "optimistic") {
-          let bonus = preset.strength * Math.log1p(rd / preset.scale);
-          if (preset.useUnderdog) {
-            const underdogFactor = Math.max(0.7, Math.min(1.15, 1 + (ratingContext.meanRating - rating) / 400));
-            bonus *= underdogFactor;
-          }
-          skill = rating + bonus;
         }
 
         let sigma = rd;
@@ -607,7 +623,7 @@ return { ...p, skill, sigma, change };
   const stateManager = {
     createInitialState() {
   const mode = dom.modeInput.value;
-  const referenceMode = window.initialRef || (mode === "optimistic" ? "top1" : dom.referenceModeInput.value);
+  const referenceMode = window.initialRef || dom.referenceModeInput.value;
   return { mode, referenceMode };
 },
 
@@ -637,12 +653,7 @@ return { ...p, skill, sigma, change };
       const enriched = rankingEngine.buildEnriched(this.players, this.ratingContext, this.state.mode);
       const reference = rankingEngine.buildReference(this.state.referenceMode, enriched);
       const winProb = rankingEngine.createWinProbability(reference);
-      let fullSorted = enriched.slice().sort((a, b) => b.skill - a.skill);
-      if (this.state.mode === "optimistic") {
-        const eliteReference = rankingEngine.buildReference("top16", enriched);
-        const z = CONFIG.risingStarsZ;
-        fullSorted = fullSorted.filter(p => (p.skill - z * p.sigma) <= eliteReference.skill);
-      }
+      const fullSorted = enriched.slice().sort((a, b) => b.skill - a.skill);
       const sorted = fullSorted.slice(0, CONFIG.topN);
       const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted);
       const heat = rankingEngine.createHeatFunction(sorted);
@@ -746,6 +757,58 @@ return { ...p, skill, sigma, change };
       return { ranked, noBase };
     },
 
+    // Rising Stars: fencers outside the AU/NZ top RISING_EXCLUDE_TOP on the 1 Jan baseline, ranked by rating gained since,
+    // plus the best-rated fencers with no 1 Jan rating in the weapon. Per weapon only.
+    computeRising() {
+      const B = window.BASELINE;
+      if (!B || !B.weapons || currentGroup) return null;
+      const base = (B.weapons[currentRatingset] || []).slice().sort((a, b) => b.r - a.r);
+      const baseRank = new Map(base.map((b, i) => [this.normName(b.n), { r: b.r, rank: i + 1 }]));
+      const now = this.players.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const nowRank = new Map(now.map((p, i) => [this.normName(p.athlete), i + 1]));
+      const climbers = [], newcomers = [];
+      for (const p of now) {
+        const k = this.normName(p.athlete);
+        const b = baseRank.get(k);
+        if (!b) { newcomers.push({ athlete: p.athlete, club: p.club || "", now: p.rating || 0, nowRank: nowRank.get(k) }); continue; }
+        const gain = (p.rating || 0) - b.r;
+        if (b.rank > RISING_EXCLUDE_TOP && gain > 0) {
+          climbers.push({ athlete: p.athlete, club: p.club || "", start: b.r, now: p.rating || 0, gain, startRank: b.rank, nowRank: nowRank.get(k) });
+        }
+      }
+      climbers.sort((a, b) => b.gain - a.gain);
+      return { climbers, newcomers };
+    },
+
+    renderRising() {
+      const esc = ui.esc;
+      const body = document.getElementById("risingBody"), hint = document.getElementById("risingHint");
+      const newBody = document.getElementById("risingNewBody"), newHint = document.getElementById("risingNewHint");
+      newHint.textContent = "";
+      newBody.innerHTML = "";
+      if (currentGroup) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="7">Rising Stars is per weapon. Pick a weapon.</td></tr>`;
+        return;
+      }
+      const res = this.computeRising();
+      if (!res) { hint.textContent = ""; body.innerHTML = `<tr><td colspan="7">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      const label = window.BASELINE.label || "1 January";
+      hint.textContent = `Fencers outside the AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by published rating gained since. ` +
+        `Big gains from few events are partly noise.`;
+      body.innerHTML = res.climbers.length
+        ? res.climbers.slice(0, CONFIG.topN).map((p, i) =>
+          `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+          `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td><span class="pos">+${p.gain.toFixed(1)}</span></td>` +
+          `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
+        : `<tr><td colspan="7">No fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
+      newHint.textContent = res.newcomers.length
+        ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
+        : `Every fencer listed had a ${label} rating in this weapon.`;
+      newBody.innerHTML = res.newcomers.slice(0, RISING_NEW_SHOWN).map(p =>
+        `<tr><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>${p.now.toFixed(1)}</td><td>${p.nowRank}</td></tr>`).join("");
+    },
+
     // Season view: rows come from season.js (built by tools/build-season.js), not from the live worker data.
     renderSeason() {
       const esc = ui.esc;
@@ -801,6 +864,7 @@ return { ...p, skill, sigma, change };
     render() {
       if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
       if (currentView === "season") { this.renderSeason(); writeHash(); return; }
+      if (currentView === "rising") { this.renderRising(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);
@@ -813,12 +877,7 @@ return { ...p, skill, sigma, change };
     },
 
     bindEvents() {
-  dom.modeInput.addEventListener("change", () => {
-    if (dom.modeInput.value === "optimistic") {
-      dom.referenceModeInput.value = "top1";
-    }
-    this.updateFromControls();
-  });
+  dom.modeInput.addEventListener("change", () => this.updateFromControls());
   dom.referenceModeInput.addEventListener("change", () => this.updateFromControls());
   dom.referenceModeInput.addEventListener("input", () => this.updateFromControls());
 },
