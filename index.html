@@ -270,6 +270,11 @@ ol.steps b{color:#e6e6e6;}
 </div>
 
 <div id="risingView" hidden>
+  <div class="summary">
+    <h3>Rising Stars summary</h3>
+    <div class="summary-grid" id="risingSummaryGrid"></div>
+    <div class="small" id="risingSummaryNote"></div>
+  </div>
   <h3 id="risingMainTitle">Climbing from outside the top 16</h3>
   <p class="hint" id="risingHint"></p>
   <div class="tablewrap">
@@ -319,6 +324,11 @@ ol.steps b{color:#e6e6e6;}
 
 <div id="ytdView" hidden>
   <p class="hint" id="ytdHint"></p>
+  <div class="summary">
+    <h3>Year to date summary</h3>
+    <div class="summary-grid" id="ytdSummaryGrid"></div>
+    <div class="small" id="ytdSummaryNote"></div>
+  </div>
   <div class="tablewrap">
   <table>
     <thead><tr>
@@ -336,6 +346,11 @@ ol.steps b{color:#e6e6e6;}
 
 <div id="seasonView" hidden>
   <p class="hint" id="seasonHint"></p>
+  <div class="summary">
+    <h3>Season summary</h3>
+    <div class="summary-grid" id="seasonSummaryGrid"></div>
+    <div class="small" id="seasonSummaryNote"></div>
+  </div>
   <div class="tablewrap">
   <table>
     <thead><tr>
@@ -691,9 +706,13 @@ return { ...p, skill, sigma, change };
     },
 
     createHeatFunction(enriched) {
-      const vals = enriched.map(d => d.skill);
-      const minS = Math.min(...vals);
-      const maxS = Math.max(...vals);
+      return this.heatScale(enriched.map(d => d.skill));
+    },
+
+    // Row colour, red (lowest value in the table) to green (highest). Display only.
+    heatScale(vals) {
+      const minS = vals.length ? Math.min(...vals) : 0;
+      const maxS = vals.length ? Math.max(...vals) : 0;
       return (value) => {
         const t = (value - minS) / ((maxS - minS) || 1);
         return `rgba(${255 * (1 - t) | 0},${200 * t | 0},120,0.25)`;
@@ -737,6 +756,16 @@ return { ...p, skill, sigma, change };
         this.metricRow(sigmaLabel, `${derived.top16MaxRd.toFixed(1)}`)
       ].join("");
       dom.summaryNote.textContent = `${preset.label} is a curated analytical lens on the same published rating base.`;
+    },
+
+    // Summary box for the Year to date, Season and Rising Stars views.
+    renderViewSummary(prefix, rows, note) {
+      document.getElementById(prefix + "SummaryGrid").innerHTML = rows.map(([n, v]) => this.metricRow(n, v)).join("");
+      document.getElementById(prefix + "SummaryNote").textContent = note || "";
+    },
+
+    signed(v, digits = 1) {
+      return `${v > 0 ? "+" : ""}${v.toFixed(digits)}`;
     },
 
     spreadLabel(spread, cuts) {
@@ -953,6 +982,7 @@ return { ...p, skill, sigma, change };
       topBody.innerHTML = "";
       document.getElementById("risingMainTitle").textContent = `Climbing from outside the top ${RISING_EXCLUDE_TOP}`;
       document.getElementById("risingTopTitle").textContent = `Already in the top ${RISING_EXCLUDE_TOP} on 1 Jan`;
+      ui.renderViewSummary("rising", [], "");
       if (currentGroup) {
         hint.textContent = "";
         body.innerHTML = `<tr><td colspan="7">Rising Stars is per weapon. Pick a weapon.</td></tr>`;
@@ -961,11 +991,29 @@ return { ...p, skill, sigma, change };
       const res = this.computeRising();
       if (!res) { hint.textContent = ""; body.innerHTML = `<tr><td colspan="7">Baseline data (baseline.js) is missing.</td></tr>`; return; }
       const label = window.BASELINE.label || "1 January";
+      const shown = res.climbers.slice(0, CONFIG.topN);
+      const best = res.climbers[0];
+      const mostPlaces = res.climbers.slice().sort((a, b) => (b.startRank - b.nowRank) - (a.startRank - a.nowRank))[0];
+      const stillTop = res.top.filter(p => p.nowRank <= RISING_EXCLUDE_TOP).length;
+      ui.renderViewSummary("rising", [
+        ["Selected view", "Rising Stars"],
+        ["Baseline", esc(label)],
+        ["Climbers listed", String(res.climbers.length)],
+        ["Largest gain", best ? `${esc(best.athlete)} ${ui.signed(best.gain)}` : "–"],
+        ["Most places climbed", mostPlaces ? `${esc(mostPlaces.athlete)} (${mostPlaces.startRank} → ${mostPlaces.nowRank})` : "–"],
+        [`Median gain of climbers`, res.climbers.length ? ui.signed(stats.median(res.climbers.map(p => p.gain))) : "–"],
+        [`1 Jan top ${RISING_EXCLUDE_TOP}: average change`, res.top.length ? ui.signed(stats.mean(res.top.map(p => p.gain))) : "–"],
+        [`1 Jan top ${RISING_EXCLUDE_TOP}: still in the top ${RISING_EXCLUDE_TOP}`, `${stillTop} of ${res.top.length + Math.max(0, res.topMissing)}`],
+        ["New this year", String(res.newcomers.length)]
+      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Rows are coloured by gain, red (smallest) to green (largest), within each table.`);
+      const heatGain = rankingEngine.heatScale(shown.map(p => p.gain));
+      const heatTop = rankingEngine.heatScale(res.top.map(p => p.gain));
+      const heatNew = rankingEngine.heatScale(res.newcomers.slice(0, RISING_NEW_SHOWN).map(p => p.now));
       hint.textContent = `Fencers outside the AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by published rating gained since. ` +
         `Big gains from few events are partly noise.`;
       body.innerHTML = res.climbers.length
-        ? res.climbers.slice(0, CONFIG.topN).map((p, i) =>
-          `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        ? shown.map((p, i) =>
+          `<tr style="background:${heatGain(p.gain)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td><span class="pos">+${p.gain.toFixed(1)}</span></td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
         : `<tr><td colspan="7">No fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
@@ -973,14 +1021,14 @@ return { ...p, skill, sigma, change };
       topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by rating change since, gains and losses.` +
         (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
       topBody.innerHTML = res.top.map((p, i) =>
-        `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr style="background:${heatTop(p.gain)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.gain)}</td>` +
         `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("");
       newHint.textContent = res.newcomers.length
         ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
         : `Every fencer listed had a ${label} rating in this weapon.`;
       newBody.innerHTML = res.newcomers.slice(0, RISING_NEW_SHOWN).map(p =>
-        `<tr><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>${p.now.toFixed(1)}</td><td>${p.nowRank}</td></tr>`).join("");
+        `<tr style="background:${heatNew(p.now)}"><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>${p.now.toFixed(1)}</td><td>${p.nowRank}</td></tr>`).join("");
     },
 
     // Season headers: per-division columns, or Big 3 / Overall columns.
@@ -1031,15 +1079,28 @@ return { ...p, skill, sigma, change };
         (provDivs.length ? `, or a division provisional as a whole this season (${provDivs.join(", ")})` : "") +
         `. Rows with any provisional result are marked provisional. ` +
         ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ") + ".";
+      const isProv = p => (detail.get(p.athlete) || []).some(x => x.prov);
+      ui.renderViewSummary("season", [
+        ["Selected view", `Season ${S.year}`],
+        ["Category", GROUP_NAMES[currentGroup]],
+        ["Results to", S.through ? esc(S.through) : "–"],
+        ["AU/NZ events", S.events != null ? String(S.events) : "–"],
+        ["Fencers listed", String(list.length)],
+        ["Provisional rows", String(list.filter(isProv).length)],
+        ["Top season score", list.length ? `${esc(list[0].athlete)} ${list[0].rating.toFixed(0)}` : "–"],
+        ["Median season score", list.length ? stats.median(list.map(p => p.rating)).toFixed(0) : "–"]
+      ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Rows are coloured by season score, red (lowest listed) to green (highest).`);
       if (!list.length) {
         body.innerHTML = `<tr><td colspan="6">No fencer is listed in enough divisions this season yet.</td></tr>`;
         return;
       }
-      body.innerHTML = list.slice(0, CONFIG.topN).map((p, i) => {
+      const shown = list.slice(0, CONFIG.topN);
+      const heat = rankingEngine.heatScale(shown.map(p => p.rating));
+      body.innerHTML = shown.map((p, i) => {
         const d = (detail.get(p.athlete) || []).slice().sort((a, b) => b.r.p - a.r.p);
         const prov = d.some(x => x.prov);
         const w = d.reduce((s, x) => s + x.r.w, 0), dr = d.reduce((s, x) => s + x.r.d, 0), l = d.reduce((s, x) => s + x.r.l, 0);
-        return `<tr${prov ? ' class="nobase"' : ""}><td>${i + 1}</td>` +
+        return `<tr${prov ? ' class="nobase"' : ""} style="background:${heat(p.rating)}"><td>${i + 1}</td>` +
           `<td>${esc(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
           `<td>${p.rating.toFixed(0)}</td>` +
           `<td>${d.map(x => `${SHORT[x.id]} ${x.r.p.toFixed(0)}${x.prov ? "*" : ""}`).join(" · ")}</td>` +
@@ -1053,6 +1114,7 @@ return { ...p, skill, sigma, change };
       const body = document.getElementById("seasonBody");
       const hint = document.getElementById("seasonHint");
       const S = window.SEASON;
+      ui.renderViewSummary("season", [], "");
       if (!S || !S.divisions) {
         hint.textContent = "";
         body.innerHTML = `<tr><td colspan="6">Season data (season.js) is missing.</td></tr>`;
@@ -1071,8 +1133,21 @@ return { ...p, skill, sigma, change };
         `Season ${S.year}: high performers by the difficulty of the matches they won, judged by opponents' published ratings.${through} ` +
         `Listed at ${S.rule.minBouts}+ bouts; "provisional" means bouts at only one event.` +
         (div.provisional ? ` ${div.name} is provisional as a whole this season: too few events for a reliable ranking.` : "");
-      body.innerHTML = div.rows.slice(0, CONFIG.topN).map((p, i) =>
-        `<tr${p.prov ? ' class="nobase"' : ""}><td>${i + 1}</td>` +
+      const shown = div.rows.slice(0, CONFIG.topN);
+      const heat = rankingEngine.heatScale(shown.map(p => p.p));
+      ui.renderViewSummary("season", [
+        ["Selected view", `Season ${S.year}`],
+        ["Division", esc(div.name || WEAPON_NAMES[currentRatingset])],
+        ["Results to", S.through ? esc(S.through) : "–"],
+        ["AU/NZ events (all divisions)", S.events != null ? String(S.events) : "–"],
+        ["Fencers listed", String(div.rows.length)],
+        ["Provisional fencers", String(div.rows.filter(p => p.prov).length)],
+        ["Top performance", `${esc(div.rows[0].n)} ${div.rows[0].p.toFixed(0)}`],
+        ["Median performance", stats.median(div.rows.map(p => p.p)).toFixed(0)],
+        ["Division status", div.provisional ? "Provisional this season" : "Settled"]
+      ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Rows are coloured by season performance, red (lowest listed) to green (highest).`);
+      body.innerHTML = shown.map((p, i) =>
+        `<tr${p.prov ? ' class="nobase"' : ""} style="background:${heat(p.p)}"><td>${i + 1}</td>` +
         `<td>${esc(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
         `<td>${p.p.toFixed(0)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
@@ -1082,14 +1157,29 @@ return { ...p, skill, sigma, change };
       const body = document.getElementById("ytdBody");
       const hint = document.getElementById("ytdHint");
       const res = this.computeYtd();
+      ui.renderViewSummary("ytd", [], "");
       if (!res) { body.innerHTML = `<tr><td colspan="6">Baseline data (baseline.js) is missing.</td></tr>`; return; }
       const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
       const label = window.BASELINE.label || "1 January";
       hint.textContent = `Change in published rating since ${label}, same weapon like for like. ` +
         `Big swings for fencers with few events are partly noise. ` +
         (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating${currentGroup ? ` (or baselines in fewer than ${OVERALL_BEST_N} divisions)` : ""} are listed after the ranked fencers.` : "");
+      const changes = res.ranked.map(p => p.change);
+      const top = res.ranked[0], bottom = res.ranked[res.ranked.length - 1];
+      ui.renderViewSummary("ytd", [
+        ["Selected view", "Year to date"],
+        ["Baseline", esc(label)],
+        ["Fencers compared", String(res.ranked.length)],
+        ["Improved / declined", `${changes.filter(v => v > 0).length} / ${changes.filter(v => v < 0).length}`],
+        ["Median change", changes.length ? ui.signed(stats.median(changes)) : "–"],
+        ["Average change", changes.length ? ui.signed(stats.mean(changes)) : "–"],
+        ["Largest gain", top ? `${esc(top.athlete)} ${ui.signed(top.change)}` : "–"],
+        ["Largest drop", bottom && bottom.change < 0 ? `${esc(bottom.athlete)} ${ui.signed(bottom.change)}` : "–"],
+        ["No baseline rating", String(res.noBase.length)]
+      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Rows are coloured by YTD change, red (largest drop) to green (largest gain).`);
+      const heat = rankingEngine.heatScale(res.ranked.slice(0, CONFIG.topN).map(p => p.change));
       const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
-        `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr style="background:${heat(p.change)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.change)}</td></tr>`);
       const extra = res.noBase.slice(0, 50).map(p =>
         `<tr class="nobase"><td>–</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
