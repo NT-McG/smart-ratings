@@ -15,7 +15,6 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 | Raw | Checking the source | Published rating only, no adjustment. |
 | Seeding | Seeding a tournament | Cautious. Discounts uncertain ratings (rating minus 0.75 x RD), so a fencer must show reliability to rank high. |
 | Leaderboard | A balanced ranking | Pulls uncertain ratings toward the local median without discounting or inflating anyone. |
-| Rising Stars | Spotting emerging talent | Gives uncertain improvers below the field average a bounded upside bonus, and removes established fencers so the list is not just the existing elite. Compared against #1 by default. |
 
 **Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
 
@@ -23,11 +22,13 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
 
+**Rising Stars:** emerging talent in one weapon. It lists fencers who were outside the AU/NZ top 16 on the 1 January baseline, ranked by the published rating they have gained since, with their AU/NZ rank then and now. Below that, *New this year* shows the 10 highest-rated fencers with no 1 January rating in the weapon: newly rated, new to the weapon, or back after more than 24 months away. It uses `baseline.js` like Year to date, and is per weapon (not Big 3 or Overall). It replaced an earlier Rising Stars mode that gave uncertain ratings a small bonus and dropped the top few fencers, which did not measure improvement.
+
 **Season:** a secondary measure to the AHFL's placings points. It shows the season's high performers by the difficulty of the matches they won, since some events make a medal much easier to win than others. For each division it takes the bouts at Australian and New Zealand events since 1 January and finds each fencer's *season performance*: the rating level their results show against the opponents they actually fenced, with each opponent judged by their published rating. Every record also counts 4 assumed draws against the AU/NZ median fencer, so a few bouts cannot produce an extreme score. Fencers need 10 or more bouts to be listed; those with bouts at only one event are marked provisional, and Rapier & Dagger and Sword & Buckler are provisional as a whole for 2026 (too few events). The view is per division (not Big 3 or Overall).
 
 The season data lives in `season.js`, built by `node tools/build-season.js [year] [--cache <dir>]` (Node 18+, no dependencies). It reads hemaratings.com event pages (2 seconds apart) and the published ratings via the worker. **Rerun it after new AU/NZ events** and commit the new `season.js`; the page does not fetch event results itself.
 
-**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view or `v=season` for the Season view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword, 6 sword & buckler) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view, `v=season` for the Season view or `v=rising` for Rising Stars (old `m=optimistic` links open Rising Stars). `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword, 6 sword & buckler) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
 ## Method in brief
 
@@ -58,7 +59,7 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 - Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
 - Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The baseline holds fencers active in December 2025, so new or returning fencers appear as having no baseline. Fencers who have since gone inactive (no competition in 24 months) drop out, because the live data lists active fencers only.
 - Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
-- Rising Stars and Overall involve judgement calls (bonus size; for Big 3 and Overall, which divisions count, the best-3 rule and the 50-point division bonus). Treat them as aids to seeding discussion, not official rankings.
+- Big 3 and Overall involve judgement calls (for Big 3 and Overall, which divisions count, the best-3 rule and the 50-point division bonus). Treat them as aids to seeding discussion, not official rankings.
 - Not affiliated with HEMA Ratings or the AHFL.
 
 ## Repository layout
