@@ -16,7 +16,7 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 | Seeding | Seeding a tournament | Cautious. Discounts uncertain ratings (rating minus 0.75 x RD), so a fencer must show reliability to rank high. |
 | Leaderboard | A balanced ranking | Pulls uncertain ratings toward the local median without discounting or inflating anyone. |
 
-**Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
+**Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is in the guide's "How the numbers work" section (`#guide-method`, linked from the top of the ratings).
 
 **Year to date:** the *View* switch shows each fencer's change in published rating since the 1 January baseline, ranked by gain (for Big 3 and Overall, the best-3 score). It compares the same weapon like for like, so a fencer who took up a new weapon this year is not credited for it. Fencers with no baseline rating (for Big 3 and Overall, baselines in fewer than 3 divisions) are listed after the ranked fencers. Swings for fencers with few events are partly noise.
 
