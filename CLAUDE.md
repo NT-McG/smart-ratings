@@ -21,7 +21,7 @@ Open `index.html` directly, or `python -m http.server` and visit http://localhos
 Real worker data was checked on 2026-12-02 by running the page's YTD matching logic in Node. The page itself has not been rendered in a browser by Claude (headless Edge produced no output on this machine).
 
 ## Status (as of 2026-12-02)
-Live: https://nt-mcg.github.io/smart-ratings/ serves `main` via GitHub Pages (updates about 45 seconds after a push). `main` is at `1e1356c`.
+Live: https://nt-mcg.github.io/smart-ratings/ serves `main` via GitHub Pages (updates about 45 seconds after a push).
 
 On `main`:
 - PR #1 (`proof-of-concept-prep`, merged as `64514d6`): README rewrite, navigation/at-a-glance changes, worker `ratingsetid` support, Year to date view, real December 2025 longsword baseline, name escaping, hash links applied in open tabs, Leaderboard vs Median default, Big 3 and Overall categories (best-3 rule, +50 per extra division).
