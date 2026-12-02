@@ -17,7 +17,7 @@ Owner: Nelson McGuigan (AHFL state rep). Purpose: a proof of concept for the AHF
 - Names from the worker are untrusted text: escape before inserting into HTML (`ui.esc` in the main table; a local `esc` in the YTD view).
 
 ## Testing
-Open `index.html` directly, or `python -m http.server` and visit http://localhost:8000. Useful hashes: `#w=3&m=conservative&r=top16`, `#w=1&v=ytd`, `#guide` (landing page).
+Open `index.html` directly, or `python -m http.server` and visit http://localhost:8000. Useful hashes: `#w=3&m=conservative&r=top16`, `#w=1&v=ytd`, `#guide` (landing page), `#guide-method` (its "How the numbers work" section, which replaced the old "How to read this table" explainer under the table).
 Real worker data was checked on 2026-12-02 by running the page's YTD matching logic in Node. The page itself has not been rendered in a browser by Claude (headless Edge produced no output on this machine).
 
 ## Status (as of 2026-12-02)

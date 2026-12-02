@@ -26,7 +26,8 @@ tr:nth-child(even){background:#121621;}
 .metric-name{color:#aeb7c6;}
 .small{font-size:12px;color:#aeb7c6;}
 h2{margin:12px 0 4px;}
-.lede{color:#aeb7c6;margin:0 0 14px;max-width:70ch;line-height:1.4;}
+.lede{color:#aeb7c6;margin:0 0 14px;max-width:80ch;line-height:1.4;}
+.lede a{color:#8ab4ff;}
 .nav{display:flex;flex-wrap:wrap;gap:8px;}
 .nav button{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer;}
 .nav button:hover{border-color:#4b5565;}
@@ -34,8 +35,6 @@ h2{margin:12px 0 4px;}
 .tablewrap{overflow-x:auto;}
 thead th{position:sticky;top:0;}
 th[title]{cursor:help;}
-details.explainer{margin:20px 0;padding:10px 14px;background:#121621;border:1px solid #2a2f3a;border-radius:6px;}
-details.explainer summary{cursor:pointer;font-weight:600;}
 .footer{margin:20px 0 8px;color:#aeb7c6;font-size:12px;line-height:1.5;}
 .footer a{color:#8ab4ff;}
 .views{display:flex;gap:8px;margin:12px 0 10px;align-items:center;}
@@ -132,9 +131,54 @@ ol.steps b{color:#e6e6e6;}
       </ul>
     </li>
     <li><b>In Current ratings, pick a mode and a comparison.</b> <b>Raw</b> is the published rating. <b>Seeding</b> is cautious about uncertain ratings. <b>Leaderboard</b> is the balanced default. The comparison sets who the win chance is measured against: the median or average fencer, the top 16 or the #1 seed.</li>
-    <li><b>Read the table.</b> Hover over any column heading for a one-line explanation. The summary above the table and the "How to read this table" section below it explain the method in full.</li>
+    <li><b>Read the table.</b> Hover over any column heading for a one-line explanation. <a href="#method" onclick="document.getElementById('method').scrollIntoView();return false;">How the numbers work</a>, below, explains each view and column in full.</li>
     <li><b>Share what you see.</b> The page address records your weapon, view, mode and comparison, so you can send a link to the exact table you are looking at, for example to a tournament organiser.</li>
   </ol>
+
+  <h2 id="method">How the numbers work</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Ratings and uncertainty</h3>
+      <p>Every HEMA Ratings entry has a rating and an uncertainty (its rating deviation, shown as σ). A fencer with few or old results has a high uncertainty: their true level could be well above or below the published number. The modes use this to decide how far to trust each rating.</p>
+    </div>
+    <div class="card">
+      <h3>The three modes</h3>
+      <ul>
+        <li><b>Raw:</b> the published rating, unchanged.</li>
+        <li><b>Seeding:</b> the rating minus 0.75 × its uncertainty, so a fencer must show a reliable record to seed high. The Uncertainty column then shows what is left after that discount.</li>
+        <li><b>Leaderboard:</b> pulls uncertain ratings toward the AU/NZ median. The less certain a rating, the further it moves; well-established ratings barely change.</li>
+      </ul>
+      <p>All three are views of the same published ratings, not replacements for them.</p>
+    </div>
+    <div class="card">
+      <h3>Reading the ratings table</h3>
+      <ul>
+        <li><b>Rating</b> is the published value; <b>Skill</b> is the mode's estimate on the same scale; <b>Change</b> is Skill minus Rating.</li>
+        <li><b>Tier</b> splits the fencers shown into six equal bands, S to F; + or − marks the top or bottom of a band.</li>
+        <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
+        <li><b>Vs [comparison]</b>: the chance of beating the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), allowing for both fencers' uncertainty.</li>
+        <li>Row colours shade from strongest to weakest among the fencers shown.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Big 3 and Overall</h3>
+      <p><b>Big 3</b> covers longsword, rapier and sabre and needs a rating in all three. <b>Overall</b> covers all six divisions and needs ratings in at least three. Both score the average of a fencer's best 3 ratings, so entering another division can never lower a score; Overall adds 50 points for each division beyond three. Only fencers who have competed in the last 24 months have ratings.</p>
+      <p><b>Spread</b> is a fencer's best rating minus their third-best. Among the fencers listed, the lowest 10% are labelled Super-generalist and the next 15% Generalist; the highest 10% Super-specialist and the next 15% Specialist; the middle half has no label. It describes a fencer and does not change the score.</p>
+    </div>
+    <div class="card">
+      <h3>Year to date</h3>
+      <p>Each fencer's published rating now minus their rating on 1 January, weapon by weapon (for Big 3 and Overall, the best-3 score). Fencers with no 1 January rating are listed after the ranked fencers. Big swings for fencers with few events are partly noise.</p>
+    </div>
+    <div class="card">
+      <h3>Season</h3>
+      <p>This year's bouts at Australian and New Zealand events, judged by who each fencer beat: their season performance is the rating level their results show against the opponents they actually fenced, each opponent judged by their published rating. Every record also counts four assumed draws against a median fencer, so a few bouts cannot give an extreme result. It is a second measure alongside placings points.</p>
+      <p>Fencers need 10 or more bouts in a division to be listed. Bouts at only one event make a result <i>provisional</i>; Rapier &amp; Dagger and Sword &amp; Buckler are provisional as a whole this season (few events). Big 3 and Overall combine the divisions with the same best-3 rule; provisional results count, marked with *.</p>
+    </div>
+    <div class="card">
+      <h3>Rising Stars</h3>
+      <p>Three sections for one weapon: fencers who were <b>outside the AU/NZ top 16</b> on 1 January, ranked by rating gained since, with their rank then and now; the <b>top 16</b> themselves, ranked by change (gains and losses); and the best fencers <b>new this year</b> (newly rated, new to the weapon, or back after more than 24 months away).</p>
+    </div>
+  </div>
 
   <h2>Where the numbers come from</h2>
   <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January.</p>
@@ -158,7 +202,7 @@ ol.steps b{color:#e6e6e6;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding or Leaderboard. Hover a column heading for what it means. Up to 100 fencers are shown. Switch to <b>Year to date</b> to see who has gained the most rating since 1 January, or <b>Rising Stars</b> for the fencers climbing from outside the top 16.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) or <b>Rising Stars</b> (climbers from outside the top 16). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
 
   
   
@@ -307,33 +351,6 @@ ol.steps b{color:#e6e6e6;}
   </div>
 </div>
 
-<details class="explainer">
-<summary>How to read this table (full explanation)</summary>
-<ul>
-<li>Ranks AU/NZ fencers in the selected weapon (or the Overall view) for local seeding and near-term match prediction, 
-    rather than relying on published rating alone.</li>
-  <li> Offers three modes on the same Glicko-style data: Raw rating, 
-    Seeding (cautious lower-bound ordering) and Leaderboard (balanced local-centre shrinkage). </li>
-  <li>Interprets the source dataset's confidence value as Glicko-2 rating deviation (RD), 
-  where lower values mean higher trust and higher values mean more uncertainty.</li>
-<li>Raw uses published rating only, with no uncertainty adjustment.</li>
-  
-<li>Seeding discounts uncertain ratings to produce a more cautious ordering, and reduces displayed uncertainty (σ) to the residual left over after that discount, so seed order and win% broadly agree.</li>
-  <li>Leaderboard pulls uncertain ratings toward the local median, tempering extreme uncertain placements without inflating or discounting anyone.</li>
-<li>The Rising Stars view shows emerging talent in one weapon: fencers who were outside the AU/NZ top 16 on 1 January, ranked by the published rating they have gained since, with their AU/NZ rank then and now. The fencers who were already in the top 16 have their own section below, ranked by rating change (gains and losses). "New this year" lists the highest-rated fencers with no 1 January rating in that weapon (newly rated, new to the weapon, or back after more than 24 months away). Big gains from few events are partly noise.</li>
-<li>Change shows how far the displayed skill moves from the published rating.</li>
-<li>The "Vs [Reference]" column estimates the chance of beating a synthetic reference fencer from the selected comparison pool (median field, mean field, top 16, or #1), using both displayed skill and both sides' uncertainty.</li>
-  <li>The alternative modes are analytical lenses on the same rating base, not replacements for the underlying Glicko-2 style rating.</li>
-    <li> Groups athletes into quantile-based letter tiers, with + / – markers indicating whether a fencer sits near the top or bottom of their tier.</li>
-      <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
-        <li>  Uses a heatmap, scaled to the fencers currently shown, to make relative strength across the displayed list easier to compare at a glance.</li>
-          <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
-            <li>The Season view shows this season's high performers by the difficulty of the matches they won, as a measure alongside placings points. For each division it uses bouts at Australian and New Zealand events since 1 January. A fencer's season performance is the rating level their results show against the opponents they actually fenced, each judged by that opponent's published rating, so beating strong fencers counts for much more than beating weak ones. Every record also counts four assumed draws against a median fencer, so a handful of bouts cannot produce an extreme result. Fencers need at least 10 bouts to be listed; those with bouts at only one event are marked provisional, and Rapier &amp; Dagger and Sword &amp; Buckler are provisional as a whole this season because they had few events. For Big 3 and Overall, each division's season performance is combined with the same rule as the current ratings (average of the best 3, plus 50 per further division for Overall); a division counts once the fencer has 10+ bouts in it, and provisional results are counted but marked with * and the row marked provisional.</li>
-            <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, Sword & Buckler) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
-            <li>The Spread column (Big 3 and Overall only) shows how specialised a fencer is: their best rating minus their 3rd-best, in points. A low spread means similar strength across divisions; a high one means much stronger in one. Among the fencers listed, the lowest 10% of spreads are labelled Super-generalist and the next 15% Generalist; the highest 10% are Super-specialist and the next 15% Specialist. The middle half has no label. It is descriptive only and does not change the score or rank.</li>
-</ul>
-</details>
-
 <div class="footer">
   <span id="loadedAt"></span><br/>
   Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
@@ -377,7 +394,7 @@ function readHash() {
 // Landing page: shown for the plain address (no #...) and for #guide. Any other link opens the ratings directly.
 let onLanding = false;
 function updateLanding() {
-  onLanding = !location.hash || location.hash === "#" || location.hash === "#guide";
+  onLanding = !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
   document.getElementById("landing").hidden = !onLanding;
   document.getElementById("appRoot").hidden = onLanding;
   if (onLanding) {
@@ -389,7 +406,8 @@ function updateLanding() {
       document.getElementById("landingSeasonNote").textContent =
         `Season results come from the ${S.events} AU/NZ events recorded on HEMA Ratings in ${S.year}, up to ${S.through}.`;
     }
-    window.scrollTo(0, 0);
+    if (location.hash === "#guide-method") document.getElementById("method").scrollIntoView();
+    else window.scrollTo(0, 0);
   }
 }
 
