@@ -28,7 +28,8 @@ On `main`:
 - `proof-of-concept-followup`, merged several times:
   - `737b3c7`: Season view with `tools/build-season.js` and `season.js` (data to 21 Nov 2026).
   - `1e1356c`, `dcfa71a`: Spread column in Big 3 and Overall, then the stricter five-band labels.
-  - `97f5e49`: Sword & Buckler (ratingsetid 6) as a sixth division in every view, including Overall (now six divisions, bonus up to +150) and Season (provisional as a whole, like Rapier & Dagger).
+  - `97f5e49`: Sword & Buckler (ratingsetid 6) as a sixth division in every view, including Overall (now six divisions, bonus up to +150) and Season (provisional as a whole, like Rapier & Dagger). Nelson confirmed both.
+  - Later merges change CLAUDE.md only.
 
 Workflow: work on `proof-of-concept-followup` (level with `main`), then merge into `main` with `--no-ff` and push. The GitHub CLI is not installed; git pushes use Git Credential Manager (`credential.helper manager`, global). Season data goes stale until `node tools/build-season.js` is rerun and committed.
 
