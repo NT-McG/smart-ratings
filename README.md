@@ -29,7 +29,7 @@ The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA R
 
 - The source confidence value is read as a Glicko-2 rating deviation (RD): lower means more trusted.
 - Win probability against a reference uses a normal CDF on the rating difference with both sides' uncertainty combined.
-- Overall view: each weapon's rating is weighted by inverse variance, where the variance is the rating's RD squared plus a per-weapon term (`WEAPON_SIGMA` in `index.html`, currently Longsword 40, Rapier 55, Sabre 60) for how well that weapon predicts general strength. Those three values are hand-set, not yet calibrated against results.
+- Overall view: each weapon's rating is weighted by inverse variance, where the variance is the rating's RD squared plus a per-weapon term (`WEAPON_SIGMA` in `index.html`, currently Longsword 90, Rapier 90, Sabre 60) for how well that weapon predicts general strength. The values were estimated from worldwide fencers rated in two or more of the three weapons: how far apart a fencer's weapon ratings are, beyond what their RDs explain. Rapier's value is the least certain. They have not been tested against match results, and the view assumes the three weapons share one rating scale, although for the same fencer longsword ratings currently run higher than rapier and sabre.
 - Tiers are quantile-based over the fencers currently shown.
 - Modes are analytical lenses on the published ratings. They do not replace the underlying Glicko-2 rating.
 

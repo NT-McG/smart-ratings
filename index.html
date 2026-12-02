@@ -316,9 +316,11 @@ updateTitle();
   threeWeapon: [1, 5, 3] // longsword, rapier, sabre
 };
   const WEAPON_SIGMA = {
-  1: 40, // longsword (most stable baseline)
-  5: 55, // rapier
-  3: 60  // sabre (more volatile)
+  // Estimated 2026-12-02 from worldwide fencers rated in 2+ of these weapons
+  // (spread between a fencer's weapon ratings beyond what RD explains). Rapier is the least certain.
+  1: 90, // longsword
+  5: 90, // rapier
+  3: 60  // sabre
 };
 
   const dom = {
