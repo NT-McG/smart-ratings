@@ -2,13 +2,13 @@
 
 A single-page tool that re-ranks Australian and New Zealand HEMA fencers using the published [HEMA Ratings](https://hemaratings.com) data, with the uncertainty in each rating taken into account. It is meant for local seeding and near-term match prediction, where the published rating alone can mislead: a fencer with few results has a rating that looks precise but is not.
 
-**Open `index.html`** (or the hosted copy of it). No build step, no dependencies.
+**Open `index.html`** (or the hosted copy of it). No build step, no dependencies. The plain address opens a landing page that pitches what the site is for (seeding competitions, leaderboards, and insight into each fencer, all-time and this season) and walks through how to use it; `#guide` opens it from anywhere, and any link with a selection (`#w=...`) goes straight to the ratings.
 
 ## What you can see
 
 **Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, Sword & Buckler, and two categories for fencers who compete across divisions: **Big 3** (Longsword, Rapier and Sabre; fencers active in all three) and **Overall** (all six divisions; fencers active in at least 3). Both start from a fencer's best 3 ratings; Overall adds a bonus for each further division.
 
-**Modes** (the same data, four lenses):
+**Modes** (the same data, three lenses):
 
 | Mode | Use it for | What it does |
 |---|---|---|
