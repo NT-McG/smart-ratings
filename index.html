@@ -38,6 +38,11 @@ details.explainer{margin:20px 0;padding:10px 14px;background:#121621;border:1px 
 details.explainer summary{cursor:pointer;font-weight:600;}
 .footer{margin:20px 0 8px;color:#aeb7c6;font-size:12px;line-height:1.5;}
 .footer a{color:#8ab4ff;}
+.views{display:flex;gap:8px;margin:12px 0 10px;align-items:center;}
+.views span{color:#aeb7c6;font-size:13px;}
+.nav button.view{padding:5px 10px;font-size:13px;}
+.pos{color:#7ee787;} .neg{color:#ff7b72;} .muted{color:#7d8590;}
+tr.nobase td{color:#7d8590;}
 </style>
 </head>
 
@@ -52,11 +57,20 @@ details.explainer summary{cursor:pointer;font-weight:600;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding, Leaderboard or Rising Stars. Hover a column heading for what it means. Up to 100 fencers are shown.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding, Leaderboard or Rising Stars. Hover a column heading for what it means. Up to 100 fencers are shown. Switch to <b>Year to date</b> to see who has gained the most rating since 1 January.</p>
 
   
   
   
+<div class="views" id="viewButtons" role="group" aria-label="View">
+  <span>View:</span>
+  <nav class="nav">
+    <button class="view" data-view="current" onclick="setView('current')">Current ratings</button>
+    <button class="view" data-view="ytd" onclick="setView('ytd')" title="Change in published rating since the 1 January baseline">Year to date</button>
+  </nav>
+</div>
+
+<div id="currentView">
 <div class="controls">
   <label>
     Mode
@@ -106,6 +120,24 @@ details.explainer summary{cursor:pointer;font-weight:600;}
 <tbody id="b"></tbody>
 </table>
 </div>
+</div>
+
+<div id="ytdView" hidden>
+  <p class="hint" id="ytdHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by year-to-date change in published rating.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
+      <th scope="col" title="Published rating now.">Now</th>
+      <th scope="col" title="Now minus 1 Jan. Positive means the fencer has improved this year.">YTD change</th>
+    </tr></thead>
+    <tbody id="ytdBody"></tbody>
+  </table>
+  </div>
+</div>
 
 <details class="explainer">
 <summary>How to read this table (full explanation)</summary>
@@ -139,6 +171,7 @@ details.explainer summary{cursor:pointer;font-weight:600;}
   Method and source code: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.
 </div>
 
+<script src="baseline.js"></script>
 <script>
  
 let currentRatingset = 1;
@@ -149,8 +182,10 @@ const MODES = ["raw", "conservative", "balanced", "optimistic"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
 // Shareable links: #w=<weapon id | threeWeapon>&m=<mode>&r=<reference>
+let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get("v") === "ytd") currentView = "ytd";
   const w = q.get("w");
   if (w === "threeWeapon") currentGroup = "threeWeapon";
   else if (WEAPON_NAMES[w]) currentRatingset = Number(w);
@@ -166,6 +201,7 @@ function readHash() {
 function writeHash() {
   const q = new URLSearchParams();
   q.set("w", currentGroup || currentRatingset);
+  if (currentView === "ytd") q.set("v", "ytd");
   q.set("m", document.getElementById("mode").value);
   q.set("r", document.getElementById("referenceMode").value);
   try { history.replaceState(null, "", "#" + q.toString()); } catch (e) { /* e.g. sandboxed preview */ }
@@ -175,9 +211,16 @@ function updateTitle() {
   const name = currentGroup === "threeWeapon"
     ? "Overall (Longsword, Rapier, Sabre)"
     : (WEAPON_NAMES[currentRatingset] || "Unknown");
-  const modeText = document.getElementById("mode").selectedOptions[0]?.text || "";
+  const modeText = currentView === "ytd" ? "Year to date" : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = `${name} – ${modeText} | AU-NZ Smart Ratings`;
+  document.getElementById("currentView").hidden = currentView === "ytd";
+  document.getElementById("ytdView").hidden = currentView !== "ytd";
+  document.querySelectorAll("#viewButtons button").forEach(b => {
+    const on = b.dataset.view === currentView;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
   document.querySelectorAll("#ratingsetButtons button").forEach(b => {
     const on = currentGroup ? b.dataset.set === currentGroup : b.dataset.set === String(currentRatingset);
     b.classList.toggle("active", on);
@@ -205,6 +248,12 @@ async function setRatingsetGroup(groupName) {
 
   const ok = await window.app.loadPlayers();
   if (ok) window.app.render();
+}
+
+function setView(v) {
+  currentView = v;
+  updateTitle();
+  if (window.app) window.app.render();
 }
 
 readHash();
@@ -607,7 +656,64 @@ return { ...p, skill, sigma, change };
   });
 },
 
+    normName(s) {
+      return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    },
+
+    // Year-to-date: published rating now minus the 1 Jan baseline, like for like by weapon.
+    computeYtd() {
+      const B = window.BASELINE;
+      if (!B || !B.weapons) return null;
+      const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
+      const current = new Map(this.rawRows.map(r => [r.weapon + "|" + this.normName(r.athlete), r]));
+      const baseRows = [], nowRows = [], baseNames = new Set();
+      for (const id of ids) {
+        for (const b of (B.weapons[id] || [])) {
+          const key = id + "|" + this.normName(b.n);
+          const c = current.get(key);
+          if (!c) continue; // no longer listed: not part of this year's table
+          const conf = c.confidence || 100;
+          baseRows.push({ athlete: c.athlete, club: c.club || "", rating: b.r, confidence: conf, weapon: id });
+          nowRows.push({ athlete: c.athlete, club: c.club || "", rating: c.rating, confidence: conf, weapon: id });
+          baseNames.add(this.normName(b.n));
+        }
+      }
+      const base = currentGroup ? this.aggregateMultiWeapon(baseRows) : baseRows;
+      const now = new Map((currentGroup ? this.aggregateMultiWeapon(nowRows) : nowRows).map(r => [this.normName(r.athlete), r]));
+      const ranked = base.map(b => {
+        const n = now.get(this.normName(b.athlete));
+        return { athlete: b.athlete, club: n.club || b.club, start: b.rating, now: n.rating, change: n.rating - b.rating };
+      }).sort((a, b) => b.change - a.change);
+      const seen = new Set();
+      const noBase = this.players.filter(p => {
+        const k = this.normName(p.athlete);
+        if (baseNames.has(k) || seen.has(k)) return false;
+        seen.add(k); return true;
+      });
+      return { ranked, noBase };
+    },
+
+    renderYtd() {
+      const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const body = document.getElementById("ytdBody");
+      const hint = document.getElementById("ytdHint");
+      const res = this.computeYtd();
+      if (!res) { body.innerHTML = `<tr><td colspan="6">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
+      const label = window.BASELINE.label || "1 January";
+      hint.textContent = `Change in published rating since ${label}, same weapon like for like. ` +
+        `Big swings for fencers with few events are partly noise. ` +
+        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating are listed after the ranked fencers.` : "");
+      const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.change)}</td></tr>`);
+      const extra = res.noBase.slice(0, 50).map(p =>
+        `<tr class="nobase"><td>–</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
+      body.innerHTML = rows.concat(extra).join("");
+    },
+
     render() {
+      if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);
@@ -659,6 +765,7 @@ return { ...p, skill, sigma, change };
   }
 
   this.players = players.filter(p => this.isAUorNZ(p.nationality));
+  this.rawRows = this.players.slice(); // per-weapon rows, before any Overall aggregation
 
   if (currentGroup) {
     this.players = this.aggregateMultiWeapon(this.players);

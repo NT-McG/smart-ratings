@@ -19,7 +19,11 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 **Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
 
-**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference). `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or `threeWeapon`.
+**Year to date:** the *View* switch shows each fencer's change in published rating since the 1 January baseline, ranked by gain (for the Overall view, the combined rating). It compares the same weapon like for like, so a fencer who took up a new weapon this year is not credited for it. Fencers with no baseline rating are listed after the ranked fencers. Swings for fencers with few events are partly noise.
+
+The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
+
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or `threeWeapon`.
 
 ## Method in brief
 
@@ -47,7 +51,7 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 ## Limitations
 
 - Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
-- Shows the current rating period only. There is no history.
+- Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The longsword baseline contains no New Zealand fencers, so NZ longsword fencers appear as having no baseline.
 - Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
 - Rising Stars and Overall involve judgement calls (bonus size, `WEAPON_SIGMA`). Treat them as aids to seeding discussion, not official rankings.
 - Not affiliated with HEMA Ratings or the AHFL.
@@ -55,5 +59,6 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 ## Repository layout
 
 - `index.html` - the app
+- `baseline.js` - 1 January ratings used by the Year to date view
 - `worker.js` - data proxy
 - `RapierIndex.html`, `RapierDaggerIndex.html`, `SabreIndex.html`, `SideswordIndex.html` - redirects from the old per-weapon pages to `index.html`
