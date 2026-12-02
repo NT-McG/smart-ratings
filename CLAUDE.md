@@ -31,10 +31,13 @@ On `main`:
   - `97f5e49`: Sword & Buckler (ratingsetid 6) as a sixth division in every view, including Overall (now six divisions, bonus up to +150) and Season (provisional as a whole, like Rapier & Dagger). Nelson confirmed both.
   - `5bc8125`, `4d9e098`, `efd314e`: CLAUDE.md only.
   - `709b2ac`, `8017910`: Rising Stars rebuilt as a view (`v=rising`, per weapon; the old uncertainty-bonus mode is removed): climbers from outside the 1 Jan top 16 ranked by raw gain, the 1 Jan top 16 in their own section, and "New this year". Season data rechecked on 2026-12-02 (no new events since 21 Nov).
+  - `54c0620`, `8353e81`: Season view for Big 3 and Overall (open item 11), then a CLAUDE.md fix.
+  - `5caf821`: landing page and walkthrough, shown for the plain address and `#guide` (open item 12). The site is ready to pitch to the league once Nelson has checked it in a browser.
+  - `0f179c6`: the "How to read this table" explainer moved into the guide as "How the numbers work" (`#guide-method`); the ratings page intro now names all four views.
 
 Workflow: work on `proof-of-concept-followup` (level with `main`), then merge into `main` with `--no-ff` and push. The GitHub CLI is not installed; git pushes use Git Credential Manager (`credential.helper manager`, global). Season data goes stale until `node tools/build-season.js` is rerun and committed.
 
-Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column, Sword & Buckler, the Rising Stars view and the Big 3/Overall Season tables have only been tested in Node.
+Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column, Sword & Buckler, the Rising Stars view, the Big 3/Overall Season tables, the landing page and the guide's "How the numbers work" cards have only been tested in Node. The landing page layout has never been rendered; check it before the pitch.
 
 ## Open items
 1. Done (2026-12-02): the live worker honours `ratingsetid` for 1, 3, 4, 5 and 9. It is older than the repo `worker.js` (an unknown id gives a 502 instead of a 400). Redeploying is optional.
