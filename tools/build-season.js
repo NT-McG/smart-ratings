@@ -22,7 +22,7 @@ const path = require("path");
 const WORKER_URL = "https://icy-term-5678.nt-mcguigan.workers.dev"; // same as CONFIG.dataUrl in index.html
 const PRIOR_DRAWS = 4;
 const MIN_BOUTS = 10;
-const PROVISIONAL_DIVISIONS = new Set(["4"]); // Rapier & Dagger
+const PROVISIONAL_DIVISIONS = new Set(["4", "6"]); // Rapier & Dagger, Sword & Buckler
 const DELAY_MS = 2000; // between hemaratings page fetches
 
 // Division id (hemaratings ratingsetid) -> tournament names that count. "Underrepresented Genders" and women's
@@ -32,7 +32,8 @@ const DIVISIONS = {
   "5": { name: "Rapier", match: /^(Mixed|Men's) Steel Single Rapier\b/ },
   "4": { name: "Rapier & Dagger", match: /^(Mixed|Men's) Steel Rapier & Dagger\b/ },
   "3": { name: "Sabre", match: /^(Mixed|Men's) Steel Sabre\b/ },
-  "9": { name: "Sidesword", match: /^(Mixed|Men's) Steel Single Sidesword\b/ }
+  "9": { name: "Sidesword", match: /^(Mixed|Men's) Steel Single Sidesword\b/ },
+  "6": { name: "Sword & Buckler", match: /^(Mixed|Men's) Steel .*Sword (&|and) Buckler\b/ }
 };
 
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
