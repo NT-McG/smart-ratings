@@ -68,6 +68,7 @@ tr.nobase td{color:#7d8590;}
   <nav class="nav">
     <button class="view" data-view="current" onclick="setView('current')">Current ratings</button>
     <button class="view" data-view="ytd" onclick="setView('ytd')" title="Change in published rating since the 1 January baseline">Year to date</button>
+    <button class="view" data-view="season" onclick="setView('season')" title="This season's results against the strength of the opponents actually fenced">Season</button>
   </nav>
 </div>
 
@@ -140,6 +141,23 @@ tr.nobase td{color:#7d8590;}
   </div>
 </div>
 
+<div id="seasonView" hidden>
+  <p class="hint" id="seasonHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by season performance rating.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="The rating level this season's results show, given the published ratings of the opponents actually fenced. Pulled toward the median for small samples.">Season performance</th>
+      <th scope="col" title="Wins, draws and losses in this division at AU/NZ events this season.">Record (W-D-L)</th>
+      <th scope="col" title="AU/NZ events with bouts in this division this season.">Events</th>
+    </tr></thead>
+    <tbody id="seasonBody"></tbody>
+  </table>
+  </div>
+</div>
+
 <details class="explainer">
 <summary>How to read this table (full explanation)</summary>
 <ul>
@@ -162,6 +180,7 @@ tr.nobase td{color:#7d8590;}
       <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
         <li>  Uses a heatmap, scaled to the fencers currently shown, to make relative strength across the displayed list easier to compare at a glance.</li>
           <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
+            <li>The Season view shows this season's high performers by the difficulty of the matches they won, as a measure alongside placings points. For each division it uses bouts at Australian and New Zealand events since 1 January. A fencer's season performance is the rating level their results show against the opponents they actually fenced, each judged by that opponent's published rating, so beating strong fencers counts for much more than beating weak ones. Every record also counts four assumed draws against a median fencer, so a handful of bouts cannot produce an extreme result. Fencers need at least 10 bouts to be listed; those with bouts at only one event are marked provisional, and Rapier &amp; Dagger is provisional as a whole this season because it had few events.</li>
             <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
 </ul>
 </details>
@@ -173,6 +192,7 @@ tr.nobase td{color:#7d8590;}
 </div>
 
 <script src="baseline.js"></script>
+<script src="season.js"></script>
 <script>
  
 let currentRatingset = 1;
@@ -184,11 +204,12 @@ const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "
 const MODES = ["raw", "conservative", "balanced", "optimistic"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season]
+const VIEWS = ["current", "ytd", "season"];
 let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
-  currentView = q.get("v") === "ytd" ? "ytd" : "current";
+  currentView = VIEWS.includes(q.get("v")) ? q.get("v") : "current";
   const w = q.get("w");
   if (GROUP_NAMES[w]) currentGroup = w;
   else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
@@ -204,7 +225,7 @@ function readHash() {
 function writeHash() {
   const q = new URLSearchParams();
   q.set("w", currentGroup || currentRatingset);
-  if (currentView === "ytd") q.set("v", "ytd");
+  if (currentView !== "current") q.set("v", currentView);
   q.set("m", document.getElementById("mode").value);
   q.set("r", document.getElementById("referenceMode").value);
   try { history.replaceState(null, "", "#" + q.toString()); } catch (e) { /* e.g. sandboxed preview */ }
@@ -214,11 +235,14 @@ function updateTitle() {
   const name = currentGroup
     ? GROUP_NAMES[currentGroup]
     : (WEAPON_NAMES[currentRatingset] || "Unknown");
-  const modeText = currentView === "ytd" ? "Year to date" : (document.getElementById("mode").selectedOptions[0]?.text || "");
+  const modeText = currentView === "ytd" ? "Year to date"
+    : currentView === "season" ? `Season ${(window.SEASON && window.SEASON.year) || ""}`.trim()
+    : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = `${name} – ${modeText} | AU-NZ Smart Ratings`;
-  document.getElementById("currentView").hidden = currentView === "ytd";
+  document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
+  document.getElementById("seasonView").hidden = currentView !== "season";
   document.querySelectorAll("#viewButtons button").forEach(b => {
     const on = b.dataset.view === currentView;
     b.classList.toggle("active", on);
@@ -704,6 +728,39 @@ return { ...p, skill, sigma, change };
       return { ranked, noBase };
     },
 
+    // Season view: rows come from season.js (built by tools/build-season.js), not from the live worker data.
+    renderSeason() {
+      const esc = ui.esc;
+      const body = document.getElementById("seasonBody");
+      const hint = document.getElementById("seasonHint");
+      const S = window.SEASON;
+      if (!S || !S.divisions) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="6">Season data (season.js) is missing.</td></tr>`;
+        return;
+      }
+      if (currentGroup) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="6">The Season view is per division. Pick a weapon.</td></tr>`;
+        return;
+      }
+      const div = S.divisions[String(currentRatingset)];
+      if (!div || !div.rows.length) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="6">No season results for this division yet.</td></tr>`;
+        return;
+      }
+      const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
+      hint.textContent =
+        `Season ${S.year}: high performers by the difficulty of the matches they won, judged by opponents' published ratings.${through} ` +
+        `Listed at ${S.rule.minBouts}+ bouts; "provisional" means bouts at only one event.` +
+        (div.provisional ? ` ${div.name} is provisional as a whole this season: too few events for a reliable ranking.` : "");
+      body.innerHTML = div.rows.slice(0, CONFIG.topN).map((p, i) =>
+        `<tr${p.prov ? ' class="nobase"' : ""}><td>${i + 1}</td>` +
+        `<td>${esc(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
+        `<td>${p.p.toFixed(0)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
+    },
+
     renderYtd() {
       const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const body = document.getElementById("ytdBody");
@@ -725,6 +782,7 @@ return { ...p, skill, sigma, change };
 
     render() {
       if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
+      if (currentView === "season") { this.renderSeason(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);
