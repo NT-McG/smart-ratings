@@ -23,7 +23,11 @@ A single-page tool that re-ranks Australian and New Zealand HEMA fencers using t
 
 The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
 
-**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
+**Season:** a secondary measure to the AHFL's placings points. It shows the season's high performers by the difficulty of the matches they won, since some events make a medal much easier to win than others. For each division it takes the bouts at Australian and New Zealand events since 1 January and finds each fencer's *season performance*: the rating level their results show against the opponents they actually fenced, with each opponent judged by their published rating. Every record also counts 4 assumed draws against the AU/NZ median fencer, so a few bouts cannot produce an extreme score. Fencers need 10 or more bouts to be listed; those with bouts at only one event are marked provisional, and Rapier & Dagger is provisional as a whole for 2026 (too few events). The view is per division (not Big 3 or Overall).
+
+The season data lives in `season.js`, built by `node tools/build-season.js [year] [--cache <dir>]` (Node 18+, no dependencies). It reads hemaratings.com event pages (2 seconds apart) and the published ratings via the worker. **Rerun it after new AU/NZ events** and commit the new `season.js`; the page does not fetch event results itself.
+
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view or `v=season` for the Season view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
 ## Method in brief
 
@@ -60,5 +64,7 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 
 - `index.html` - the app
 - `baseline.js` - 1 January ratings used by the Year to date view
+- `season.js` - season performance data used by the Season view (generated)
+- `tools/build-season.js` - builds `season.js` from hemaratings.com event results
 - `worker.js` - data proxy
 - `RapierIndex.html`, `RapierDaggerIndex.html`, `SabreIndex.html`, `SideswordIndex.html` - redirects from the old per-weapon pages to `index.html`

@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+// Builds season.js: the season performance rating per division, for the page's Season view.
+//
+// Usage:  node tools/build-season.js [year] [--cache <dir>] [--out <file>]
+//   year     defaults to the current year
+//   --cache  keep fetched hemaratings pages in <dir> and reuse them on the next run
+//   --out    output file, default season.js next to index.html
+// Needs Node 18+ (built-in fetch). No dependencies.
+//
+// Rule (approved by Nelson, 2026-12-02):
+//   - Bouts from the year's events held in Australia or New Zealand, per division (all tiers of that division).
+//   - A fencer's season performance rating is the rating at which their expected score against the
+//     opponents they actually fenced equals their actual score (win 1, draw 0.5, loss 0; double losses ignored).
+//   - Opponent strength = that opponent's current published rating in the division (worldwide list, via the worker).
+//   - Each record gets PRIOR_DRAWS assumed draws against the AU/NZ median-rated fencer, so small samples are pulled toward average.
+//   - Listed at MIN_BOUTS bouts or more. Fencers with bouts at only one event are marked provisional.
+//   - Divisions in PROVISIONAL_DIVISIONS are shown as provisional as a whole (too few events in the season).
+
+const fs = require("fs");
+const path = require("path");
+
+const WORKER_URL = "https://icy-term-5678.nt-mcguigan.workers.dev"; // same as CONFIG.dataUrl in index.html
+const PRIOR_DRAWS = 4;
+const MIN_BOUTS = 10;
+const PROVISIONAL_DIVISIONS = new Set(["4"]); // Rapier & Dagger
+const DELAY_MS = 2000; // between hemaratings page fetches
+
+// Division id (hemaratings ratingsetid) -> tournament names that count. "Underrepresented Genders" and women's
+// tournaments belong to other rating sets and are not matched.
+const DIVISIONS = {
+  "1": { name: "Longsword", match: /^(Mixed|Men's) Steel Longsword\b/ },
+  "5": { name: "Rapier", match: /^(Mixed|Men's) Steel Single Rapier\b/ },
+  "4": { name: "Rapier & Dagger", match: /^(Mixed|Men's) Steel Rapier & Dagger\b/ },
+  "3": { name: "Sabre", match: /^(Mixed|Men's) Steel Sabre\b/ },
+  "9": { name: "Sidesword", match: /^(Mixed|Men's) Steel Single Sidesword\b/ }
+};
+
+const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
+
+function parseArgs(argv) {
+  const a = { year: new Date().getFullYear(), cache: null, out: path.join(__dirname, "..", "season.js") };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--cache") a.cache = argv[++i];
+    else if (argv[i] === "--out") a.out = argv[++i];
+    else if (/^\d{4}$/.test(argv[i])) a.year = Number(argv[i]);
+    else throw new Error(`Unknown argument: ${argv[i]}`);
+  }
+  return a;
+}
+
+const decode = s => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const isAUorNZ = n => /^(Australia|New Zealand)$/.test(n);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let lastFetch = 0;
+async function getPage(url, cacheFile) {
+  if (cacheFile && fs.existsSync(cacheFile)) return fs.readFileSync(cacheFile, "utf8");
+  const wait = lastFetch + DELAY_MS - Date.now();
+  if (wait > 0) await sleep(wait);
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0", "Accept": "text/html" } });
+  lastFetch = Date.now();
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  const text = await res.text();
+  if (cacheFile) { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, text); }
+  return text;
+}
+
+// Events list: one section per year (<h2>YYYY</h2>), each event a panel with Date, Country and a details link.
+function parseEvents(html, year) {
+  const start = html.indexOf(`<h2>${year}</h2>`);
+  if (start < 0) throw new Error(`No ${year} section on the events page`);
+  const next = html.indexOf(`<h2>${year - 1}</h2>`, start);
+  const section = html.slice(start, next < 0 ? undefined : next);
+  const events = [];
+  for (const panel of section.split('<div class="panel-body">').slice(1)) {
+    const id = (panel.match(/\/events\/details\/(\d+)\//) || [])[1];
+    const country = decode((panel.match(/<dt>Country<\/dt>\s*<dd>([^<]*)<\/dd>/) || [])[1] || "");
+    const date = ((panel.match(/<dt>Date<\/dt>\s*<dd>([^<]*)<\/dd>/) || [])[1] || "").trim();
+    if (!id || !isAUorNZ(country)) continue;
+    const [mon, day] = date.split(/\s+/);
+    if (!MONTHS[mon]) throw new Error(`Unreadable date "${date}" for event ${id}`);
+    events.push({ id, country, date: `${year}-${String(MONTHS[mon]).padStart(2, "0")}-${String(Number(day)).padStart(2, "0")}` });
+  }
+  return events;
+}
+
+// Event page: one panel per tournament ("<division> - N fights") with a table of
+// Stage | Fighter 1 | Fighter 2 | Fighter 1 result | Fighter 2 result.
+function parseBouts(html) {
+  const out = [];
+  for (const part of html.split('<h4 class="panel-title">').slice(1)) {
+    const t = part.match(/^\s*<span[^>]*>([^<]*?)\s*-\s*(\d+)\s*fights\s*</);
+    if (!t) continue;
+    const tournament = decode(t[1]);
+    const table = part.split("</table>")[0];
+    const rowRe = /<tr>\s*<td>([^<]*)<\/td>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>\s*<td>([^<]*)<\/td>\s*<td>([^<]*)<\/td>/g;
+    for (const r of table.matchAll(rowRe)) {
+      const fighter = cell => ({
+        name: decode((cell.match(/<a[^>]*>([^<]*)<\/a>/) || [])[1] || ""),
+        nat: (cell.match(/title="([^"]*)"/) || [])[1] || ""
+      });
+      out.push({ tournament, a: fighter(r[2]), b: fighter(r[3]), ra: r[4].trim(), rb: r[5].trim() });
+    }
+  }
+  return out;
+}
+
+const expected = (r, opp) => 1 / (1 + Math.pow(10, (opp - r) / 400));
+
+function performanceRating(games) {
+  const score = games.reduce((s, g) => s + g.s, 0);
+  let lo = 0, hi = 3500;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (games.reduce((s, g) => s + expected(mid, g.opp), 0) < score) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const cache = name => (args.cache ? path.join(args.cache, name) : null);
+
+  const events = parseEvents(await getPage("https://hemaratings.com/events/", cache("events-list.html")), args.year)
+    .sort((x, y) => x.date.localeCompare(y.date));
+  console.log(`${args.year}: ${events.length} AU/NZ events`);
+
+  const bouts = [];
+  for (const e of events) {
+    const html = await getPage(`https://hemaratings.com/events/details/${e.id}/`, cache(`events/${e.id}.html`));
+    for (const b of parseBouts(html)) bouts.push({ ...b, event: e.id });
+  }
+
+  const season = {
+    year: args.year,
+    generated: new Date().toISOString().slice(0, 10),
+    through: events.length ? events[events.length - 1].date : null,
+    events: events.length,
+    rule: { priorDraws: PRIOR_DRAWS, minBouts: MIN_BOUTS, provisionalEvents: 1 },
+    divisions: {}
+  };
+
+  for (const [id, div] of Object.entries(DIVISIONS)) {
+    const res = await fetch(`${WORKER_URL}?ratingsetid=${id}`);
+    if (!res.ok) throw new Error(`Worker HTTP ${res.status} for ratingsetid=${id}`);
+    const published = await res.json();
+    const byKey = new Map();
+    for (const p of published) {
+      const k = norm(p.athlete) + "|" + p.nationality;
+      if (!byKey.has(k)) byKey.set(k, p);
+    }
+    const local = published.filter(p => isAUorNZ(p.nationality)).map(p => p.rating).sort((x, y) => x - y);
+    const median = local[Math.floor(local.length / 2)];
+
+    const records = new Map();
+    let used = 0, skippedUnrated = 0, skippedResult = 0;
+    for (const b of bouts) {
+      if (!div.match.test(b.tournament)) continue;
+      let s;
+      if (b.ra === "WIN" && b.rb === "LOSS") s = 1;
+      else if (b.ra === "LOSS" && b.rb === "WIN") s = 0;
+      else if (b.ra === "DRAW" && b.rb === "DRAW") s = 0.5;
+      else { skippedResult++; continue; }
+      used++;
+      for (const [me, opp, score] of [[b.a, b.b, s], [b.b, b.a, 1 - s]]) {
+        if (!isAUorNZ(me.nat)) continue;
+        const o = byKey.get(norm(opp.name) + "|" + opp.nat);
+        if (!o) { skippedUnrated++; continue; }
+        const k = norm(me.name) + "|" + me.nat;
+        if (!records.has(k)) records.set(k, { name: me.name, nat: me.nat, games: [], events: new Set() });
+        const r = records.get(k);
+        r.games.push({ opp: o.rating, s: score });
+        r.events.add(b.event);
+      }
+    }
+
+    const rows = [...records.values()]
+      .filter(r => r.games.length >= MIN_BOUTS)
+      .map(r => {
+        const prior = Array.from({ length: PRIOR_DRAWS }, () => ({ opp: median, s: 0.5 }));
+        const self = byKey.get(norm(r.name) + "|" + r.nat);
+        return {
+          n: r.name,
+          club: (self && self.club) || "",
+          nat: r.nat === "New Zealand" ? "NZ" : "AU",
+          p: Math.round(performanceRating(r.games.concat(prior)) * 10) / 10,
+          w: r.games.filter(g => g.s === 1).length,
+          d: r.games.filter(g => g.s === 0.5).length,
+          l: r.games.filter(g => g.s === 0).length,
+          e: r.events.size,
+          prov: r.events.size === 1
+        };
+      })
+      .sort((x, y) => y.p - x.p);
+
+    season.divisions[id] = {
+      name: div.name,
+      provisional: PROVISIONAL_DIVISIONS.has(id),
+      bouts: used,
+      fencersWithBouts: records.size,
+      rows
+    };
+    console.log(`${div.name}: ${used} bouts, ${records.size} AU/NZ fencers, ${rows.length} listed` +
+      (skippedResult ? `, ${skippedResult} bouts skipped (double loss or other result)` : "") +
+      (skippedUnrated ? `, ${skippedUnrated} bout records skipped (opponent not on the published list)` : ""));
+  }
+
+  const header =
+    `// Season ${args.year} performance ratings per division, built by tools/build-season.js on ${season.generated}.\n` +
+    `// Source: hemaratings.com event results (AU/NZ events) and published ratings. Regenerate; do not edit by hand.\n`;
+  fs.writeFileSync(args.out, header + "window.SEASON = " + JSON.stringify(season) + ";\n");
+  console.log(`Wrote ${args.out}`);
+}
+
+main().catch(err => { console.error(err.message || err); process.exit(1); });
