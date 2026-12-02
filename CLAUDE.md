@@ -21,7 +21,15 @@ Open `index.html` directly, or `python -m http.server` and visit http://localhos
 Real worker data was checked on 2026-12-02 by running the page's YTD matching logic in Node. The page itself has not been rendered in a browser by Claude (headless Edge produced no output on this machine).
 
 ## Status (as of 2026-12-02)
-Done on branch `proof-of-concept-prep` (PR #1): README rewrite, navigation/at-a-glance changes, worker `ratingsetid` support, Year to date view.
+Live: https://nt-mcg.github.io/smart-ratings/ serves `main` via GitHub Pages (updates about 45 seconds after a push). `main` is at `1e1356c`.
+
+On `main`:
+- PR #1 (`proof-of-concept-prep`, merged as `64514d6`): README rewrite, navigation/at-a-glance changes, worker `ratingsetid` support, Year to date view, real December 2025 longsword baseline, name escaping, hash links applied in open tabs, Leaderboard vs Median default, Big 3 and Overall categories (best-3 rule, +50 per extra division).
+- `proof-of-concept-followup` (merged as `737b3c7` and `1e1356c`): Season view with `tools/build-season.js` and `season.js` (data to 21 Nov 2026); Spread column in Big 3 and Overall.
+
+Workflow: work on `proof-of-concept-followup` (level with `main`), then merge into `main` with `--no-ff` and push. The GitHub CLI is not installed; git pushes use Git Credential Manager (`credential.helper manager`, global). Season data goes stale until `node tools/build-season.js` is rerun and committed.
+
+Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column has only been tested in Node.
 
 ## Open items
 1. Done (2026-12-02): the live worker honours `ratingsetid` for 1, 3, 4, 5 and 9. It is older than the repo `worker.js` (an unknown id gives a 502 instead of a 400). Redeploying is optional.
