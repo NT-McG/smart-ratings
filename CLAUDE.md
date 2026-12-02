@@ -34,10 +34,11 @@ On `main`:
   - `54c0620`, `8353e81`: Season view for Big 3 and Overall (open item 11), then a CLAUDE.md fix.
   - `5caf821`: landing page and walkthrough, shown for the plain address and `#guide` (open item 12). The site is ready to pitch to the league once Nelson has checked it in a browser.
   - `0f179c6`: the "How to read this table" explainer moved into the guide as "How the numbers work" (`#guide-method`); the ratings page intro now names all four views.
+  - `301bbf7` (merged as `735fbd8`): Year to date, Season and Rising Stars get the Current ratings styling: rows shaded red to green (`rankingEngine.heatScale`; by YTD change, season performance or score, and gain, each Rising Stars table on its own) and a summary box per view (`ui.renderViewSummary`, ids `ytd|season|risingSummaryGrid`). Display only. In Rising Stars the summary comes before the "Climbing from outside the top 16" heading (Nelson asked).
 
 Workflow: work on `proof-of-concept-followup` (level with `main`), then merge into `main` with `--no-ff` and push. The GitHub CLI is not installed; git pushes use Git Credential Manager (`credential.helper manager`, global). Season data goes stale until `node tools/build-season.js` is rerun and committed.
 
-Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column, Sword & Buckler, the Rising Stars view, the Big 3/Overall Season tables, the landing page and the guide's "How the numbers work" cards have only been tested in Node. The landing page layout has never been rendered; check it before the pitch.
+Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column, Sword & Buckler, the Rising Stars view, the Big 3/Overall Season tables, the landing page, the guide's "How the numbers work" cards and the gradient and summary boxes in Year to date, Season and Rising Stars have only been tested in Node. The landing page layout has never been rendered; check it before the pitch.
 
 ## Open items
 1. Done (2026-12-02): the live worker honours `ratingsetid` for 1, 3, 4, 5 and 9. It is older than the repo `worker.js` (an unknown id gives a 502 instead of a 400). Redeploying is optional.
