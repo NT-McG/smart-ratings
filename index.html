@@ -487,6 +487,11 @@ return { ...p, skill, sigma, change };
   };
 
   const ui = {
+    // Names and clubs come from the worker: untrusted text.
+    esc(t) {
+      return String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    },
+
     metricRow(name, value) {
       return `<div class="metric"><span class="metric-name">${name}</span><span>${value}</span></div>`;
     },
@@ -521,8 +526,8 @@ return { ...p, skill, sigma, change };
         tr.innerHTML =
           `<td>${i + 1}</td>` +
           `<td>${tier}${grade}</td>` +
-          `<td>${p.athlete}</td>` +
-          `<td>${p.club}</td>` +
+          `<td>${this.esc(p.athlete)}</td>` +
+          `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
           `<td>${labels.formatChange(p.change ?? 0)}</td>` +
           `<td>${(p.skill ?? 0).toFixed(2)}</td>` +

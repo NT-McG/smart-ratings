@@ -12,7 +12,7 @@ Owner: Nelson McGuigan (AHFL state rep). Purpose: a proof of concept for the AHF
 - Do not change model behaviour (Seeding, Leaderboard, Rising Stars, Overall weighting, `WEAPON_SIGMA`) without asking.
 - Keep it a single static page with no build step.
 - Do not invent proposals or rules for the AHFL; ask.
-- Names from the worker are untrusted text: escape before inserting into HTML (the YTD view does; the older table render does not yet).
+- Names from the worker are untrusted text: escape before inserting into HTML (`ui.esc` in the main table; a local `esc` in the YTD view).
 
 ## Testing
 Open `index.html` directly, or `python -m http.server` and visit http://localhost:8000. Useful hashes: `#w=3&m=conservative&r=top16`, `#w=1&v=ytd`.
@@ -27,5 +27,5 @@ Done on branch `proof-of-concept-prep` (PR #1): README rewrite, navigation/at-a-
 3. Done (2026-12-02): the longsword baseline was a copy of a recent list, not December 2025. It was replaced with the real December 2025 active list (287 fencers: 218 AU, 69 NZ).
 4. `WEAPON_SIGMA` is still the hand-set 40/55/60. Calibrated values were never committed; ask Nelson.
 5. "Seasonal competition" layer is not built (awards, minimum events, category winners). Needs the AHFL rules. Event counts are not available from the current data.
-6. Escape athlete and club names in `ui.renderTable`.
+6. Done (2026-12-02): `ui.renderTable` escapes athlete and club names with `ui.esc`.
 7. Consider whether the default mode (Rising Stars, Vs #1) is right for first-time viewers.
