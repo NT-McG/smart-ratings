@@ -77,8 +77,8 @@ tr.nobase td{color:#7d8590;}
     <select id="mode">
       <option value="raw">Raw HEMA Rating</option>
       <option value="conservative">Seeding</option>
-      <option value="balanced">Leaderboard</option>
-      <option value="optimistic" selected>Rising Stars</option>
+      <option value="balanced" selected>Leaderboard</option>
+      <option value="optimistic">Rising Stars</option>
     </select>
   </label>
   <label>
@@ -92,7 +92,7 @@ tr.nobase td{color:#7d8590;}
   </label>
 </div>
 <div class="hint" id="modeHint">
-  Rising Stars mode gives a bounded uncertainty-based upside bonus while staying anchored to published ratings. Vs Median estimates performance against the selected reference pool using both displayed skill and both sides’ uncertainty.
+  Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. Vs Median estimates performance against the selected reference pool using both skill and uncertainty.
 </div>
 
 <div class="summary" id="summary">

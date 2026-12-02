@@ -28,4 +28,4 @@ Done on branch `proof-of-concept-prep` (PR #1): README rewrite, navigation/at-a-
 4. `WEAPON_SIGMA` is still the hand-set 40/55/60. Calibrated values were never committed; ask Nelson.
 5. "Seasonal competition" layer is not built (awards, minimum events, category winners). Needs the AHFL rules. Event counts are not available from the current data.
 6. Done (2026-12-02): `ui.renderTable` escapes athlete and club names with `ui.esc`.
-7. Consider whether the default mode (Rising Stars, Vs #1) is right for first-time viewers.
+7. Done (2026-12-02): Nelson chose Leaderboard vs Median as the default for visits with no hash (was Rising Stars vs #1, which leaves out established fencers). Choosing Rising Stars still switches the reference to #1.

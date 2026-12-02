@@ -51,7 +51,7 @@ Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` 
 ## Limitations
 
 - Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
-- Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The longsword baseline contains no New Zealand fencers, so NZ longsword fencers appear as having no baseline.
+- Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The baseline holds fencers active in December 2025, so new or returning fencers appear as having no baseline. Fencers who have since gone inactive (no competition in 24 months) drop out, because the live data lists active fencers only.
 - Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
 - Rising Stars and Overall involve judgement calls (bonus size, `WEAPON_SIGMA`). Treat them as aids to seeding discussion, not official rankings.
 - Not affiliated with HEMA Ratings or the AHFL.
