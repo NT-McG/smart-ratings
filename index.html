@@ -69,6 +69,19 @@ ol.steps b{color:#e6e6e6;}
 .fact .lbl{font-size:12px;color:#aeb7c6;}
 .topbar{display:flex;justify-content:flex-end;margin:0 0 8px;font-size:13px;}
 .topbar a{color:#8ab4ff;}
+/* Math explained page (#math) */
+#math{max-width:880px;margin:0 auto;line-height:1.55;}
+#math h1{font-size:30px;margin:18px 0 6px;}
+#math h2{font-size:20px;margin:34px 0 10px;padding-top:6px;border-top:1px solid #2a2f3a;}
+#math p,#math li{color:#c9d1dc;}
+#math .tagline{font-size:17px;color:#aeb7c6;margin:0 0 18px;}
+#math a{color:#8ab4ff;}
+#math .btn{color:#e6e6e6;}
+#math .btn.primary{color:#fff;}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;background:#121621;border:1px solid #2a2f3a;border-radius:8px;padding:12px 16px;font-size:14px;}
+.formula{background:#121621;border:1px solid #2a2f3a;border-left:3px solid #2d5bd0;border-radius:6px;padding:10px 14px;margin:12px 0;font-family:Consolas,"Courier New",monospace;font-size:15px;color:#fff;overflow-x:auto;}
+table.mtable{width:auto;margin:10px 0 14px;}
+table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 </style>
 </head>
 
@@ -79,6 +92,7 @@ ol.steps b{color:#e6e6e6;}
   <div class="cta">
     <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
     <a class="btn" href="#walkthrough" onclick="document.getElementById('walkthrough').scrollIntoView();return false;">How to use it</a>
+    <a class="btn" href="#math">Math explained</a>
   </div>
 
   <div class="facts">
@@ -136,6 +150,7 @@ ol.steps b{color:#e6e6e6;}
   </ol>
 
   <h2 id="method">How the numbers work</h2>
+  <p>A short guide to each view and column. For the formulas, worked examples and the reasons behind each choice, see <a href="#math">Math explained</a>.</p>
   <div class="cards">
     <div class="card">
       <h3>Ratings and uncertainty</h3>
@@ -182,9 +197,142 @@ ol.steps b{color:#e6e6e6;}
 
   <h2>Where the numbers come from</h2>
   <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January.</p>
-  <p>These are analytical views to support seeding and discussion, not official rankings. The method and source code are open: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.</p>
+  <p>These are analytical views to support seeding and discussion, not official rankings. <a href="#math">Math explained</a> sets out every formula and the reasons for it. The source code is open: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.</p>
   <div class="cta" style="margin:22px 0 30px">
     <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+  </div>
+</section>
+<section id="math" hidden>
+  <p class="topbar"><a href="#guide">← Back to the guide</a>&nbsp;·&nbsp;<a href="#w=1&m=balanced&r=median">Open the ratings</a></p>
+  <h1>Math explained</h1>
+  <p class="tagline">The formulas behind every number on this site, with worked examples and the reasons for each choice. The boxed formulas are exactly what the page computes; the examples use round numbers.</p>
+
+  <nav class="toc" aria-label="Contents">
+    <a href="#math" data-go="m-base">1. Published ratings</a>
+    <a href="#math" data-go="m-seeding">2. Seeding mode</a>
+    <a href="#math" data-go="m-leaderboard">3. Leaderboard mode</a>
+    <a href="#math" data-go="m-tiers">4. Tiers and colours</a>
+    <a href="#math" data-go="m-win">5. The win chance column</a>
+    <a href="#math" data-go="m-multi">6. Big 3 and Overall</a>
+    <a href="#math" data-go="m-ytd">7. Year to date</a>
+    <a href="#math" data-go="m-rising">8. Rising Stars</a>
+    <a href="#math" data-go="m-season">9. Season</a>
+    <a href="#math" data-go="m-limits">10. Limitations</a>
+  </nav>
+
+  <h2 id="m-base">1. The starting point: published ratings</h2>
+  <p>Every number on the site starts from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, which are computed with the Glicko-2 rating system. Each fencer in each division has two numbers:</p>
+  <ul>
+    <li><b>Rating, R:</b> the best estimate of their level. A difference of 400 points means the stronger fencer is expected to score about 10 times as much as the weaker one.</li>
+    <li><b>Rating deviation, σ:</b> how unsure that estimate is. Reading the estimate as a bell curve, the fencer's true level is within R ± σ about two times in three, and within R ± 2σ about 19 times in 20. σ is high for fencers with few or old results and falls as they compete.</li>
+  </ul>
+  <p>The site keeps only Australian and New Zealand fencers who have competed in the last 24 months (HEMA Ratings' active list). For scale, on the AU/NZ longsword list of 2 December 2026 the median rating was 1130, ratings had a standard deviation of 262, the median σ was 107, and the top 16 mostly had σ between 45 and 75.</p>
+  <p><b>Why build on the published lists rather than a new rating system:</b> they are public, recalculated by an independent body, and already used by the community. Every view here is a different reading of the same published numbers, so anyone can check a result against hemaratings.com.</p>
+
+  <h2 id="m-seeding">2. Seeding mode</h2>
+  <div class="formula">Skill = R − 0.75 × σ<br/>Uncertainty shown = 0.25 × σ</div>
+  <p>Seeding ranks fencers by a cautious estimate: a level we can be fairly confident they are at or above. Under the bell-curve reading, there is a 77% chance a fencer's true level is at least R − 0.75σ.</p>
+  <table class="mtable">
+    <thead><tr><th>Example: R = 1800</th><th>σ = 50</th><th>σ = 100</th><th>σ = 150</th></tr></thead>
+    <tbody><tr><td>Seeding skill</td><td>1763</td><td>1725</td><td>1688</td></tr></tbody>
+  </table>
+  <p><b>Why:</b> a seeding mistake costs more in one direction. Seeding a fencer on a lucky streak too high puts them in the way of proven fencers in pools and the elimination bracket; a cautious estimate makes a fencer show a reliable record before they seed high. Ranking by a lower confidence bound is a standard way to do this. The 0.75 sets how cautious it is: 0 would be the raw list, and 2 (a 98% bound) would let σ dominate the order.</p>
+  <p><b>The Uncertainty column</b> in this mode shows 0.25σ: the part of σ not already taken off the rating. It is a display convention, not a statistical result, and it also feeds the win chance column (section 5).</p>
+
+  <h2 id="m-leaderboard">3. Leaderboard mode</h2>
+  <div class="formula">w = 1 / (1 + 0.9 × (σ / 80)²)<br/>Skill = M + w × (R − M)</div>
+  <p>M is the median rating of the AU/NZ fencers in the division (or category). Each rating is pulled toward M, keeping a share w of its distance from M: w is close to 1 when σ is small and falls as σ grows.</p>
+  <table class="mtable">
+    <thead><tr><th>Example: R = 1800, M = 1130</th><th>σ = 50</th><th>σ = 100</th><th>σ = 150</th></tr></thead>
+    <tbody>
+      <tr><td>w (share of distance kept)</td><td>0.74</td><td>0.42</td><td>0.24</td></tr>
+      <tr><td>Leaderboard skill</td><td>1626</td><td>1408</td><td>1291</td></tr>
+    </tbody>
+  </table>
+  <p><b>Where the formula comes from:</b> it is the standard Bayesian "shrinkage" estimate. Suppose that, before looking at a fencer's results, we expect their level to be near the median, give or take τ; and their published rating measures that level with error σ. The best estimate combining the two is M + w(R − M) with w = τ² / (τ² + σ²) = 1 / (1 + σ²/τ²). The site's formula is exactly this with τ = 80 / √0.9 ≈ 84 points. The same idea is behind batting averages adjusted for few innings and product ratings with few reviews.</p>
+  <p><b>Why:</b> on the raw list a fencer with one strong event can sit above fencers who have proven the same level many times. Shrinkage asks for more evidence the further a rating is from the middle. Fencers with similar σ keep their order; the order changes only where a more certain rating overtakes a less certain one above it. The median is used rather than the mean because a few very high or very low ratings do not move it.</p>
+  <p><b>How strong it is:</b> τ ≈ 84 is a chosen setting and much tighter than the spread of the field (a standard deviation of about 260 in longsword), so the pull is strong. Even well-established ratings move: with σ = 60 a fencer keeps about two thirds of their distance from the median. Read Leaderboard skill as a ranking score rather than as a rating to compare with the published list. The Uncertainty column shows σ unchanged in this mode.</p>
+
+  <h2 id="m-tiers">4. Tiers and row colours</h2>
+  <p><b>Tier:</b> the fencers shown (up to 100) are sorted by Skill and cut into six bands of equal size, S, A, B, C, D and F. Within a band, a fencer whose Skill is in the top third of that band's range gets +, the bottom third gets −.</p>
+  <p><b>Why equal-size bands:</b> they give pool-sized groups regardless of how ratings bunch up, which is what a seeding starting point needs. Tiers are relative to the fencers shown, not fixed rating thresholds.</p>
+  <p><b>Row colours</b> in every table run in a straight line from red (lowest value shown) to green (highest), on the column the table is ranked by. They are for reading only and change no number.</p>
+
+  <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
+  <div class="formula">Chance = Φ( (Skill − Skill<sub>ref</sub>) / √(σ² + σ<sub>ref</sub>²) )</div>
+  <p>Φ is the bell-curve (normal) cumulative probability. The reference opponent is built from all AU/NZ fencers in the division for the chosen mode:</p>
+  <ul>
+    <li><b>Median:</b> the median Skill and the median σ.</li>
+    <li><b>Mean:</b> the average Skill and the average σ.</li>
+    <li><b>Top 16:</b> the average Skill and average σ of the 16 highest by Skill.</li>
+    <li><b>#1:</b> the Skill and σ of the highest by Skill.</li>
+  </ul>
+  <p><b>What it measures:</b> treating both fencers' levels as uncertain, it is the probability that the fencer's true level is above the reference's. That is why both σ values appear: two uncertain estimates make the comparison less certain.</p>
+  <p><b>What it is not:</b> it is not the chance of winning a single bout. A stronger fencer still loses some bouts, so the bout chance is closer to 50%. Example: 70 points above the median fencer, with σ = 60 against σ = 107, this column shows 72%; the rating system's expected score for a single bout with a 70-point gap is about 60%. In Seeding mode the column uses the reduced Uncertainty (0.25σ), so its values are more decisive still.</p>
+
+  <h2 id="m-multi">6. Big 3 and Overall</h2>
+  <div class="formula">Score = (average of the fencer's best 3 division ratings) + 50 × (number of divisions − 3)</div>
+  <p><b>Big 3</b> uses longsword, rapier and sabre and needs a rating in all three. <b>Overall</b> uses all six divisions and needs ratings in at least three, so only Overall can reach the bonus (up to +150 for six divisions).</p>
+  <table class="mtable">
+    <thead><tr><th>Example</th><th>Ratings</th><th>Best 3 average</th><th>Bonus</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>3 divisions</td><td>1600, 1500, 1400</td><td>1500</td><td>0</td><td>1500</td></tr>
+      <tr><td>add a 4th, weaker</td><td>+ 1300</td><td>1500</td><td>+50</td><td>1550</td></tr>
+      <tr><td>add a 5th, stronger</td><td>+ 1550</td><td>1550</td><td>+100</td><td>1650</td></tr>
+    </tbody>
+  </table>
+  <p><b>Entering another division never lowers the score.</b> Adding a division can only keep or improve the best three (the old best three are still available), so the average cannot fall, and the bonus rises by 50. An average over all divisions would not have this property: a weaker fourth division would drag the score down and discourage entering it.</p>
+  <p><b>Why these choices:</b> the categories exist to commend fencers who win consistently across several divisions and to encourage entering more. Using the best three rewards breadth at a high level without penalising a weaker extra weapon; the bonus gives a reason to enter a fourth, fifth or sixth. A bonus of 50 was chosen over 25, and the best-three rule over a third-best-rating rule, rank points per division, and a sum of ratings above each division's median.</p>
+  <p><b>No adjustment between divisions:</b> longsword ratings run higher than other divisions. That reflects real skill (it is most fencers' main weapon and has the deepest competition), not a difference of scale, so ratings are used as published.</p>
+  <div class="formula">σ<sub>score</sub> = √(σ₁² + σ₂² + σ₃²) / 3 &nbsp;&nbsp;(over the best three)</div>
+  <p>This is the uncertainty of an average of three independent estimates; the bonus adds none. Example: σ of 60, 70 and 80 gives 40.7. The modes and win chance then work on the Score and this σ exactly as for a single division.</p>
+  <p><b>Spread</b> = best rating − third-best rating. Among the fencers listed, the lowest 10% are labelled Super-generalist and the next 15% Generalist, the highest 10% Super-specialist and the next 15% Specialist; the middle half has no label. The labels use percentiles of the fencers listed, so they describe a fencer relative to the others in the category. Spread describes a fencer and does not change the score.</p>
+
+  <h2 id="m-ytd">7. Year to date</h2>
+  <div class="formula">YTD change = R<sub>now</sub> − R<sub>1 January</sub></div>
+  <p>Ratings are compared weapon by weapon, matching names on the current list with the 1 January list (the December list of the year before). For Big 3 and Overall, both scores use the rule in section 6, over the divisions the fencer has on both lists. Fencers with no 1 January rating are listed after the ranked fencers.</p>
+  <p><b>Why the published ratings and not Skill:</b> the change should mean the same thing to everyone: movement on the public list. A high-σ fencer's rating moves further per event by design, so big swings for fencers with few events are partly noise.</p>
+
+  <h2 id="m-rising">8. Rising Stars</h2>
+  <p>For one weapon, using the same 1 January list:</p>
+  <ul>
+    <li><b>Climbers:</b> fencers outside the AU/NZ top 16 on 1 January who have gained rating, ranked by gain (R<sub>now</sub> − R<sub>1 January</sub>), with their AU/NZ rank then and now.</li>
+    <li><b>The 1 January top 16:</b> ranked by change, gains and losses, in their own table.</li>
+    <li><b>New this year:</b> the 10 highest-rated fencers with no 1 January rating in the weapon (newly rated, new to the weapon, or back after more than 24 months away).</li>
+  </ul>
+  <p><b>Why raw gain:</b> an adjustment for starting level was tested: gain compared with the typical gain of the 30 fencers with the nearest starting ratings. It changed almost nothing, because a typical fencer at any level barely moves in a year (−9 to +68 points), while listed climbers gained 150 to 500. Raw gain is simpler to read and gives the same picture. The top 16 are separated because the aim is to show improvers outside the established elite.</p>
+
+  <h2 id="m-season">9. Season</h2>
+  <p>The Season view asks a different question: given who each fencer actually fenced this year, at what level did they perform? It is a second measure alongside placings, because the same medal can mean very different opposition.</p>
+  <p><b>Data:</b> every bout from this year's events held in Australia or New Zealand in the open and men's steel tournaments of each division (all tiers). A win scores 1, a draw ½, a loss 0; double losses are left out. Each opponent is judged by their current published rating in the division (overseas opponents included); bouts against opponents with no published rating are left out.</p>
+  <div class="formula">Expected score against one opponent: E(r, opp) = 1 / (1 + 10<sup>(opp − r) / 400</sup>)<br/>Season performance = the r that solves &nbsp;Σ E(r, opp<sub>i</sub>) = actual score</div>
+  <p>This is a <b>performance rating</b>, the method chess uses for tournament performance: the rating at which the fencer's results would be exactly what the rating system expects. Beating strong opponents raises it far more than beating weak ones, and a loss to a strong opponent costs little. The season data is built by finding r by repeatedly halving the range 0 to 3500 until the two sides agree.</p>
+  <p><b>Four assumed draws.</b> Every record also includes 4 draws against an opponent at the AU/NZ median rating of the division. Without them an unbeaten record has no answer (no finite rating makes a 100% score "expected"), and a short record gives an extreme one. The draws pull small samples toward the middle and matter less as bouts add up:</p>
+  <table class="mtable">
+    <thead><tr><th>Example (median 1130)</th><th>Season performance</th></tr></thead>
+    <tbody>
+      <tr><td>10 wins, 0 losses vs opponents rated 1300</td><td>1574</td></tr>
+      <tr><td>40 wins, 0 losses vs opponents rated 1300</td><td>1818</td></tr>
+      <tr><td>7 wins, 3 losses vs opponents rated 1300</td><td>1359 (1447 without the draws)</td></tr>
+      <tr><td>7 wins, 3 losses vs opponents rated 1000</td><td>1142</td></tr>
+      <tr><td>10 wins, 0 losses vs opponents rated 1000</td><td>1356</td></tr>
+    </tbody>
+  </table>
+  <p><b>Listing rules:</b> 10 or more bouts in the division. A fencer whose bouts all come from one event is marked <i>provisional</i>, and so is a whole division with too few events this season (Rapier &amp; Dagger and Sword &amp; Buckler in 2026). Big 3 and Overall apply the section 6 rule to season performances, counting a division once the fencer is listed in it; provisional results count and are marked *.</p>
+  <p><b>Alternatives tested and rejected:</b> a Glicko-2 rating for the season with everyone, opponents included, starting level (it ranked a fencer with mostly weak wins too high); a total of wins over strong opponents (it rewards attending more events rather than performing better); and a two-event minimum (it dropped strong fencers in small divisions with few events).</p>
+
+  <h2 id="m-limits">10. Limitations</h2>
+  <ul>
+    <li><b>Everything follows the published lists.</b> Any error or delay on HEMA Ratings carries through, and fencers inactive for 24 months are not shown.</li>
+    <li><b>The mode settings (0.75 in Seeding; 0.9 and 80 in Leaderboard) are chosen, not fitted to data.</b> They set how cautious each mode is.</li>
+    <li><b>The win chance is a confidence that one fencer is stronger</b>, not a bout or match prediction (section 5).</li>
+    <li><b>Season opponents are judged by today's ratings</b>, not their ratings on the day of the bout. An opponent who has improved since makes an old win look better. Using the monthly lists would fix this.</li>
+    <li><b>Names are matched as text</b> between lists and events (ignoring accents, capitals and spacing). A fencer listed under two spellings is treated as two people.</li>
+    <li><b>These are analytical views</b> to support seeding and discussion, not official rankings.</li>
+  </ul>
+  <div class="cta" style="margin:22px 0 30px">
+    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+    <a class="btn" href="#guide">Back to the guide</a>
   </div>
 </section>
 
@@ -369,7 +517,7 @@ ol.steps b{color:#e6e6e6;}
 <div class="footer">
   <span id="loadedAt"></span><br/>
   Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
-  Method and source code: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.
+  <a href="#math">Math explained</a>. Method and source code: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.
 </div>
 </div>
 
@@ -406,13 +554,25 @@ function readHash() {
   }
 }
 
-// Landing page: shown for the plain address (no #...) and for #guide. Any other link opens the ratings directly.
+// Contents links on the Math explained page scroll within it (keeping the #math address).
+document.querySelectorAll("#math [data-go]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  document.getElementById(a.dataset.go).scrollIntoView();
+}));
+
+// Landing page: shown for the plain address (no #...) and for #guide. #math shows the Math explained page.
+// Both count as "landing" for the rest of the page: the app is hidden and writeHash does nothing. Any other link opens the ratings directly.
 let onLanding = false;
 function updateLanding() {
-  onLanding = !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
-  document.getElementById("landing").hidden = !onLanding;
+  const onMath = location.hash === "#math";
+  onLanding = onMath || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
+  document.getElementById("landing").hidden = !onLanding || onMath;
+  document.getElementById("math").hidden = !onMath;
   document.getElementById("appRoot").hidden = onLanding;
-  if (onLanding) {
+  if (onMath) {
+    document.title = "Math explained | AU-NZ Smart Ratings";
+    window.scrollTo(0, 0);
+  } else if (onLanding) {
     document.title = "AU-NZ Smart Ratings";
     const S = window.SEASON;
     if (S && S.events) {
@@ -445,7 +605,8 @@ function updateTitle() {
     : currentView === "rising" ? "Rising Stars"
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
-  document.title = onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText} | AU-NZ Smart Ratings`;
+  document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
+    : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
   document.getElementById("seasonView").hidden = currentView !== "season";
