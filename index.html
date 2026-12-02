@@ -185,10 +185,10 @@ const REFERENCES = ["median", "mean", "top16", "top1"];
 let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
-  if (q.get("v") === "ytd") currentView = "ytd";
+  currentView = q.get("v") === "ytd" ? "ytd" : "current";
   const w = q.get("w");
   if (w === "threeWeapon") currentGroup = "threeWeapon";
-  else if (WEAPON_NAMES[w]) currentRatingset = Number(w);
+  else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
   const m = q.get("m");
   if (MODES.includes(m)) document.getElementById("mode").value = m;
   const r = q.get("r");
@@ -255,6 +255,20 @@ function setView(v) {
   updateTitle();
   if (window.app) window.app.render();
 }
+
+// Editing or pasting a hash into an open tab: apply it without a reload.
+// writeHash uses replaceState, which does not fire hashchange, so this does not loop.
+window.addEventListener("hashchange", async () => {
+  const prevSet = currentRatingset, prevGroup = currentGroup;
+  readHash();
+  updateTitle();
+  if (!window.app) return;
+  if (currentRatingset !== prevSet || currentGroup !== prevGroup) {
+    const ok = await window.app.loadPlayers();
+    if (!ok) return;
+  }
+  window.app.updateFromControls();
+});
 
 readHash();
 updateTitle();
