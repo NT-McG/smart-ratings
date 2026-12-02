@@ -21,15 +21,20 @@ Open `index.html` directly, or `python -m http.server` and visit http://localhos
 Real worker data was checked on 2026-12-02 by running the page's YTD matching logic in Node. The page itself has not been rendered in a browser by Claude (headless Edge produced no output on this machine).
 
 ## Status (as of 2026-12-02)
-Live: https://nt-mcg.github.io/smart-ratings/ serves `main` via GitHub Pages (updates about 45 seconds after a push).
+Live: https://nt-mcg.github.io/smart-ratings/ serves `main` via GitHub Pages (updates about a minute after a push).
 
 On `main`:
 - PR #1 (`proof-of-concept-prep`, merged as `64514d6`): README rewrite, navigation/at-a-glance changes, worker `ratingsetid` support, Year to date view, real December 2025 longsword baseline, name escaping, hash links applied in open tabs, Leaderboard vs Median default, Big 3 and Overall categories (best-3 rule, +50 per extra division).
-- `proof-of-concept-followup` (merged as `737b3c7` and `1e1356c`): Season view with `tools/build-season.js` and `season.js` (data to 21 Nov 2026); Spread column in Big 3 and Overall.
+- `proof-of-concept-followup`, merged several times:
+  - `737b3c7`: Season view with `tools/build-season.js` and `season.js` (data to 21 Nov 2026).
+  - `1e1356c`, `dcfa71a`: Spread column in Big 3 and Overall, then the stricter five-band labels.
+  - `97f5e49`: Sword & Buckler (ratingsetid 6) as a sixth division in every view, including Overall (now six divisions, bonus up to +150) and Season (provisional as a whole, like Rapier & Dagger).
 
 Workflow: work on `proof-of-concept-followup` (level with `main`), then merge into `main` with `--no-ff` and push. The GitHub CLI is not installed; git pushes use Git Credential Manager (`credential.helper manager`, global). Season data goes stale until `node tools/build-season.js` is rerun and committed.
 
-Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column has only been tested in Node.
+Not yet seen in a browser by Claude: everything since PR #1. Nelson was given localhost checks for the Season view; the Spread column and Sword & Buckler have only been tested in Node.
+
+Awaiting Nelson: whether Overall should include Sword & Buckler (done on his "same as all the other weapons"; it re-orders the Overall top 16), and whether Sword & Buckler should stay provisional in the Season view (Claude applied the Rapier & Dagger precedent without asking).
 
 ## Open items
 1. Done (2026-12-02): the live worker honours `ratingsetid` for 1, 3, 4, 5 and 9. It is older than the repo `worker.js` (an unknown id gives a 502 instead of a 400). Redeploying is optional.
