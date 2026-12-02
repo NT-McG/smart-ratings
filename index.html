@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>AU-NZ Longsword Top 100 – Improved Regional Rating</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AU-NZ Smart Ratings</title>
 
 <style>
 body{font-family:Arial;background:#0f1115;color:#e6e6e6;margin:20px;}
@@ -24,29 +25,125 @@ tr:nth-child(even){background:#121621;}
 .metric{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #222938;padding:4px 0;}
 .metric-name{color:#aeb7c6;}
 .small{font-size:12px;color:#aeb7c6;}
+h2{margin:12px 0 4px;}
+.lede{color:#aeb7c6;margin:0 0 14px;max-width:70ch;line-height:1.4;}
+.nav{display:flex;flex-wrap:wrap;gap:8px;}
+.nav button{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer;}
+.nav button:hover{border-color:#4b5565;}
+.nav button.active{background:#2d5bd0;border-color:#2d5bd0;color:#fff;font-weight:600;}
+.tablewrap{overflow-x:auto;}
+thead th{position:sticky;top:0;}
+th[title]{cursor:help;}
+details.explainer{margin:20px 0;padding:10px 14px;background:#121621;border:1px solid #2a2f3a;border-radius:6px;}
+details.explainer summary{cursor:pointer;font-weight:600;}
+.footer{margin:20px 0 8px;color:#aeb7c6;font-size:12px;line-height:1.5;}
+.footer a{color:#8ab4ff;}
+.views{display:flex;gap:8px;margin:12px 0 10px;align-items:center;}
+.views span{color:#aeb7c6;font-size:13px;}
+.nav button.view{padding:5px 10px;font-size:13px;}
+.pos{color:#7ee787;} .neg{color:#ff7b72;} .muted{color:#7d8590;}
+tr.nobase td{color:#7d8590;}
 </style>
 </head>
 
 <body>
-  <div id="ratingsetButtons">
-  <button onclick="setRatingset(1)">Longsword</button>
-  <button onclick="setRatingset(5)">Rapier</button>
-  <button onclick="setRatingset(4)">Rapier & Dagger</button>
-  <button onclick="setRatingset(3)">Sabre</button>
-  <button onclick="setRatingset(9)">Sidesword</button>
-  <button onclick="setRatingsetGroup('threeWeapon')">Overall (Big 3)</button>
+<nav class="nav" id="ratingsetButtons" aria-label="Weapon">
+  <button data-set="1" onclick="setRatingset(1)">Longsword</button>
+  <button data-set="5" onclick="setRatingset(5)">Rapier</button>
+  <button data-set="4" onclick="setRatingset(4)">Rapier & Dagger</button>
+  <button data-set="3" onclick="setRatingset(3)">Sabre</button>
+  <button data-set="9" onclick="setRatingset(9)">Sidesword</button>
+  <button data-set="threeWeapon" onclick="setRatingsetGroup('threeWeapon')">Big 3</button>
+  <button data-set="overall" onclick="setRatingsetGroup('overall')">Overall (all weapons)</button>
+</nav>
+
+<h2 id="pageTitle">AU-NZ Smart Ratings</h2>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon, then a mode: Raw, Seeding, Leaderboard or Rising Stars. Hover a column heading for what it means. Up to 100 fencers are shown. Switch to <b>Year to date</b> to see who has gained the most rating since 1 January.</p>
+
   
+  
+  
+<div class="views" id="viewButtons" role="group" aria-label="View">
+  <span>View:</span>
+  <nav class="nav">
+    <button class="view" data-view="current" onclick="setView('current')">Current ratings</button>
+    <button class="view" data-view="ytd" onclick="setView('ytd')" title="Change in published rating since the 1 January baseline">Year to date</button>
+  </nav>
 </div>
-  
-<h2>
-  AU-NZ <span id="setName">Longsword</span> Top 100 – Improved Regional Rating
-</h2>
-  
-<h3>How to read this table</h3>
+
+<div id="currentView">
+<div class="controls">
+  <label>
+    Mode
+    <select id="mode">
+      <option value="raw">Raw HEMA Rating</option>
+      <option value="conservative">Seeding</option>
+      <option value="balanced" selected>Leaderboard</option>
+      <option value="optimistic">Rising Stars</option>
+    </select>
+  </label>
+  <label>
+    Reference
+    <select id="referenceMode">
+      <option value="median" selected>Median field</option>
+      <option value="mean">Mean field</option>
+      <option value="top16">Top 16</option>
+      <option value="top1">#1 fencer</option>
+    </select>
+  </label>
+</div>
+<div class="hint" id="modeHint">
+  Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. Vs Median estimates performance against the selected reference pool using both skill and uncertainty.
+</div>
+
+<div class="summary" id="summary">
+  <h3>Mode summary</h3>
+  <div class="summary-grid" id="summaryGrid"></div>
+  <div class="small" id="summaryNote">These modes are curated analytical views of the same published rating base.</div>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th scope="col" title="Position when sorted by the Skill column for the selected mode.">Rank</th>
+<th scope="col" title="Performance band, S (top) to F. + / - shows whether a fencer sits near the top or bottom of their band.">Tier</th>
+<th scope="col">Athlete</th>
+<th scope="col">Club</th>
+<th scope="col" title="Published HEMA Ratings value, unadjusted.">Rating</th>
+<th scope="col" title="How far Skill moves from the published rating in this mode.">Change</th>
+<th scope="col" title="Estimated strength for the selected mode. Same scale as the published rating.">Skill</th>
+<th scope="col" title="How uncertain the estimate is. Lower means more reliable (rating deviation).">Uncertainty</th>
+<th scope="col" id="winPctHeader" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">Vs Median <span class="help" aria-hidden="true">?</span></th>
+</tr>
+</thead>
+
+<tbody id="b"></tbody>
+</table>
+</div>
+</div>
+
+<div id="ytdView" hidden>
+  <p class="hint" id="ytdHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by year-to-date change in published rating.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
+      <th scope="col" title="Published rating now.">Now</th>
+      <th scope="col" title="Now minus 1 Jan. Positive means the fencer has improved this year.">YTD change</th>
+    </tr></thead>
+    <tbody id="ytdBody"></tbody>
+  </table>
+  </div>
+</div>
+
+<details class="explainer">
+<summary>How to read this table (full explanation)</summary>
 <ul>
-  
-  
-  <li>Ranks AU/NZ fencers in the selected weapon (or the combined 3-Weapon view) for local seeding and near-term match prediction, 
+<li>Ranks AU/NZ fencers in the selected weapon (or the Overall view) for local seeding and near-term match prediction, 
     rather than relying on published rating alone.</li>
   <li> Offers four views of the same Glicko-style data: Raw rating, 
     Seeding (cautious lower-bound ordering), Leaderboard (balanced local-centre shrinkage), 
@@ -65,102 +162,120 @@ tr:nth-child(even){background:#121621;}
       <li>Uses the ordering S, A, B, C, D, F for the first six tiers; if more tiers are added later, the next tier is Tier 7 (with +/– variants), followed by Tier 8, and so on.</li>
         <li>  Uses a heatmap, scaled to the fencers currently shown, to make relative strength across the displayed list easier to compare at a glance.</li>
           <li> Shows uncertainty (σ) using the underlying Glicko-style deviation, where lower values indicate a more reliable estimate — except in Seeding mode, where σ reflects residual uncertainty after the cautious discount has been applied.</li>
-            <li>The 3-Weapon view combines an athlete's Longsword, Rapier, and Sabre ratings into a single cross-weapon estimate, weighted by each rating's reliability.</li>
+            <li>The Big 3 and Overall views rank fencers who compete across divisions. Big 3 covers Longsword, Rapier and Sabre, and lists fencers rated in all three. Overall covers every available division (Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword) and lists fencers rated in at least 3. In both, the score starts from the average of a fencer's best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3, to reward fencing more divisions. The uncertainty (σ) is that of the average of the best 3 ratings. Only active fencers are listed (competed in the last 24 months), so Big 3 fencers are active in all three.</li>
 </ul>
+</details>
 
-<div class="controls">
-  <label>
-    Mode
-    <select id="mode">
-      <option value="raw">Raw HEMA Rating</option>
-      <option value="conservative">Seeding</option>
-      <option value="balanced">Leaderboard</option>
-      <option value="optimistic" selected>Rising Stars</option>
-    </select>
-  </label>
-  <label>
-    Reference
-    <select id="referenceMode">
-      <option value="median" selected>Median field</option>
-      <option value="mean">Mean field</option>
-      <option value="top16">Top 16</option>
-      <option value="top1">#1 fencer</option>
-    </select>
-  </label>
-</div>
-<div class="hint" id="modeHint">
-  Optimistic mode gives a bounded uncertainty-based upside bonus while staying anchored to published ratings. Vs Median estimates performance against the selected reference pool using both displayed skill and both sides’ uncertainty.
+<div class="footer">
+  <span id="loadedAt"></span><br/>
+  Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
+  Method and source code: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.
 </div>
 
-<div class="summary" id="summary">
-  <h3>Mode summary</h3>
-  <div class="summary-grid" id="summaryGrid"></div>
-  <div class="small" id="summaryNote">These modes are curated analytical views of the same published rating base.</div>
-</div>
-
-<table>
-<thead>
-<tr>
-<th>Rank</th>
-<th>Tier</th>
-<th>Athlete</th>
-<th>Club</th>
-<th>Rating</th>
-<th>Change</th>
-<th>Skill</th>
-<th>Uncertainty</th>
-<th id="winPctHeader" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">Vs Median <span class="help" aria-hidden="true">?</span></th>
-</tr>
-</thead>
-
-<tbody id="b"></tbody>
-</table>
-
+<script src="baseline.js"></script>
 <script>
  
 let currentRatingset = 1;
 let currentGroup = null;
 
- function updateTitle() {
-  if (currentGroup === "threeWeapon") {
-    document.getElementById("setName").textContent = "3-Weapon";
-    return;
+const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword"};
+// Multi-division categories (divisions are in WEAPON_GROUPS). "threeWeapon" is the Big 3 key used by existing links.
+const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "Overall (all weapons)"};
+const MODES = ["raw", "conservative", "balanced", "optimistic"];
+const REFERENCES = ["median", "mean", "top16", "top1"];
+
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>
+let currentView = "current";
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  currentView = q.get("v") === "ytd" ? "ytd" : "current";
+  const w = q.get("w");
+  if (GROUP_NAMES[w]) currentGroup = w;
+  else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
+  const m = q.get("m");
+  if (MODES.includes(m)) document.getElementById("mode").value = m;
+  const r = q.get("r");
+  if (REFERENCES.includes(r)) {
+    document.getElementById("referenceMode").value = r;
+    window.initialRef = r;
   }
-
-  const names = {
-    1: "Longsword",
-    5: "Rapier",
-    4: "Rapier & Dagger",
-    3: "Sabre",
-    9: "Sidesword"
-  };
-
-  document.getElementById("setName").textContent =
-    names[currentRatingset] || "Unknown";
 }
 
-// button handler (must be global if using inline onclick)
+function writeHash() {
+  const q = new URLSearchParams();
+  q.set("w", currentGroup || currentRatingset);
+  if (currentView === "ytd") q.set("v", "ytd");
+  q.set("m", document.getElementById("mode").value);
+  q.set("r", document.getElementById("referenceMode").value);
+  try { history.replaceState(null, "", "#" + q.toString()); } catch (e) { /* e.g. sandboxed preview */ }
+}
+
+function updateTitle() {
+  const name = currentGroup
+    ? GROUP_NAMES[currentGroup]
+    : (WEAPON_NAMES[currentRatingset] || "Unknown");
+  const modeText = currentView === "ytd" ? "Year to date" : (document.getElementById("mode").selectedOptions[0]?.text || "");
+  document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
+  document.title = `${name} – ${modeText} | AU-NZ Smart Ratings`;
+  document.getElementById("currentView").hidden = currentView === "ytd";
+  document.getElementById("ytdView").hidden = currentView !== "ytd";
+  document.querySelectorAll("#viewButtons button").forEach(b => {
+    const on = b.dataset.view === currentView;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll("#ratingsetButtons button").forEach(b => {
+    const on = currentGroup ? b.dataset.set === currentGroup : b.dataset.set === String(currentRatingset);
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+
+// button handlers (must be global because of inline onclick)
 async function setRatingset(id) {
   currentGroup = null;
   currentRatingset = id;
+  updateTitle();
 
   if (!window.app) return;
 
   const ok = await window.app.loadPlayers();
   if (ok) window.app.render();
-
-  updateTitle();
 }
+
 async function setRatingsetGroup(groupName) {
   currentGroup = groupName;
+  updateTitle();
+
   if (!window.app) return;
 
   const ok = await window.app.loadPlayers();
   if (ok) window.app.render();
-
-  updateTitle();
 }
-    
+
+function setView(v) {
+  currentView = v;
+  updateTitle();
+  if (window.app) window.app.render();
+}
+
+// Editing or pasting a hash into an open tab: apply it without a reload.
+// writeHash uses replaceState, which does not fire hashchange, so this does not loop.
+window.addEventListener("hashchange", async () => {
+  const prevSet = currentRatingset, prevGroup = currentGroup;
+  readHash();
+  updateTitle();
+  if (!window.app) return;
+  if (currentRatingset !== prevSet || currentGroup !== prevGroup) {
+    const ok = await window.app.loadPlayers();
+    if (!ok) return;
+  }
+  window.app.updateFromControls();
+});
+
+readHash();
+updateTitle();
+
 (async () => {
   const CONFIG = {
     topN: 100,
@@ -201,13 +316,14 @@ async function setRatingsetGroup(groupName) {
   };
 
    const WEAPON_GROUPS = {
-  threeWeapon: [1, 5, 3] // longsword, rapier, sabre
+  threeWeapon: [1, 5, 3],      // Big 3: longsword, rapier, sabre
+  overall: [1, 5, 4, 3, 9]     // all available: longsword, rapier, rapier & dagger, sabre, sidesword
 };
-  const WEAPON_SIGMA = {
-  1: 40, // longsword (most stable baseline)
-  5: 55, // rapier
-  3: 60  // sabre (more volatile)
-};
+  // Big 3 and Overall = average of a fencer's best OVERALL_BEST_N ratings; only fencers rated in at least that many divisions are listed.
+  const OVERALL_BEST_N = 3;
+  // Added for each division beyond OVERALL_BEST_N, to reward fencing more divisions (chosen by Nelson, 2026-12-02).
+  // Only Overall can reach it: Big 3 has exactly 3 divisions.
+  const EXTRA_DIVISION_BONUS = 50;
 
   const dom = {
     tbody: document.getElementById("b"),
@@ -273,12 +389,12 @@ async function setRatingsetGroup(groupName) {
         return `Raw mode uses published HEMA Rating only, with no uncertainty adjustment. ${referenceText}`;
       }
       if (mode === "conservative") {
-        return `Conservative mode discounts uncertain ratings to create a more cautious ordering. ${referenceText}`;
+        return `Seeding mode discounts uncertain ratings to create a more cautious ordering. ${referenceText}`;
       }
       if (mode === "balanced") {
-        return `Balanced mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. ${referenceText}`;
+        return `Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. ${referenceText}`;
       }
-      return `Optimistic mode gives a bounded uncertainty-based upside bonus while staying anchored to published ratings. ${referenceText}`;
+      return `Rising Stars mode gives a bounded uncertainty-based upside bonus while staying anchored to published ratings. ${referenceText}`;
     },
 
     formatChange(value) {
@@ -389,6 +505,11 @@ return { ...p, skill, sigma, change };
   };
 
   const ui = {
+    // Names and clubs come from the worker: untrusted text.
+    esc(t) {
+      return String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    },
+
     metricRow(name, value) {
       return `<div class="metric"><span class="metric-name">${name}</span><span>${value}</span></div>`;
     },
@@ -423,8 +544,8 @@ return { ...p, skill, sigma, change };
         tr.innerHTML =
           `<td>${i + 1}</td>` +
           `<td>${tier}${grade}</td>` +
-          `<td>${p.athlete}</td>` +
-          `<td>${p.club}</td>` +
+          `<td>${this.esc(p.athlete)}</td>` +
+          `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
           `<td>${labels.formatChange(p.change ?? 0)}</td>` +
           `<td>${(p.skill ?? 0).toFixed(2)}</td>` +
@@ -435,6 +556,7 @@ return { ...p, skill, sigma, change };
     },
 
     render(state, derived) {
+      updateTitle();
       dom.modeHint.textContent = labels.getModeHint(state.mode, state.referenceMode);
       dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">?</span>`;
       dom.winPctHeader.title = `Chance of beating the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent, using displayed skill and combined uncertainty.`;
@@ -446,7 +568,7 @@ return { ...p, skill, sigma, change };
   const stateManager = {
     createInitialState() {
   const mode = dom.modeInput.value;
-  const referenceMode = mode === "optimistic" ? "top1" : dom.referenceModeInput.value;
+  const referenceMode = window.initialRef || (mode === "optimistic" ? "top1" : dom.referenceModeInput.value);
   return { mode, referenceMode };
 },
 
@@ -508,59 +630,105 @@ return { ...p, skill, sigma, change };
       };
     },
 
+    // Big 3 / Overall: average of each fencer's best OVERALL_BEST_N division ratings, plus EXTRA_DIVISION_BONUS
+    // for each further division. Fencers rated in fewer divisions are left out.
+    // Uncertainty is the SD of the best-N average (RDs treated as independent); the bonus adds none.
     aggregateMultiWeapon(players) {
   const map = new Map();
 
   for (const p of players) {
-    const key = p.athlete;
-
-    const sigmaW = WEAPON_SIGMA[p.weapon] ?? 50;
-    const sigmaObs = Math.max(p.confidence || 50, 1);
-
-    const variance = sigmaObs * sigmaObs + sigmaW * sigmaW;
-
-    if (!map.has(key)) {
-      map.set(key, {
-        athlete: p.athlete,
-        club: p.club,
-        nationality: p.nationality,
-        _r: [],
-        _v: []
-      });
+    if (!map.has(p.athlete)) {
+      map.set(p.athlete, { athlete: p.athlete, club: p.club, nationality: p.nationality, byWeapon: new Map() });
     }
-
-    const entry = map.get(key);
-    entry._r.push(p.rating || 0);
-    entry._v.push(variance);
+    const entry = map.get(p.athlete);
+    const prev = entry.byWeapon.get(p.weapon);
+    // One rating per division; if a name appears twice in a division, keep the higher rating.
+    if (!prev || (p.rating || 0) > (prev.rating || 0)) entry.byWeapon.set(p.weapon, p);
   }
 
-  return Array.from(map.values()).map(p => {
-    let num = 0;
-    let den = 0;
-
-    for (let i = 0; i < p._r.length; i++) {
-      const w = 1 / p._v[i];
-      num += p._r[i] * w;
-      den += w;
-    }
-
-    const theta = num / den;
-    const posteriorVar = 1 / den;
-
-    return {
-      athlete: p.athlete,
-      club: p.club,
-      nationality: p.nationality,
-      rating: theta,
-      confidence: Math.sqrt(posteriorVar)
-    };
-  });
+  return Array.from(map.values())
+    .filter(e => e.byWeapon.size >= OVERALL_BEST_N)
+    .map(e => {
+      const best = [...e.byWeapon.values()]
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+        .slice(0, OVERALL_BEST_N);
+      const n = best.length;
+      const extra = e.byWeapon.size - OVERALL_BEST_N;
+      const rating = best.reduce((s, p) => s + (p.rating || 0), 0) / n + EXTRA_DIVISION_BONUS * extra;
+      const variance = best.reduce((s, p) => s + Math.max(p.confidence || 50, 1) ** 2, 0) / (n * n);
+      return {
+        athlete: e.athlete,
+        club: e.club,
+        nationality: e.nationality,
+        rating,
+        confidence: Math.sqrt(variance),
+        divisions: e.byWeapon.size
+      };
+    });
 },
 
+    normName(s) {
+      return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    },
+
+    // Year-to-date: published rating now minus the 1 Jan baseline, like for like by weapon.
+    computeYtd() {
+      const B = window.BASELINE;
+      if (!B || !B.weapons) return null;
+      const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
+      const current = new Map(this.rawRows.map(r => [r.weapon + "|" + this.normName(r.athlete), r]));
+      const baseRows = [], nowRows = [];
+      for (const id of ids) {
+        for (const b of (B.weapons[id] || [])) {
+          const key = id + "|" + this.normName(b.n);
+          const c = current.get(key);
+          if (!c) continue; // no longer listed: not part of this year's table
+          const conf = c.confidence || 100;
+          baseRows.push({ athlete: c.athlete, club: c.club || "", rating: b.r, confidence: conf, weapon: id });
+          nowRows.push({ athlete: c.athlete, club: c.club || "", rating: c.rating, confidence: conf, weapon: id });
+        }
+      }
+      const base = currentGroup ? this.aggregateMultiWeapon(baseRows) : baseRows;
+      const now = new Map((currentGroup ? this.aggregateMultiWeapon(nowRows) : nowRows).map(r => [this.normName(r.athlete), r]));
+      const ranked = base.map(b => {
+        const n = now.get(this.normName(b.athlete));
+        return { athlete: b.athlete, club: n.club || b.club, start: b.rating, now: n.rating, change: n.rating - b.rating };
+      }).sort((a, b) => b.change - a.change);
+      const rankedNames = new Set(ranked.map(r => this.normName(r.athlete)));
+      const seen = new Set();
+      const noBase = this.players.filter(p => {
+        const k = this.normName(p.athlete);
+        if (rankedNames.has(k) || seen.has(k)) return false;
+        seen.add(k); return true;
+      });
+      return { ranked, noBase };
+    },
+
+    renderYtd() {
+      const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const body = document.getElementById("ytdBody");
+      const hint = document.getElementById("ytdHint");
+      const res = this.computeYtd();
+      if (!res) { body.innerHTML = `<tr><td colspan="6">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
+      const label = window.BASELINE.label || "1 January";
+      hint.textContent = `Change in published rating since ${label}, same weapon like for like. ` +
+        `Big swings for fencers with few events are partly noise. ` +
+        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating${currentGroup ? ` (or baselines in fewer than ${OVERALL_BEST_N} divisions)` : ""} are listed after the ranked fencers.` : "");
+      const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.change)}</td></tr>`);
+      const extra = res.noBase.slice(0, 50).map(p =>
+        `<tr class="nobase"><td>–</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
+      body.innerHTML = rows.concat(extra).join("");
+    },
+
     render() {
+      if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);
+      writeHash();
     },
 
     updateFromControls() {
@@ -581,13 +749,15 @@ return { ...p, skill, sigma, change };
 
     async loadPlayers() {
   let players = [];
+  dom.tbody.innerHTML = `<tr><td colspan="9">Loading…</td></tr>`;
 
   try {
     const ids = currentGroup
       ? WEAPON_GROUPS[currentGroup]
       : [currentRatingset];
 
-    for (const id of ids) {
+    // Fetch the divisions in parallel (Overall needs all five).
+    const lists = await Promise.all(ids.map(async id => {
       const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}`);
 
       if (!res.ok) {
@@ -597,8 +767,9 @@ return { ...p, skill, sigma, change };
       const data = await res.json();
 
       data.forEach(p => p.weapon = id);
-      players.push(...data);
-    }
+      return data;
+    }));
+    lists.forEach(data => players.push(...data));
 
   } catch (err) {
     console.error("Failed to load player data:", err);
@@ -607,6 +778,7 @@ return { ...p, skill, sigma, change };
   }
 
   this.players = players.filter(p => this.isAUorNZ(p.nationality));
+  this.rawRows = this.players.slice(); // per-weapon rows, before any Overall aggregation
 
   if (currentGroup) {
     this.players = this.aggregateMultiWeapon(this.players);
@@ -628,6 +800,7 @@ return { ...p, skill, sigma, change };
     .slice()
     .sort((a, b) => (b.rating || 0) - (a.rating || 0));
 
+  document.getElementById("loadedAt").textContent = `Loaded ${new Date().toLocaleString()}.`;
   return true;
 },
 

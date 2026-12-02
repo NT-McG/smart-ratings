@@ -1,58 +1,64 @@
-# Smart Ratings: An AU-NZ Longsword – Probabilistic Strength & Seeding Model using HEMA Ratings Data
+# Smart Ratings: AU/NZ HEMA strength and seeding
 
-This dashboard transforms raw HEMA Ratings competition data into a probabilistic performance model designed to estimate *true competitive strength* beyond raw rating values.
+A single-page tool that re-ranks Australian and New Zealand HEMA fencers using the published [HEMA Ratings](https://hemaratings.com) data, with the uncertainty in each rating taken into account. It is meant for local seeding and near-term match prediction, where the published rating alone can mislead: a fencer with few results has a rating that looks precise but is not.
 
-## What the table shows
+**Open `index.html`** (or the hosted copy of it). No build step, no dependencies.
 
-Each row represents a fencer ranked by **estimated skill strength**, not their published rating.
+## What you can see
 
-Key columns:
+**Weapons:** Longsword, Rapier, Rapier & Dagger, Sabre, Sidesword, and two categories for fencers who compete across divisions: **Big 3** (Longsword, Rapier and Sabre; fencers active in all three) and **Overall** (all five divisions; fencers active in at least 3). Both start from a fencer's best 3 ratings; Overall adds a bonus for each further division.
 
-* **Rank**: Ordering by inferred skill (highest to lowest).
-* **Tier**: Quantile-based grouping of athletes into 6 performance bands.
-* **Athlete / Club**: Identity metadata from HEMA Ratings.
-* **Rating**: Published rating value from the source system.
-* **Skill**: Bayesian-adjusted estimate of true strength.
-* **Uncertainty (σ)**: Model uncertainty in skill estimate.
-* **Win %**: Expected win probability against the population mean.
+**Modes** (the same data, four lenses):
 
-Tier labels include subtle intra-tier grading (+ / blank / -), indicating relative position within each tier band.
+| Mode | Use it for | What it does |
+|---|---|---|
+| Raw | Checking the source | Published rating only, no adjustment. |
+| Seeding | Seeding a tournament | Cautious. Discounts uncertain ratings (rating minus 0.75 x RD), so a fencer must show reliability to rank high. |
+| Leaderboard | A balanced ranking | Pulls uncertain ratings toward the local median without discounting or inflating anyone. |
+| Rising Stars | Spotting emerging talent | Gives uncertain improvers below the field average a bounded upside bonus, and removes established fencers so the list is not just the existing elite. Compared against #1 by default. |
 
----
+**Columns:** Rank, Tier (S to F with +/- grades), Athlete, Club, Rating (published), Change (Skill minus Rating), Skill (the mode's estimate), Uncertainty, and a win probability against a chosen reference (median, mean, top 16 or #1). Hover a column heading for a one-line explanation; the full explanation is under the table.
 
-## Methodology
+**Year to date:** the *View* switch shows each fencer's change in published rating since the 1 January baseline, ranked by gain (for Big 3 and Overall, the best-3 score). It compares the same weapon like for like, so a fencer who took up a new weapon this year is not credited for it. Fencers with no baseline rating (for Big 3 and Overall, baselines in fewer than 3 divisions) are listed after the ranked fencers. Swings for fencers with few events are partly noise.
 
-The system combines **Glicko-style rating principles** with a lightweight Bayesian adjustment to account for confidence in each rating.
+The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA Ratings lists). **At the start of each season, replace it with a fresh snapshot** and update its `label`. Fencers are matched by name, ignoring case and accents.
 
-### 1. Bayesian Skill Adjustment
+**Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view. `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
-Each fencer’s observed rating is adjusted toward the population mean:
+## Method in brief
 
-* Players with higher confidence retain more of their raw rating.
-* Players with lower confidence regress more strongly toward the mean.
+- The source confidence value is read as a Glicko-2 rating deviation (RD): lower means more trusted.
+- Win probability against a reference uses a normal CDF on the rating difference with both sides' uncertainty combined.
+- Big 3 and Overall: meant to commend fencers who compete, and win, across several divisions, and to encourage entering more of them. Big 3 needs a rating in all of Longsword, Rapier and Sabre; Overall needs ratings in at least 3 of the five divisions. Only active fencers (competed in the last 24 months) have ratings in the data, so Big 3 fencers are active in all three. In both, the score is the average of the best 3 ratings, so entering another division can never lower it. Overall then adds 50 points for each division beyond 3 (up to +100 for all five), to reward fencing more divisions; in Year to date this bonus is the same at both ends and cancels out. A standout result in one division counts for a third of the score, so a fencer much stronger in one division than the others ranks below an even all-rounder. Its uncertainty is that of the average of those 3 ratings. Longsword ratings tend to run higher than other divisions for the same fencer, because it is most fencers' main weapon; this is treated as real skill, not corrected.
+- Tiers are quantile-based over the fencers currently shown.
+- Modes are analytical lenses on the published ratings. They do not replace the underlying Glicko-2 rating.
 
-This produces a more stable estimate of true ability, reducing volatility from small sample sizes.
+## Architecture
 
-### 2. Uncertainty Model (σ)
+```
+browser (index.html)  ->  Cloudflare Worker (worker.js)  ->  hemaratings.com
+```
 
-Uncertainty is inversely related to confidence:
+hemaratings.com has no public API and does not allow cross-origin requests, so `worker.js` fetches `periods/details/?ratingsetid=N`, parses the table and returns JSON with CORS enabled (5 minute cache). The page filters the result to Australia and New Zealand.
 
-* High confidence → low σ (stable estimate)
-* Low confidence → high σ (uncertain estimate)
+Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `9` (sidesword). Anything else returns 400.
 
-### 3. Win Probability
+## Run and deploy
 
-Win probability is derived using a logistic-style comparison between a fencer’s skill and the population mean skill.
+- **Page:** serve or open `index.html`. Set `CONFIG.dataUrl` near the top of the script to your worker URL.
+- **Worker:** create a Cloudflare Worker, paste in `worker.js`, deploy (for example with `wrangler deploy`). It needs no secrets or bindings.
 
----
+## Limitations
 
-## Purpose
+- Depends on the layout of hemaratings.com. If the site changes its HTML, the worker's parser will need updating (it returns 502 when it finds no players).
+- Shows the current rating period only. Year to date compares against the static `baseline.js` snapshot, not a live history. The baseline holds fencers active in December 2025, so new or returning fencers appear as having no baseline. Fencers who have since gone inactive (no competition in 24 months) drop out, because the live data lists active fencers only.
+- Only fencers HEMA Ratings lists as Australian or New Zealand are included. Club is shown only where HEMA Ratings has one.
+- Rising Stars and Overall involve judgement calls (bonus size; for Big 3 and Overall, which divisions count, the best-3 rule and the 50-point division bonus). Treat them as aids to seeding discussion, not official rankings.
+- Not affiliated with HEMA Ratings or the AHFL.
 
-The goal is not only ranking fencers, but identifying:
+## Repository layout
 
-* true underlying strength
-* hidden performance clusters
-* relative competitiveness within tiers
-* likely match outcomes beyond raw rating comparison
-
-This enables more informed seeding, matchup analysis, and identification of underrated or overperforming athletes within the AU/NZ competitive fencing ecosystem.
+- `index.html` - the app
+- `baseline.js` - 1 January ratings used by the Year to date view
+- `worker.js` - data proxy
+- `RapierIndex.html`, `RapierDaggerIndex.html`, `SabreIndex.html`, `SideswordIndex.html` - redirects from the old per-weapon pages to `index.html`
