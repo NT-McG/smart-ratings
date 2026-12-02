@@ -43,10 +43,109 @@ details.explainer summary{cursor:pointer;font-weight:600;}
 .nav button.view{padding:5px 10px;font-size:13px;}
 .pos{color:#7ee787;} .neg{color:#ff7b72;} .muted{color:#7d8590;}
 tr.nobase td{color:#7d8590;}
+/* Landing page */
+#landing{max-width:980px;margin:0 auto;line-height:1.5;}
+#landing h1{font-size:30px;margin:18px 0 6px;}
+#landing h2{font-size:21px;margin:34px 0 10px;}
+#landing h3{font-size:16px;margin:0 0 6px;}
+#landing p{color:#c9d1dc;}
+#landing .tagline{font-size:17px;color:#aeb7c6;max-width:70ch;margin:0 0 18px;}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;}
+.btn{display:inline-block;background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:9px 16px;font-size:14px;text-decoration:none;}
+.btn:hover{border-color:#4b5565;}
+.btn.primary{background:#2d5bd0;border-color:#2d5bd0;color:#fff;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+.card{background:#121621;border:1px solid #2a2f3a;border-radius:8px;padding:16px;}
+.card p{margin:0 0 10px;font-size:14px;}
+.card ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:#c9d1dc;}
+.card li{margin:3px 0;}
+.try{font-size:13px;}
+.try a,#landing a{color:#8ab4ff;}
+ol.steps{padding-left:22px;}
+ol.steps li{margin:0 0 12px;}
+ol.steps b{color:#e6e6e6;}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0;}
+.fact{background:#121621;border:1px solid #2a2f3a;border-radius:8px;padding:12px;}
+.fact .num{font-size:22px;font-weight:700;color:#fff;}
+.fact .lbl{font-size:12px;color:#aeb7c6;}
+.topbar{display:flex;justify-content:flex-end;margin:0 0 8px;font-size:13px;}
+.topbar a{color:#8ab4ff;}
 </style>
 </head>
 
 <body>
+<section id="landing" hidden>
+  <h1>AU-NZ Smart Ratings</h1>
+  <p class="tagline">Seeding, leaderboards and season insights for Australian and New Zealand HEMA, built on the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, read live each time the page opens.</p>
+  <div class="cta">
+    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+    <a class="btn" href="#walkthrough" onclick="document.getElementById('walkthrough').scrollIntoView();return false;">How to use it</a>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><div class="num">6</div><div class="lbl">weapon divisions, plus Big 3 and Overall</div></div>
+    <div class="fact"><div class="num">4</div><div class="lbl">views: current ratings, year to date, season, rising stars</div></div>
+    <div class="fact"><div class="num" id="factEvents">–</div><div class="lbl" id="factEventsLbl">AU/NZ events this season</div></div>
+    <div class="fact"><div class="num">AU/NZ</div><div class="lbl">fencers only, from the worldwide lists</div></div>
+  </div>
+
+  <h2>What it's for</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Seeding competitions</h3>
+      <p>Published ratings treat a fencer with two results the same as one with twenty. <b>Seeding</b> mode discounts uncertain ratings, so fencers who have proven their level are seeded ahead of those on a lucky streak.</p>
+      <ul>
+        <li>Tiers (S to F) split the field into bands, a starting point for pools.</li>
+        <li>A win chance against a typical fencer, the top 16 or the #1 seed.</li>
+      </ul>
+      <p class="try">Try it: <a href="#w=1&m=conservative&r=top16">longsword seeding vs the top 16</a></p>
+    </div>
+    <div class="card">
+      <h3>Sophisticated leaderboards</h3>
+      <p><b>Leaderboard</b> mode tempers ratings that rest on few results, giving a fairer ranking than the raw list. Two categories reward fencers who compete across divisions:</p>
+      <ul>
+        <li><b>Big 3</b>: longsword, rapier and sabre together.</li>
+        <li><b>Overall</b>: all six divisions, with a bonus for each division beyond three. Entering another division never lowers a score.</li>
+      </ul>
+      <p class="try">Try it: <a href="#w=overall&m=balanced&r=median">the Overall leaderboard</a></p>
+    </div>
+    <div class="card">
+      <h3>Insight into every fencer</h3>
+      <p>See how each fencer stands across the region, all-time and in this season:</p>
+      <ul>
+        <li><b>All-time:</b> rating, uncertainty and tier, and in Big 3 and Overall whether a fencer is a specialist or a generalist.</li>
+        <li><b>This season:</b> who beat the strongest opponents, who gained the most rating since 1 January, and who is rising from outside the top 16.</li>
+      </ul>
+      <p class="try">Try it: <a href="#w=1&v=season&m=balanced&r=median">the longsword season</a> · <a href="#w=1&v=rising&m=balanced&r=median">rising stars</a></p>
+    </div>
+  </div>
+
+  <h2 id="walkthrough">How to use it</h2>
+  <ol class="steps">
+    <li><b>Pick a weapon or category.</b> The buttons along the top choose a division (Longsword, Rapier, Rapier &amp; Dagger, Sabre, Sidesword, Sword &amp; Buckler) or a multi-division category (Big 3, Overall).</li>
+    <li><b>Pick a view.</b>
+      <ul>
+        <li><b>Current ratings:</b> everyone's standing today, all-time.</li>
+        <li><b>Year to date:</b> rating gained or lost since 1 January.</li>
+        <li><b>Season:</b> this year's AU/NZ results, scored by the strength of the opponents each fencer beat. It is a second measure next to placings, because some events make a medal much easier to win than others.</li>
+        <li><b>Rising Stars:</b> the biggest climbers from outside the top 16, the top 16's own movement, and the best new fencers this year.</li>
+      </ul>
+    </li>
+    <li><b>In Current ratings, pick a mode and a comparison.</b> <b>Raw</b> is the published rating. <b>Seeding</b> is cautious about uncertain ratings. <b>Leaderboard</b> is the balanced default. The comparison sets who the win chance is measured against: the median or average fencer, the top 16 or the #1 seed.</li>
+    <li><b>Read the table.</b> Hover over any column heading for a one-line explanation. The summary above the table and the "How to read this table" section below it explain the method in full.</li>
+    <li><b>Share what you see.</b> The page address records your weapon, view, mode and comparison, so you can send a link to the exact table you are looking at, for example to a tournament organiser.</li>
+  </ol>
+
+  <h2>Where the numbers come from</h2>
+  <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January.</p>
+  <p>These are analytical views to support seeding and discussion, not official rankings. The method and source code are open: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.</p>
+  <div class="cta" style="margin:22px 0 30px">
+    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+  </div>
+</section>
+
+<div id="appRoot">
+<p class="topbar"><a href="#guide">Guide: what this site does and how to use it</a></p>
 <nav class="nav" id="ratingsetButtons" aria-label="Weapon">
   <button data-set="1" onclick="setRatingset(1)">Longsword</button>
   <button data-set="5" onclick="setRatingset(5)">Rapier</button>
@@ -240,6 +339,7 @@ tr.nobase td{color:#7d8590;}
   Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
   Method and source code: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.
 </div>
+</div>
 
 <script src="baseline.js"></script>
 <script src="season.js"></script>
@@ -274,7 +374,27 @@ function readHash() {
   }
 }
 
+// Landing page: shown for the plain address (no #...) and for #guide. Any other link opens the ratings directly.
+let onLanding = false;
+function updateLanding() {
+  onLanding = !location.hash || location.hash === "#" || location.hash === "#guide";
+  document.getElementById("landing").hidden = !onLanding;
+  document.getElementById("appRoot").hidden = onLanding;
+  if (onLanding) {
+    document.title = "AU-NZ Smart Ratings";
+    const S = window.SEASON;
+    if (S && S.events) {
+      document.getElementById("factEvents").textContent = String(S.events);
+      document.getElementById("factEventsLbl").textContent = `AU/NZ events in the ${S.year} season so far`;
+      document.getElementById("landingSeasonNote").textContent =
+        `Season results come from the ${S.events} AU/NZ events recorded on HEMA Ratings in ${S.year}, up to ${S.through}.`;
+    }
+    window.scrollTo(0, 0);
+  }
+}
+
 function writeHash() {
+  if (onLanding) return; // keep the plain address while the landing page is showing
   const q = new URLSearchParams();
   q.set("w", currentGroup || currentRatingset);
   if (currentView !== "current") q.set("v", currentView);
@@ -292,7 +412,7 @@ function updateTitle() {
     : currentView === "rising" ? "Rising Stars"
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
-  document.title = `${name} – ${modeText} | AU-NZ Smart Ratings`;
+  document.title = onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
   document.getElementById("seasonView").hidden = currentView !== "season";
@@ -340,6 +460,10 @@ function setView(v) {
 // Editing or pasting a hash into an open tab: apply it without a reload.
 // writeHash uses replaceState, which does not fire hashchange, so this does not loop.
 window.addEventListener("hashchange", async () => {
+  const wasLanding = onLanding;
+  updateLanding();
+  if (onLanding) return;
+  if (wasLanding) window.scrollTo(0, 0);
   const prevSet = currentRatingset, prevGroup = currentGroup;
   readHash();
   updateTitle();
@@ -351,6 +475,7 @@ window.addEventListener("hashchange", async () => {
   window.app.updateFromControls();
 });
 
+updateLanding();
 readHash();
 updateTitle();
 
