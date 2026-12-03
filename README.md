@@ -30,6 +30,8 @@ The baseline lives in `baseline.js` (AU/NZ ratings from the December 2025 HEMA R
 
 The season data lives in `season.js`, built by `node tools/build-season.js [year] [--cache <dir>]` (Node 18+, no dependencies). It reads hemaratings.com event pages (2 seconds apart) and the published ratings via the worker. **Rerun it after new AU/NZ events** and commit the new `season.js`; the page does not fetch event results itself.
 
+**Fencer profile (trial):** `#fencer=<name>` (e.g. `index.html#fencer=Edward%20Craig`) shows one fencer's figures from every view in one place: current ratings and ranks in each mode, year to date and Rising Stars, season performance, wins and career wins. Linked from the top of the ratings, with a name search.
+
 **Shareable links:** the page address records your selection, e.g. `index.html#w=3&m=conservative&r=top16` (weapon, mode, reference); add `v=ytd` for the Year to date view, `v=season` for the Season view or `v=rising` for Rising Stars, `v=wins` for Wins (old `m=optimistic` links open Rising Stars). `w` is a weapon id (1 longsword, 5 rapier, 4 rapier & dagger, 3 sabre, 9 sidesword, 6 sword & buckler) or a category: `threeWeapon` (Big 3) or `overall` (all weapons).
 
 ## Method in brief

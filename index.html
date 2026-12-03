@@ -83,6 +83,18 @@ ol.steps b{color:#e6e6e6;}
 .formula{background:#121621;border:1px solid #2a2f3a;border-left:3px solid #2d5bd0;border-radius:6px;padding:10px 14px;margin:12px 0;font-family:Consolas,"Courier New",monospace;font-size:15px;color:#fff;overflow-x:auto;}
 table.mtable{width:auto;margin:10px 0 14px;}
 table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
+/* Fencer profile (#fencer=Name), trial */
+#profile{max-width:1000px;margin:0 auto;line-height:1.5;}
+#profile h1{font-size:30px;margin:14px 0 4px;}
+#profile h2{font-size:19px;margin:28px 0 8px;}
+#profile .tagline{font-size:16px;color:#aeb7c6;margin:0 0 14px;}
+#profile a{color:#8ab4ff;}
+#profile td.l,#profile th.l{text-align:left;}
+#profile td,#profile th{text-align:right;}
+#profile tr.unrated td{color:#7d8590;}
+.psearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;}
+.psearch input{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;font-size:14px;min-width:240px;}
+.psearch button{background:#2d5bd0;color:#fff;border:1px solid #2d5bd0;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer;}
 </style>
 </head>
 
@@ -350,9 +362,21 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <a class="btn" href="#guide">Back to the guide</a>
   </div>
 </section>
+<section id="profile" hidden>
+  <p class="topbar"><a href="#guide">Guide</a>&nbsp;·&nbsp;<a href="#w=1&m=balanced&r=median">Open the ratings</a>&nbsp;·&nbsp;<a href="#math">Math explained</a></p>
+  <form id="profileSearch" class="psearch" autocomplete="off">
+    <label for="profileInput">Fencer profile <span class="muted">(trial)</span></label>
+    <input id="profileInput" list="profileNames" placeholder="Type a name"/>
+    <datalist id="profileNames"></datalist>
+    <button type="submit">Show</button>
+  </form>
+  <h1 id="profileName"></h1>
+  <p class="tagline" id="profileTag"></p>
+  <div id="profileBody"></div>
+</section>
 
 <div id="appRoot">
-<p class="topbar"><a href="#guide">Guide: what this site does and how to use it</a>&nbsp;·&nbsp;<a href="#math">Math explained</a></p>
+<p class="topbar"><a href="#guide">Guide: what this site does and how to use it</a>&nbsp;·&nbsp;<a href="#math">Math explained</a>&nbsp;·&nbsp;<a href="#fencer=">Fencer profiles (trial)</a></p>
 <nav class="nav" id="ratingsetButtons" aria-label="Weapon">
   <button data-set="1" onclick="setRatingset(1)">Longsword</button>
   <button data-set="5" onclick="setRatingset(5)">Rapier</button>
@@ -618,14 +642,22 @@ document.querySelectorAll("#math [data-go]").forEach(a => a.addEventListener("cl
 
 // Landing page: shown for the plain address (no #...) and for #guide. #math shows the Math explained page.
 // Both count as "landing" for the rest of the page: the app is hidden and writeHash does nothing. Any other link opens the ratings directly.
+// #fencer=<name> shows a fencer profile (trial); it also counts as "landing".
 let onLanding = false;
+let profileName = null;
 function updateLanding() {
   const onMath = location.hash === "#math";
-  onLanding = onMath || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
-  document.getElementById("landing").hidden = !onLanding || onMath;
+  profileName = location.hash.startsWith("#fencer=") ? new URLSearchParams(location.hash.slice(1)).get("fencer") : null;
+  const onProfile = profileName != null;
+  onLanding = onMath || onProfile || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
+  document.getElementById("landing").hidden = !onLanding || onMath || onProfile;
   document.getElementById("math").hidden = !onMath;
+  document.getElementById("profile").hidden = !onProfile;
   document.getElementById("appRoot").hidden = onLanding;
-  if (onMath) {
+  if (onProfile) {
+    document.title = `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`;
+    window.scrollTo(0, 0);
+  } else if (onMath) {
     document.title = "Math explained | AU-NZ Smart Ratings";
     window.scrollTo(0, 0);
   } else if (onLanding) {
@@ -663,6 +695,7 @@ function updateTitle() {
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
+    : profileName != null ? `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`
     : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
@@ -714,6 +747,7 @@ function setView(v) {
 window.addEventListener("hashchange", async () => {
   const wasLanding = onLanding;
   updateLanding();
+  if (profileName != null && window.renderProfile) window.renderProfile(profileName);
   if (onLanding) return;
   if (wasLanding) window.scrollTo(0, 0);
   const prevSet = currentRatingset, prevGroup = currentGroup;
@@ -1133,11 +1167,11 @@ return { ...p, skill, sigma, change };
     },
 
     // Year-to-date: published rating now minus the 1 Jan baseline, like for like by weapon.
-    computeYtd() {
+    // Defaults: the current selection. The fencer profile passes a division (or a category's divisions) and its rows.
+    computeYtd(ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset], rawRows = this.rawRows, group = !!currentGroup, players = this.players) {
       const B = window.BASELINE;
       if (!B || !B.weapons) return null;
-      const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
-      const current = new Map(this.rawRows.map(r => [r.weapon + "|" + this.normName(r.athlete), r]));
+      const current = new Map(rawRows.map(r => [r.weapon + "|" + this.normName(r.athlete), r]));
       const baseRows = [], nowRows = [];
       for (const id of ids) {
         for (const b of (B.weapons[id] || [])) {
@@ -1149,15 +1183,15 @@ return { ...p, skill, sigma, change };
           nowRows.push({ athlete: c.athlete, club: c.club || "", rating: c.rating, confidence: conf, weapon: id });
         }
       }
-      const base = currentGroup ? this.aggregateMultiWeapon(baseRows) : baseRows;
-      const now = new Map((currentGroup ? this.aggregateMultiWeapon(nowRows) : nowRows).map(r => [this.normName(r.athlete), r]));
+      const base = group ? this.aggregateMultiWeapon(baseRows) : baseRows;
+      const now = new Map((group ? this.aggregateMultiWeapon(nowRows) : nowRows).map(r => [this.normName(r.athlete), r]));
       const ranked = base.map(b => {
         const n = now.get(this.normName(b.athlete));
         return { athlete: b.athlete, club: n.club || b.club, start: b.rating, now: n.rating, change: n.rating - b.rating };
       }).sort((a, b) => b.change - a.change);
       const rankedNames = new Set(ranked.map(r => this.normName(r.athlete)));
       const seen = new Set();
-      const noBase = this.players.filter(p => {
+      const noBase = players.filter(p => {
         const k = this.normName(p.athlete);
         if (rankedNames.has(k) || seen.has(k)) return false;
         seen.add(k); return true;
@@ -1167,12 +1201,12 @@ return { ...p, skill, sigma, change };
 
     // Rising Stars: fencers outside the AU/NZ top RISING_EXCLUDE_TOP on the 1 Jan baseline, ranked by rating gained since,
     // plus the best-rated fencers with no 1 Jan rating in the weapon. Per weapon only.
-    computeRising() {
+    computeRising(id = currentGroup ? null : currentRatingset, players = this.players) {
       const B = window.BASELINE;
-      if (!B || !B.weapons || currentGroup) return null;
-      const base = (B.weapons[currentRatingset] || []).slice().sort((a, b) => b.r - a.r);
+      if (!B || !B.weapons || id == null) return null;
+      const base = (B.weapons[id] || []).slice().sort((a, b) => b.r - a.r);
       const baseRank = new Map(base.map((b, i) => [this.normName(b.n), { r: b.r, rank: i + 1 }]));
-      const now = this.players.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const now = players.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
       const nowRank = new Map(now.map((p, i) => [this.normName(p.athlete), i + 1]));
       const climbers = [], top = [], newcomers = [];
       for (const p of now) {
@@ -1270,12 +1304,7 @@ return { ...p, skill, sigma, change };
     // best-3 rule, extra-division bonus and eligibility as the current-ratings categories. A fencer must be listed
     // (S.rule.minBouts bouts) in a division for it to count. Any provisional result (one event, or a division
     // provisional as a whole) is counted and disclosed.
-    renderSeasonGroup(S) {
-      const esc = ui.esc;
-      const body = document.getElementById("seasonBody");
-      const hint = document.getElementById("seasonHint");
-      const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
-      const ids = WEAPON_GROUPS[currentGroup];
+    seasonGroupList(S, ids) {
       const rows = [], detail = new Map();
       for (const id of ids) {
         const div = S.divisions[String(id)];
@@ -1286,7 +1315,16 @@ return { ...p, skill, sigma, change };
           detail.get(r.n).push({ id, r, prov: r.prov || div.provisional });
         }
       }
-      const list = this.aggregateMultiWeapon(rows).sort((a, b) => b.rating - a.rating);
+      return { list: this.aggregateMultiWeapon(rows).sort((a, b) => b.rating - a.rating), detail };
+    },
+
+    renderSeasonGroup(S) {
+      const esc = ui.esc;
+      const body = document.getElementById("seasonBody");
+      const hint = document.getElementById("seasonHint");
+      const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
+      const ids = WEAPON_GROUPS[currentGroup];
+      const { list, detail } = this.seasonGroupList(S, ids);
       const provDivs = ids.filter(id => S.divisions[String(id)] && S.divisions[String(id)].provisional).map(id => WEAPON_NAMES[id]);
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
       hint.textContent =
@@ -1371,6 +1409,24 @@ return { ...p, skill, sigma, change };
         `<td>${p.p.toFixed(0)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
 
+    // Season wins per fencer across the divisions `ids`, sorted most wins first (fewer losses, then name); equal wins share a rank.
+    winsTally(S, ids) {
+      const byName = new Map();
+      for (const id of ids) {
+        for (const r of ((S.divisions[String(id)] || {}).wins || [])) {
+          const k = this.normName(r.n) + "|" + r.nat;
+          if (!byName.has(k)) byName.set(k, { n: r.n, nat: r.nat, club: r.club, w: 0, d: 0, l: 0, e: 0, parts: [] });
+          const t = byName.get(k);
+          t.w += r.w; t.d += r.d; t.l += r.l; t.e += r.e;
+          if (!t.club) t.club = r.club;
+          t.parts.push({ id, w: r.w });
+        }
+      }
+      const list = [...byName.values()].sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+      list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
+      return { byName, list };
+    },
+
     // Wins view: this season's AU/NZ bouts (season.js `wins`, built by tools/build-season.js), ranked by number of wins.
     // Counts every bout, against rated or unrated opponents, with no minimum. Big 3 / Overall add up the divisions.
     renderWins() {
@@ -1387,18 +1443,7 @@ return { ...p, skill, sigma, change };
       }
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
       const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
-      const byName = new Map();
-      for (const id of ids) {
-        for (const r of ((S.divisions[String(id)] || {}).wins || [])) {
-          const k = this.normName(r.n) + "|" + r.nat;
-          if (!byName.has(k)) byName.set(k, { n: r.n, nat: r.nat, club: r.club, w: 0, d: 0, l: 0, e: 0, parts: [] });
-          const t = byName.get(k);
-          t.w += r.w; t.d += r.d; t.l += r.l; t.e += r.e;
-          if (!t.club) t.club = r.club;
-          t.parts.push({ id, w: r.w });
-        }
-      }
-      const list = [...byName.values()].sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+      const { byName, list } = this.winsTally(S, ids);
       // Centurion status: one crown per 100 career (all-time) wins in the division, or across the category's divisions.
       // `career` covers every AU/NZ fencer on HEMA Ratings' lists, inactive ones included; matched by name, ignoring case and accents.
       const career = S.career || null;
@@ -1437,7 +1482,6 @@ return { ...p, skill, sigma, change };
           (currentGroup ? `<td>${ids.filter(id => p.c[String(id)]).sort((a, b) => p.c[String(b)] - p.c[String(a)]).map(id => `${SHORT[id]} ${p.c[String(id)]}`).join(" · ")}</td>` : "") +
           `<td>${p.cw}</td></tr>`).join("");
       }
-      list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
       const label = currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
       hint.textContent = `Season ${S.year}, ${label}: fencers ranked by bouts won at AU/NZ events, against any opponent.${through} ` +
@@ -1517,6 +1561,264 @@ return { ...p, skill, sigma, change };
       const extra = res.noBase.slice(0, 50).map(p =>
         `<tr class="nobase"><td>–</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
       body.innerHTML = rows.concat(extra).join("");
+    },
+
+    // ---- Fencer profile (trial, #fencer=<name>): one fencer's figures from every view, using the same data and rules. ----
+    async loadAllDivisions() {
+      if (this.allDivisions) return this.allDivisions;
+      const ids = WEAPON_GROUPS.overall;
+      const lists = await Promise.all(ids.map(async id => {
+        const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}&region=aunz`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()).filter(p => this.isAUorNZ(p.nationality)).map(p => ({ ...p, weapon: id }));
+      }));
+      this.allDivisions = Object.fromEntries(ids.map((id, i) => [id, lists[i]]));
+      return this.allDivisions;
+    },
+
+    // Position of the fencer (normName key) in `list` under a mode, as in the main table; tier only inside the top CONFIG.topN shown there.
+    profileRank(list, key, mode) {
+      const ctx = { medianRating: stats.median(list.map(p => p.rating || 0)) };
+      const sorted = rankingEngine.buildEnriched(list, ctx, mode).sort((a, b) => b.skill - a.skill);
+      const i = sorted.findIndex(p => this.normName(p.athlete) === key);
+      if (i < 0) return null;
+      let tier = "";
+      if (i < CONFIG.topN) {
+        const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted.slice(0, CONFIG.topN));
+        tier = tierMap.get(sorted[i].athlete) + (gradeMap.get(sorted[i].athlete) || "");
+      }
+      return { p: sorted[i], rank: i + 1, of: sorted.length, tier };
+    },
+
+    async renderProfile(name) {
+      const esc = ui.esc;
+      const S = window.SEASON, B = window.BASELINE;
+      const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
+      const head = document.getElementById("profileName");
+      const tag = document.getElementById("profileTag");
+      const out = document.getElementById("profileBody");
+      const token = this.profileToken = (this.profileToken || 0) + 1;
+      head.textContent = name || "Fencer profile";
+      tag.textContent = "Loading the ratings…";
+      out.innerHTML = "";
+      document.getElementById("profileInput").value = name || "";
+      let all;
+      try { all = await this.loadAllDivisions(); }
+      catch (e) {
+        if (token === this.profileToken) tag.textContent = "Could not load the ratings from HEMA Ratings. Try again in a minute.";
+        return;
+      }
+      if (token !== this.profileToken) return; // a newer profile was asked for meanwhile
+      const ids = WEAPON_GROUPS.overall;
+
+      // Names for the search box: rated fencers, this season's fencers and career records (inactive fencers too).
+      const names = new Map();
+      const addName = n => { if (n && !names.has(this.normName(n))) names.set(this.normName(n), n); };
+      ids.forEach(id => all[id].forEach(p => addName(p.athlete)));
+      if (S) {
+        Object.values(S.divisions || {}).forEach(d => (d.wins || []).forEach(r => addName(r.n)));
+        Object.keys(S.career || {}).forEach(k => addName(k.split("|")[0]));
+      }
+      document.getElementById("profileNames").innerHTML =
+        [...names.values()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}"></option>`).join("");
+      if (!name) {
+        tag.textContent = `Type an Australian or New Zealand fencer's name to see their figures from every view in one place (${names.size} fencers).`;
+        return;
+      }
+
+      const key = this.normName(name);
+      const find = (arr, f) => (arr || []).find(x => this.normName(f(x)) === key) || null;
+      const rated = Object.fromEntries(ids.map(id => [id, find(all[id], p => p.athlete)]));
+      const div = id => (S && S.divisions && S.divisions[String(id)]) || {};
+      const seasonRow = Object.fromEntries(ids.map(id => [id, find(div(id).rows, r => r.n)]));
+      const winsRow = Object.fromEntries(ids.map(id => [id, find(div(id).wins, r => r.n)]));
+      const baseRow = Object.fromEntries(ids.map(id => [id, find(B && B.weapons && B.weapons[id], b => b.n)]));
+      const careerKey = S && S.career ? Object.keys(S.career).find(k => this.normName(k.split("|")[0]) === key) : null;
+      const career = careerKey ? S.career[careerKey] : null;
+      const anyOf = o => Object.values(o).find(Boolean);
+      if (!anyOf(rated) && !anyOf(seasonRow) && !anyOf(winsRow) && !anyOf(baseRow) && !career) {
+        const words = key.split(" ").filter(w => w.length > 2);
+        const close = [...names.entries()].filter(([k]) => words.some(w => k.includes(w))).map(([, n]) => n).slice(0, 12);
+        tag.textContent = "No Australian or New Zealand fencer of that name in the ratings, this season's results or the career records.";
+        out.innerHTML = close.length
+          ? `<p>Did you mean: ${close.map(n => `<a href="#fencer=${encodeURIComponent(n)}">${esc(n)}</a>`).join(", ")}?</p>` : "";
+        return;
+      }
+
+      const r0 = anyOf(rated), w0 = anyOf(winsRow);
+      const display = (r0 && r0.athlete) || (w0 && w0.n) || (anyOf(seasonRow) || {}).n || (careerKey ? careerKey.split("|")[0] : name);
+      const club = (r0 && r0.club) || (w0 && w0.club) || (careerKey && (S.careerClubs || {})[careerKey]) || "";
+      const nat = r0 ? (/new zealand/i.test(r0.nationality) ? "New Zealand" : "Australia")
+        : w0 ? (w0.nat === "NZ" ? "New Zealand" : "Australia")
+        : careerKey ? (careerKey.endsWith("|NZ") ? "New Zealand" : "Australia") : "";
+      const crownsOf = cw => {
+        const c = Math.floor((cw || 0) / 100);
+        return c ? ` <span class="crown" title="Centurion: ${c * 100}+ career wins (${cw})">${c <= 5 ? "👑".repeat(c) : `👑×${c}`}</span>` : "";
+      };
+      const careerSum = gIds => career ? gIds.reduce((t, id) => t + (career[String(id)] || 0), 0) : null;
+      head.innerHTML = esc(display) + crownsOf(careerSum(ids));
+      document.title = `${display} | AU-NZ Smart Ratings`;
+      tag.textContent = [club, nat].filter(Boolean).join(" · ");
+
+      const groupList = g => this.aggregateMultiWeapon(WEAPON_GROUPS[g].flatMap(id => all[id]));
+      const rankTxt = r => r ? `${r.rank} <span class="muted">of ${r.of}</span>` : "–";
+      const link = (label, w, v) => `<a href="#w=${w}${v ? `&v=${v}` : ""}&m=balanced&r=median">${esc(label)}</a>`;
+      const table = (heads, rows) => `<div class="tablewrap"><table><thead><tr>${heads.map((h, i) =>
+        `<th scope="col" class="${i ? "" : "l"}"${h[1] ? ` title="${esc(h[1])}"` : ""}>${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+      const html = [];
+
+      // At a glance
+      const ratedIds = ids.filter(id => rated[id]);
+      const best = ratedIds.slice().sort((a, b) => rated[b].rating - rated[a].rating)[0];
+      const seasonTotals = ids.reduce((t, id) => { const w = winsRow[id]; if (w) { t.w += w.w; t.d += w.d; t.l += w.l; } return t; }, { w: 0, d: 0, l: 0 });
+      const cwAll = careerSum(ids);
+      const fact = (num, lbl) => `<div class="fact"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`;
+      html.push(`<div class="facts">` +
+        fact(`${ratedIds.length} <span class="muted" style="font-size:15px">of 6</span>`, "divisions rated (active in the last 24 months)") +
+        fact(best ? rated[best].rating.toFixed(0) : "–", best ? `best published rating (${esc(WEAPON_NAMES[best])})` : "no current rating") +
+        fact(S ? seasonTotals.w : "–", S ? `wins at AU/NZ events in ${S.year} (${seasonTotals.w}-${seasonTotals.d}-${seasonTotals.l})` : "season data missing") +
+        fact(cwAll != null ? cwAll + crownsOf(cwAll) : "–", "career wins, all divisions, all-time") +
+        `</div>`);
+
+      // Current ratings
+      const curRows = ids.map(id => {
+        const p = rated[id];
+        if (!p) return `<tr class="unrated"><td class="l">${link(WEAPON_NAMES[id], id)}</td><td colspan="8">Not rated (no result in the last 24 months)</td></tr>`;
+        const raw = this.profileRank(all[id], key, "raw"), sd = this.profileRank(all[id], key, "conservative"), lb = this.profileRank(all[id], key, "balanced");
+        return `<tr><td class="l">${link(WEAPON_NAMES[id], id)}</td><td>${p.rating.toFixed(1)}</td><td>${(p.confidence || 0).toFixed(1)}</td><td>${rankTxt(raw)}</td>` +
+          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${lb.tier || "–"}</td></tr>`;
+      });
+      for (const g of ["threeWeapon", "overall"]) {
+        const list = groupList(g);
+        const raw = this.profileRank(list, key, "raw");
+        const label = g === "threeWeapon" ? "Big 3" : "Overall";
+        const have = WEAPON_GROUPS[g].filter(id => rated[id]).length;
+        if (!raw) {
+          curRows.push(`<tr class="unrated"><td class="l">${link(label, g)}</td><td colspan="8">Not listed: rated in ${have} of ${WEAPON_GROUPS[g].length} divisions` +
+            `${g === "threeWeapon" ? " (all three needed)" : ` (${OVERALL_BEST_N} needed)`}</td></tr>`);
+          continue;
+        }
+        const sd = this.profileRank(list, key, "conservative"), lb = this.profileRank(list, key, "balanced");
+        const spreads = list.map(p => p.spread).sort((a, b) => a - b);
+        const sl = ui.spreadLabel(raw.p.spread, SPREAD_BANDS.map(q => spreads[Math.floor(q * spreads.length)]));
+        curRows.push(`<tr><td class="l">${link(label, g)} <span class="muted">${raw.p.divisions} div.${sl ? `, ${sl}` : ""}</span></td><td>${raw.p.rating.toFixed(1)}</td><td>${raw.p.confidence.toFixed(1)}</td><td>${rankTxt(raw)}</td>` +
+          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${lb.tier || "–"}</td></tr>`);
+      }
+      html.push(`<h2>Current ratings</h2>` + table([
+        ["Division"], ["Rating", "Published HEMA Ratings rating (Big 3 and Overall: the category score)."],
+        ["Uncertainty", "Published rating deviation: lower means more trusted."],
+        ["Rank", "Position by published rating among AU/NZ fencers (the Raw mode)."],
+        ["Seeding", "Seeding score: rating minus 0.75 × uncertainty."], ["Seeding rank"],
+        ["Leaderboard", "Leaderboard score: the rating pulled toward the AU/NZ median, further the less certain it is."], ["Leaderboard rank"],
+        ["Tier", "Leaderboard tier (S to F) among the top 100 shown in the table."]
+      ], curRows));
+
+      // Year to date and Rising Stars
+      if (B && B.weapons) {
+        const ytdRows = [];
+        for (const id of ids) {
+          const b = baseRow[id], p = rated[id];
+          if (!b && !p) continue;
+          const ytd = this.computeYtd([id], all[id], false, all[id]);
+          const yi = ytd.ranked.findIndex(r => this.normName(r.athlete) === key);
+          const rs = this.computeRising(id, all[id]);
+          const pos = arr => arr.findIndex(r => this.normName(r.athlete) === key);
+          const base = B.weapons[id].slice().sort((x, y) => y.r - x.r);
+          const baseRank = b ? base.findIndex(x => this.normName(x.n) === key) + 1 : null;
+          const nowRank = p ? this.profileRank(all[id], key, "raw").rank : null;
+          let rising = "–";
+          if (!p) rising = "No longer rated (inactive)";
+          else if (!b) { const k = pos(rs.newcomers); rising = k < RISING_NEW_SHOWN ? `New this year, #${k + 1}` : "New this year"; }
+          else if (baseRank <= RISING_EXCLUDE_TOP) rising = `1 Jan top ${RISING_EXCLUDE_TOP}, #${pos(rs.top) + 1} by change`;
+          else if (pos(rs.climbers) >= 0) rising = `Climber, #${pos(rs.climbers) + 1} of ${rs.climbers.length}`;
+          const ch = b && p ? p.rating - b.r : null;
+          ytdRows.push(`<tr><td class="l">${link(WEAPON_NAMES[id], id, "ytd")}</td><td>${b ? b.r.toFixed(1) : "none"}</td><td>${p ? p.rating.toFixed(1) : "–"}</td>` +
+            `<td>${ch == null ? "–" : `<span class="${ch > 0 ? "pos" : ch < 0 ? "neg" : ""}">${ui.signed(ch)}</span>`}</td>` +
+            `<td>${yi >= 0 ? `${yi + 1} <span class="muted">of ${ytd.ranked.length}</span>` : "–"}</td>` +
+            `<td>${baseRank || "–"}</td><td>${nowRank || "–"}</td><td class="l">${rising === "–" ? rising : link(rising, id, "rising")}</td></tr>`);
+        }
+        for (const g of ["threeWeapon", "overall"]) {
+          const gIds = WEAPON_GROUPS[g];
+          const rows = gIds.flatMap(id => all[id]);
+          const ytd = this.computeYtd(gIds, rows, true, groupList(g));
+          const yi = ytd.ranked.findIndex(r => this.normName(r.athlete) === key);
+          if (yi < 0) continue;
+          const r = ytd.ranked[yi];
+          ytdRows.push(`<tr><td class="l">${link(g === "threeWeapon" ? "Big 3" : "Overall", g, "ytd")}</td><td>${r.start.toFixed(1)}</td><td>${r.now.toFixed(1)}</td>` +
+            `<td><span class="${r.change > 0 ? "pos" : r.change < 0 ? "neg" : ""}">${ui.signed(r.change)}</span></td>` +
+            `<td>${yi + 1} <span class="muted">of ${ytd.ranked.length}</span></td><td>–</td><td>–</td><td class="l">–</td></tr>`);
+        }
+        html.push(`<h2>Year to date and Rising Stars</h2>` + (ytdRows.length ? table([
+          ["Division"], ["1 Jan", `Published rating on ${esc(B.label || "1 January")}.`], ["Now"], ["Change"],
+          ["YTD rank", "Position by change in the Year to date view."],
+          ["Rank 1 Jan", "Position by published rating among AU/NZ fencers on 1 January."], ["Rank now"],
+          ["Rising Stars", `Place in the Rising Stars view: climbers from outside the 1 Jan top ${RISING_EXCLUDE_TOP}, the 1 Jan top ${RISING_EXCLUDE_TOP} by change, or new this year.`]
+        ], ytdRows) : `<p class="muted">No rating on 1 January or now.</p>`));
+      }
+
+      // Season
+      if (S && S.divisions) {
+        const sRows = [];
+        for (const id of ids) {
+          const r = seasonRow[id], w = winsRow[id];
+          if (!r && !w) continue;
+          const d = div(id);
+          if (!r) {
+            sRows.push(`<tr class="unrated"><td class="l">${link(WEAPON_NAMES[id], id, "season")}</td><td colspan="5">Not listed: fewer than ${S.rule.minBouts} bouts against rated opponents (${w.w + w.d + w.l} bouts in all)</td></tr>`);
+            continue;
+          }
+          const status = r.prov ? "Provisional (one event)" : d.provisional ? "Provisional (division)" : "Settled";
+          sRows.push(`<tr><td class="l">${link(WEAPON_NAMES[id], id, "season")}</td><td>${r.p.toFixed(0)}</td>` +
+            `<td>${d.rows.indexOf(r) + 1} <span class="muted">of ${d.rows.length}</span></td><td>${r.w}-${r.d}-${r.l}</td><td>${r.e}</td><td class="l">${status}</td></tr>`);
+        }
+        for (const g of ["threeWeapon", "overall"]) {
+          const { list, detail } = this.seasonGroupList(S, WEAPON_GROUPS[g]);
+          const i = list.findIndex(p => this.normName(p.athlete) === key);
+          if (i < 0) continue;
+          const dd = detail.get(list[i].athlete) || [];
+          const t = dd.reduce((a, x) => ({ w: a.w + x.r.w, d: a.d + x.r.d, l: a.l + x.r.l }), { w: 0, d: 0, l: 0 });
+          sRows.push(`<tr><td class="l">${link(g === "threeWeapon" ? "Big 3" : "Overall", g, "season")}</td><td>${list[i].rating.toFixed(0)}</td>` +
+            `<td>${i + 1} <span class="muted">of ${list.length}</span></td><td>${t.w}-${t.d}-${t.l}</td><td>–</td>` +
+            `<td class="l">${dd.some(x => x.prov) ? "Provisional" : "Settled"} <span class="muted">(${dd.slice().sort((a, b) => b.r.p - a.r.p).map(x => `${SHORT[x.id]} ${x.r.p.toFixed(0)}${x.prov ? "*" : ""}`).join(" · ")})</span></td></tr>`);
+        }
+        html.push(`<h2>Season ${S.year}</h2>` + (sRows.length ? table([
+          ["Division"], ["Season performance", "The rating level this season's results show against the opponents fenced (Big 3 and Overall: the category's season score)."],
+          ["Rank", "Position in the Season view."], ["Record (W-D-L)", "Bouts against opponents with a published rating."], ["Events"], ["Status"]
+        ], sRows) : `<p class="muted">No bouts at AU/NZ events this season.</p>`) +
+          `<p class="small">Results to ${esc(S.through || "–")}, from ${S.events} AU/NZ events.</p>`);
+
+        // Wins
+        const wRows = [];
+        for (const id of ids) {
+          const cw = career ? career[String(id)] || 0 : null;
+          if (!winsRow[id] && !cw) continue;
+          const t = this.winsTally(S, [id]).list.find(p => this.normName(p.n) === key);
+          const tie = t && this.winsTally(S, [id]).list.filter(p => p.rank === t.rank).length > 1;
+          const bouts = t ? t.w + t.d + t.l : 0;
+          wRows.push(`<tr><td class="l">${link(WEAPON_NAMES[id], id, "wins")}</td><td>${t ? t.w : "–"}</td><td>${t ? `${tie ? "=" : ""}${t.rank}` : "–"}</td>` +
+            `<td>${t ? `${t.w}-${t.d}-${t.l}` : "no bouts"}</td><td>${t && bouts ? Math.round(100 * t.w / bouts) + "%" : "–"}</td><td>${t ? t.e : "–"}</td>` +
+            `<td>${cw == null ? "–" : cw}${crownsOf(cw)}</td></tr>`);
+        }
+        for (const g of ["threeWeapon", "overall"]) {
+          const tally = this.winsTally(S, WEAPON_GROUPS[g]).list;
+          const t = tally.find(p => this.normName(p.n) === key);
+          const cw = careerSum(WEAPON_GROUPS[g]);
+          if (!t && !cw) continue;
+          const tie = t && tally.filter(p => p.rank === t.rank).length > 1;
+          const bouts = t ? t.w + t.d + t.l : 0;
+          wRows.push(`<tr><td class="l">${link(g === "threeWeapon" ? "Big 3" : "Overall", g, "wins")}</td><td>${t ? t.w : "–"}</td><td>${t ? `${tie ? "=" : ""}${t.rank}` : "–"}</td>` +
+            `<td>${t ? `${t.w}-${t.d}-${t.l}` : "no bouts"}</td><td>${t && bouts ? Math.round(100 * t.w / bouts) + "%" : "–"}</td><td>–</td>` +
+            `<td>${cw == null ? "–" : cw}${crownsOf(cw)}</td></tr>`);
+        }
+        html.push(`<h2>Wins</h2>` + (wRows.length ? table([
+          ["Division"], ["Wins", `Bouts won at AU/NZ events in ${S.year}, against any opponent.`], ["Rank", "Position in the Wins view (= shared)."],
+          ["Record (W-D-L)", "All bouts, including against unrated opponents."], ["Win %"], ["Events"],
+          ["Career wins", "All-time wins on HEMA Ratings, all steel tournaments of the weapon. One 👑 per 100: centurion status."]
+        ], wRows) : `<p class="muted">No wins recorded.</p>`));
+      }
+      html.push(`<p class="small">Trial page. Every figure comes from the same data and rules as the views (division names link to them); ranks are among Australian and New Zealand fencers. ` +
+        `Ratings are read live from HEMA Ratings; season results and career wins are from season.js, generated ${esc((S && S.generated) || "–")}. <a href="#math">Math explained</a>.</p>`);
+      out.innerHTML = html.join("");
     },
 
     render() {
@@ -1614,6 +1916,14 @@ return { ...p, skill, sigma, change };
     }
   };
 
+  document.getElementById("profileSearch").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = document.getElementById("profileInput").value.trim();
+    if (v) location.hash = "fencer=" + encodeURIComponent(v);
+  });
+  // The profile loads its own data, so it can show before the ratings table has loaded.
+  window.renderProfile = name => app.renderProfile(name);
+  if (profileName != null) app.renderProfile(profileName);
   await app.init();
   window.app = app;
   updateTitle();
