@@ -40,6 +40,7 @@ th[title]{cursor:help;}
 .views{display:flex;gap:8px;margin:12px 0 10px;align-items:center;}
 .views span{color:#aeb7c6;font-size:13px;}
 .nav button.view{padding:5px 10px;font-size:13px;}
+.crown{cursor:help;white-space:nowrap;}
 .pos{color:#7ee787;} .neg{color:#ff7b72;} .muted{color:#7d8590;}
 tr.nobase td{color:#7d8590;}
 /* Landing page */
@@ -197,6 +198,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <div class="card">
       <h3>Wins</h3>
       <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
+      <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events.</p>
     </div>
   </div>
 
@@ -331,6 +333,8 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <div class="formula">Wins = number of bouts won at AU/NZ events this season</div>
   <p>The simplest measure on the site: the same bouts as the Season view, counted. Every bout counts, including against opponents with no published rating, and there is no minimum. Draws and losses are shown but do not affect the order, except that fencers with the same number of wins are listed with fewer losses first (and share a rank). Big 3 and Overall add up the wins in their divisions. Double losses are not counted.</p>
   <p><b>How to read it:</b> a wins count is easy to understand and rewards activity, but it does not separate a fencer who wins often at many events from one who beats the strongest opponents at a few. That is why the Season view weighs each win by the opponent's rating instead. The two views answer different questions and are best read together.</p>
+  <div class="formula">Crowns 👑 = ⌊ career wins / 100 ⌋</div>
+  <p><b>Centurion status:</b> one crown for every 100 career wins, taken from the record table on each fencer's HEMA Ratings page: all-time, all steel tournaments of the weapon (mixed, men's, women's and underrepresented genders), summed over the category's divisions for Big 3 and Overall. Formats that mix weapons, such as "Any Weapon" or "Rapier/Sidesword &amp; Dagger", belong to no single division and are not counted. Crowns recognise a long record; they do not affect the order, which is this season's wins.</p>
 
   <h2 id="m-limits">11. Limitations</h2>
   <ul>
@@ -543,6 +547,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <th scope="col" title="Wins, draws and losses at AU/NZ events this season.">Record (W-D-L)</th>
       <th scope="col" title="Wins as a share of bouts fenced (draws count as bouts, not wins).">Win %</th>
       <th scope="col" id="winsCol7" title="AU/NZ events with bouts in this division this season.">Events</th>
+      <th scope="col" title="All-time wins on HEMA Ratings in this division (for Big 3 and Overall, across their divisions), all steel tournaments of the weapon. One 👑 per 100: centurion status.">Career wins</th>
     </tr></thead>
     <tbody id="winsBody"></tbody>
   </table>
@@ -1360,7 +1365,7 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("wins", [], "");
       if (!S || !S.divisions || !Object.values(S.divisions).some(d => d.wins)) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="7">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
         return;
       }
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
@@ -1369,7 +1374,7 @@ return { ...p, skill, sigma, change };
       for (const id of ids) {
         for (const r of ((S.divisions[String(id)] || {}).wins || [])) {
           const k = this.normName(r.n) + "|" + r.nat;
-          if (!byName.has(k)) byName.set(k, { n: r.n, club: r.club, w: 0, d: 0, l: 0, e: 0, parts: [] });
+          if (!byName.has(k)) byName.set(k, { n: r.n, nat: r.nat, club: r.club, w: 0, d: 0, l: 0, e: 0, parts: [] });
           const t = byName.get(k);
           t.w += r.w; t.d += r.d; t.l += r.l; t.e += r.e;
           if (!t.club) t.club = r.club;
@@ -1377,19 +1382,27 @@ return { ...p, skill, sigma, change };
         }
       }
       const list = [...byName.values()].sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+      // Centurion status: one crown per 100 career (all-time) wins in the division, or across the category's divisions.
+      const career = S.career || null;
+      for (const p of list) {
+        const c = career && career[`${p.n}|${p.nat}`];
+        p.cw = c ? ids.reduce((t, id) => t + (c[String(id)] || 0), 0) : null;
+        p.crowns = p.cw ? Math.floor(p.cw / 100) : 0;
+      }
       list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
       const label = currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
       hint.textContent = `Season ${S.year}, ${label}: fencers ranked by bouts won at AU/NZ events, against any opponent.${through} ` +
         `Fencers with the same number of wins share a rank; within it, fewer losses first. ` +
         (currentGroup ? `Wins are added up across ${ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ")}. ` : "") +
-        `More events mean more chances to win: see the Season view for the strength of the opponents beaten.`;
+        `More events mean more chances to win: see the Season view for the strength of the opponents beaten.` +
+        (career ? ` 👑 Centurion: one crown for every 100 career wins${currentGroup ? " across these divisions" : " in this division"}, all-time, from HEMA Ratings.` : "");
       document.getElementById("winsCol7").textContent = currentGroup ? "Divisions (wins)" : "Events";
       document.getElementById("winsCol7").title = currentGroup
         ? "Wins in each division. LS Longsword, RA Rapier, RD Rapier & Dagger, SA Sabre, SS Sidesword, SB Sword & Buckler."
         : "AU/NZ events with bouts in this division this season.";
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="7">No bouts recorded this season yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">No bouts recorded this season yet.</td></tr>`;
         return;
       }
       const totalW = list.reduce((s, p) => s + p.w, 0);
@@ -1402,7 +1415,11 @@ return { ...p, skill, sigma, change };
         ["Most wins", `${esc(list[0].n)} ${list[0].w}`],
         ["Median wins", String(stats.median(list.map(p => p.w)))],
         ["Fencers with 10+ wins", String(list.filter(p => p.w >= 10).length)],
-        ["Share of wins by the top 10", `${Math.round(topShare * 100)}%`]
+        ["Share of wins by the top 10", `${Math.round(topShare * 100)}%`],
+        ...(career ? [
+          ["Centurions (100+ career wins)", String(list.filter(p => p.crowns).length)],
+          ["Most career wins", (b => b ? `${esc(b.n)} ${b.cw}` : "–")(list.filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
+        ] : [])
       ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Rows are coloured by wins, red (fewest shown) to green (most).`);
       const shown = list.slice(0, CONFIG.topN);
       const heat = rankingEngine.heatScale(shown.map(p => p.w));
@@ -1412,8 +1429,12 @@ return { ...p, skill, sigma, change };
         const last = currentGroup
           ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
           : String(p.e);
-        return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${esc(p.n)}</td><td>${esc(p.club)}</td>` +
-          `<td>${p.w}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td></tr>`;
+        const crown = p.crowns
+          ? ` <span class="crown" title="Centurion: ${p.crowns * 100}+ career wins (${p.cw})">${p.crowns <= 5 ? "👑".repeat(p.crowns) : `👑×${p.crowns}`}</span>`
+          : "";
+        return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${esc(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
+          `<td>${p.w}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
+          `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;
       }).join("");
     },
 
