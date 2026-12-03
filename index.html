@@ -97,7 +97,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 
   <div class="facts">
     <div class="fact"><div class="num">6</div><div class="lbl">weapon divisions, plus Big 3 and Overall</div></div>
-    <div class="fact"><div class="num">4</div><div class="lbl">views: current ratings, year to date, season, rising stars</div></div>
+    <div class="fact"><div class="num">5</div><div class="lbl">views: current ratings, year to date, season, rising stars, wins</div></div>
     <div class="fact"><div class="num" id="factEvents">–</div><div class="lbl" id="factEventsLbl">AU/NZ events this season</div></div>
     <div class="fact"><div class="num">AU/NZ</div><div class="lbl">fencers only, from the worldwide lists</div></div>
   </div>
@@ -142,6 +142,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
         <li><b>Year to date:</b> rating gained or lost since 1 January.</li>
         <li><b>Season:</b> this year's AU/NZ results, scored by the strength of the opponents each fencer beat. It is a second measure next to placings, because some events make a medal much easier to win than others.</li>
         <li><b>Rising Stars:</b> the biggest climbers from outside the top 16, the top 16's own movement, and the best new fencers this year.</li>
+        <li><b>Wins:</b> this year's AU/NZ results ranked simply by the number of bouts won.</li>
       </ul>
     </li>
     <li><b>In Current ratings, pick a mode and a comparison.</b> <b>Raw</b> is the published rating. <b>Seeding</b> is cautious about uncertain ratings. <b>Leaderboard</b> is the balanced default. The comparison sets who the win chance is measured against: the median or average fencer, the top 16 or the #1 seed.</li>
@@ -193,6 +194,10 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Rising Stars</h3>
       <p>Three sections for one weapon: fencers who were <b>outside the AU/NZ top 16</b> on 1 January, ranked by rating gained since, with their rank then and now; the <b>top 16</b> themselves, ranked by change (gains and losses); and the best fencers <b>new this year</b> (newly rated, new to the weapon, or back after more than 24 months away).</p>
     </div>
+    <div class="card">
+      <h3>Wins</h3>
+      <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
+    </div>
   </div>
 
   <h2>Where the numbers come from</h2>
@@ -217,7 +222,8 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <a href="#math" data-go="m-ytd">7. Year to date</a>
     <a href="#math" data-go="m-rising">8. Rising Stars</a>
     <a href="#math" data-go="m-season">9. Season</a>
-    <a href="#math" data-go="m-limits">10. Limitations</a>
+    <a href="#math" data-go="m-wins">10. Wins</a>
+    <a href="#math" data-go="m-limits">11. Limitations</a>
   </nav>
 
   <h2 id="m-base">1. The starting point: published ratings</h2>
@@ -321,7 +327,12 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p><b>Listing rules:</b> 10 or more bouts in the division. A fencer whose bouts all come from one event is marked <i>provisional</i>, and so is a whole division with too few events this season (Rapier &amp; Dagger and Sword &amp; Buckler in 2026). Big 3 and Overall apply the section 6 rule to season performances, counting a division once the fencer is listed in it; provisional results count and are marked *.</p>
   <p><b>Alternatives tested and rejected:</b> a Glicko-2 rating for the season with everyone, opponents included, starting level (it ranked a fencer with mostly weak wins too high); a total of wins over strong opponents (it rewards attending more events rather than performing better); and a two-event minimum (it dropped strong fencers in small divisions with few events).</p>
 
-  <h2 id="m-limits">10. Limitations</h2>
+  <h2 id="m-wins">10. Wins</h2>
+  <div class="formula">Wins = number of bouts won at AU/NZ events this season</div>
+  <p>The simplest measure on the site: the same bouts as the Season view, counted. Every bout counts, including against opponents with no published rating, and there is no minimum. Draws and losses are shown but do not affect the order, except that fencers with the same number of wins are listed with fewer losses first (and share a rank). Big 3 and Overall add up the wins in their divisions. Double losses are not counted.</p>
+  <p><b>How to read it:</b> a wins count is easy to understand and rewards activity, but it does not separate a fencer who wins often at many events from one who beats the strongest opponents at a few. That is why the Season view weighs each win by the opponent's rating instead. The two views answer different questions and are best read together.</p>
+
+  <h2 id="m-limits">11. Limitations</h2>
   <ul>
     <li><b>Everything follows the published lists.</b> Any error or delay on HEMA Ratings carries through, and fencers inactive for 24 months are not shown.</li>
     <li><b>The mode settings (0.75 in Seeding; 0.9 and 80 in Leaderboard) are chosen, not fitted to data.</b> They set how cautious each mode is.</li>
@@ -350,7 +361,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) or <b>Rising Stars</b> (climbers from outside the top 16). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) or <b>Rising Stars</b> (climbers from outside the top 16) or <b>Wins</b> (this year's bouts won). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
 
   
   
@@ -362,6 +373,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <button class="view" data-view="ytd" onclick="setView('ytd')" title="Change in published rating since the 1 January baseline">Year to date</button>
     <button class="view" data-view="season" onclick="setView('season')" title="This season's results against the strength of the opponents actually fenced">Season</button>
     <button class="view" data-view="rising" onclick="setView('rising')" title="Fencers outside the top 16 on 1 January, ranked by rating gained since">Rising Stars</button>
+    <button class="view" data-view="wins" onclick="setView('wins')" title="This season's AU/NZ bouts, ranked by number of wins">Wins</button>
   </nav>
 </div>
 
@@ -514,6 +526,29 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   </div>
 </div>
 
+<div id="winsView" hidden>
+  <p class="hint" id="winsHint"></p>
+  <div class="summary">
+    <h3>Wins summary</h3>
+    <div class="summary-grid" id="winsSummaryGrid"></div>
+    <div class="small" id="winsSummaryNote"></div>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by number of wins. Fencers with the same number of wins share a rank (=); within a rank, fewer losses first.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="Bouts won at AU/NZ events this season, against any opponent.">Wins</th>
+      <th scope="col" title="Wins, draws and losses at AU/NZ events this season.">Record (W-D-L)</th>
+      <th scope="col" title="Wins as a share of bouts fenced (draws count as bouts, not wins).">Win %</th>
+      <th scope="col" id="winsCol7" title="AU/NZ events with bouts in this division this season.">Events</th>
+    </tr></thead>
+    <tbody id="winsBody"></tbody>
+  </table>
+  </div>
+</div>
+
 <div class="footer">
   <span id="loadedAt"></span><br/>
   Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
@@ -534,8 +569,8 @@ const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "
 const MODES = ["raw", "conservative", "balanced"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising]
-const VIEWS = ["current", "ytd", "season", "rising"];
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising|wins]
+const VIEWS = ["current", "ytd", "season", "rising", "wins"];
 let currentView = "current";
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
@@ -603,6 +638,7 @@ function updateTitle() {
   const modeText = currentView === "ytd" ? "Year to date"
     : currentView === "season" ? `Season ${(window.SEASON && window.SEASON.year) || ""}`.trim()
     : currentView === "rising" ? "Rising Stars"
+    : currentView === "wins" ? `Wins ${(window.SEASON && window.SEASON.year) || ""}`.trim()
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
@@ -611,6 +647,7 @@ function updateTitle() {
   document.getElementById("ytdView").hidden = currentView !== "ytd";
   document.getElementById("seasonView").hidden = currentView !== "season";
   document.getElementById("risingView").hidden = currentView !== "rising";
+  document.getElementById("winsView").hidden = currentView !== "wins";
   document.querySelectorAll("#viewButtons button").forEach(b => {
     const on = b.dataset.view === currentView;
     b.classList.toggle("active", on);
@@ -1313,6 +1350,73 @@ return { ...p, skill, sigma, change };
         `<td>${p.p.toFixed(0)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
 
+    // Wins view: this season's AU/NZ bouts (season.js `wins`, built by tools/build-season.js), ranked by number of wins.
+    // Counts every bout, against rated or unrated opponents, with no minimum. Big 3 / Overall add up the divisions.
+    renderWins() {
+      const esc = ui.esc;
+      const body = document.getElementById("winsBody");
+      const hint = document.getElementById("winsHint");
+      const S = window.SEASON;
+      ui.renderViewSummary("wins", [], "");
+      if (!S || !S.divisions || !Object.values(S.divisions).some(d => d.wins)) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="7">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
+        return;
+      }
+      const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
+      const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
+      const byName = new Map();
+      for (const id of ids) {
+        for (const r of ((S.divisions[String(id)] || {}).wins || [])) {
+          const k = this.normName(r.n) + "|" + r.nat;
+          if (!byName.has(k)) byName.set(k, { n: r.n, club: r.club, w: 0, d: 0, l: 0, e: 0, parts: [] });
+          const t = byName.get(k);
+          t.w += r.w; t.d += r.d; t.l += r.l; t.e += r.e;
+          if (!t.club) t.club = r.club;
+          t.parts.push({ id, w: r.w });
+        }
+      }
+      const list = [...byName.values()].sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
+      list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
+      const label = currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
+      const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
+      hint.textContent = `Season ${S.year}, ${label}: fencers ranked by bouts won at AU/NZ events, against any opponent.${through} ` +
+        `Fencers with the same number of wins share a rank; within it, fewer losses first. ` +
+        (currentGroup ? `Wins are added up across ${ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ")}. ` : "") +
+        `More events mean more chances to win: see the Season view for the strength of the opponents beaten.`;
+      document.getElementById("winsCol7").textContent = currentGroup ? "Divisions (wins)" : "Events";
+      document.getElementById("winsCol7").title = currentGroup
+        ? "Wins in each division. LS Longsword, RA Rapier, RD Rapier & Dagger, SA Sabre, SS Sidesword, SB Sword & Buckler."
+        : "AU/NZ events with bouts in this division this season.";
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="7">No bouts recorded this season yet.</td></tr>`;
+        return;
+      }
+      const totalW = list.reduce((s, p) => s + p.w, 0);
+      const topShare = list.slice(0, 10).reduce((s, p) => s + p.w, 0) / (totalW || 1);
+      ui.renderViewSummary("wins", [
+        ["Selected view", `Wins ${S.year}`],
+        [currentGroup ? "Category" : "Division", esc(label)],
+        ["Results to", S.through ? esc(S.through) : "–"],
+        ["Fencers with a bout", String(list.length)],
+        ["Most wins", `${esc(list[0].n)} ${list[0].w}`],
+        ["Median wins", String(stats.median(list.map(p => p.w)))],
+        ["Fencers with 10+ wins", String(list.filter(p => p.w >= 10).length)],
+        ["Share of wins by the top 10", `${Math.round(topShare * 100)}%`]
+      ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Rows are coloured by wins, red (fewest shown) to green (most).`);
+      const shown = list.slice(0, CONFIG.topN);
+      const heat = rankingEngine.heatScale(shown.map(p => p.w));
+      body.innerHTML = shown.map((p, i) => {
+        const bouts = p.w + p.d + p.l;
+        const rank = (i && shown[i - 1].rank === p.rank) || (shown[i + 1] && shown[i + 1].rank === p.rank) ? `=${p.rank}` : String(p.rank);
+        const last = currentGroup
+          ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
+          : String(p.e);
+        return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${esc(p.n)}</td><td>${esc(p.club)}</td>` +
+          `<td>${p.w}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td></tr>`;
+      }).join("");
+    },
+
     renderYtd() {
       const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const body = document.getElementById("ytdBody");
@@ -1351,6 +1455,7 @@ return { ...p, skill, sigma, change };
       if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
       if (currentView === "season") { this.renderSeason(); writeHash(); return; }
       if (currentView === "rising") { this.renderRising(); writeHash(); return; }
+      if (currentView === "wins") { this.renderWins(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);

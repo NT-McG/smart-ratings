@@ -15,6 +15,9 @@
 //   - Each record gets PRIOR_DRAWS assumed draws against the AU/NZ median-rated fencer, so small samples are pulled toward average.
 //   - Listed at MIN_BOUTS bouts or more. Fencers with bouts at only one event are marked provisional.
 //   - Divisions in PROVISIONAL_DIVISIONS are shown as provisional as a whole (too few events in the season).
+//
+// Also writes `wins` per division for the Wins view: every AU/NZ fencer with a bout in the division, with wins,
+// draws, losses and events over ALL their bouts (including opponents with no published rating). Not part of the rule above.
 
 const fs = require("fs");
 const path = require("path");
@@ -119,6 +122,18 @@ function performanceRating(games) {
   return (lo + hi) / 2;
 }
 
+// Worldwide published list for one division, via the worker. The full list is heavy for the worker (Cloudflare
+// error 1102 is possible), so retry a few times.
+async function getWorldwide(id) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${WORKER_URL}?ratingsetid=${id}`);
+    if (res.ok) return res.json();
+    if (attempt >= 4) throw new Error(`Worker HTTP ${res.status} for ratingsetid=${id}`);
+    console.log(`Worker HTTP ${res.status} for ratingsetid=${id}, retrying`);
+    await sleep(5000 * attempt);
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cache = name => (args.cache ? path.join(args.cache, name) : null);
@@ -143,9 +158,7 @@ async function main() {
   };
 
   for (const [id, div] of Object.entries(DIVISIONS)) {
-    const res = await fetch(`${WORKER_URL}?ratingsetid=${id}`);
-    if (!res.ok) throw new Error(`Worker HTTP ${res.status} for ratingsetid=${id}`);
-    const published = await res.json();
+    const published = await getWorldwide(id);
     const byKey = new Map();
     for (const p of published) {
       const k = norm(p.athlete) + "|" + p.nationality;
@@ -155,6 +168,7 @@ async function main() {
     const median = local[Math.floor(local.length / 2)];
 
     const records = new Map();
+    const tally = new Map(); // Wins view: all bouts, rated opponents or not
     let used = 0, skippedUnrated = 0, skippedResult = 0;
     for (const b of bouts) {
       if (!div.match.test(b.tournament)) continue;
@@ -166,6 +180,11 @@ async function main() {
       used++;
       for (const [me, opp, score] of [[b.a, b.b, s], [b.b, b.a, 1 - s]]) {
         if (!isAUorNZ(me.nat)) continue;
+        const tk = norm(me.name) + "|" + me.nat;
+        if (!tally.has(tk)) tally.set(tk, { name: me.name, nat: me.nat, w: 0, d: 0, l: 0, events: new Set() });
+        const t = tally.get(tk);
+        if (score === 1) t.w++; else if (score === 0) t.l++; else t.d++;
+        t.events.add(b.event);
         const o = byKey.get(norm(opp.name) + "|" + opp.nat);
         if (!o) { skippedUnrated++; continue; }
         const k = norm(me.name) + "|" + me.nat;
@@ -200,7 +219,12 @@ async function main() {
       provisional: PROVISIONAL_DIVISIONS.has(id),
       bouts: used,
       fencersWithBouts: records.size,
-      rows
+      rows,
+      wins: [...tally.values()].map(t => {
+        const self = byKey.get(norm(t.name) + "|" + t.nat);
+        return { n: t.name, club: (self && self.club) || "", nat: t.nat === "New Zealand" ? "NZ" : "AU",
+          w: t.w, d: t.d, l: t.l, e: t.events.size };
+      }).sort((x, y) => y.w - x.w || x.l - y.l || x.n.localeCompare(y.n))
     };
     console.log(`${div.name}: ${used} bouts, ${records.size} AU/NZ fencers, ${rows.length} listed` +
       (skippedResult ? `, ${skippedResult} bouts skipped (double loss or other result)` : "") +
