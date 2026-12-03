@@ -198,7 +198,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <div class="card">
       <h3>Wins</h3>
       <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
-      <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events.</p>
+      <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events. Centurions who have not fenced the division this season, including those no longer active in it, are listed below the table.</p>
     </div>
   </div>
 
@@ -334,7 +334,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p>The simplest measure on the site: the same bouts as the Season view, counted. Every bout counts, including against opponents with no published rating, and there is no minimum. Draws and losses are shown but do not affect the order, except that fencers with the same number of wins are listed with fewer losses first (and share a rank). Big 3 and Overall add up the wins in their divisions. Double losses are not counted.</p>
   <p><b>How to read it:</b> a wins count is easy to understand and rewards activity, but it does not separate a fencer who wins often at many events from one who beats the strongest opponents at a few. That is why the Season view weighs each win by the opponent's rating instead. The two views answer different questions and are best read together.</p>
   <div class="formula">Crowns 👑 = ⌊ career wins / 100 ⌋</div>
-  <p><b>Centurion status:</b> one crown for every 100 career wins, taken from the record table on each fencer's HEMA Ratings page: all-time, all steel tournaments of the weapon (mixed, men's, women's and underrepresented genders), summed over the category's divisions for Big 3 and Overall. Formats that mix weapons, such as "Any Weapon" or "Rapier/Sidesword &amp; Dagger", belong to no single division and are not counted. Crowns recognise a long record; they do not affect the order, which is this season's wins.</p>
+  <p><b>Centurion status:</b> one crown for every 100 career wins, taken from the record table on each fencer's HEMA Ratings page: all-time, all steel tournaments of the weapon (mixed, men's, women's and underrepresented genders), summed over the category's divisions for Big 3 and Overall. Formats that mix weapons, such as "Any Weapon" or "Rapier/Sidesword &amp; Dagger", belong to no single division and are not counted. Crowns recognise a long record; they do not affect the order, which is this season's wins. Career wins are read for every Australian and New Zealand fencer on HEMA Ratings' lists, inactive fencers included, so a centurion who has not fenced the division this season (or is no longer active in it) still appears, in a section below the table.</p>
 
   <h2 id="m-limits">11. Limitations</h2>
   <ul>
@@ -551,6 +551,22 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     </tr></thead>
     <tbody id="winsBody"></tbody>
   </table>
+  </div>
+  <div id="winsAwayBox" hidden>
+    <h3 id="winsAwayTitle">Centurions with no bouts this season</h3>
+    <p class="hint" id="winsAwayHint"></p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th scope="col">#</th>
+        <th scope="col">Athlete</th>
+        <th scope="col">Club</th>
+        <th scope="col" id="winsAwayCol4" title="All-time wins on HEMA Ratings in each division.">Divisions (career wins)</th>
+        <th scope="col" title="All-time wins on HEMA Ratings in this division (for Big 3 and Overall, across their divisions). One 👑 per 100.">Career wins</th>
+      </tr></thead>
+      <tbody id="winsAwayBody"></tbody>
+    </table>
+    </div>
   </div>
 </div>
 
@@ -1366,6 +1382,7 @@ return { ...p, skill, sigma, change };
       if (!S || !S.divisions || !Object.values(S.divisions).some(d => d.wins)) {
         hint.textContent = "";
         body.innerHTML = `<tr><td colspan="8">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
+        document.getElementById("winsAwayBox").hidden = true;
         return;
       }
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
@@ -1383,11 +1400,42 @@ return { ...p, skill, sigma, change };
       }
       const list = [...byName.values()].sort((a, b) => b.w - a.w || a.l - b.l || a.n.localeCompare(b.n));
       // Centurion status: one crown per 100 career (all-time) wins in the division, or across the category's divisions.
+      // `career` covers every AU/NZ fencer on HEMA Ratings' lists, inactive ones included; matched by name, ignoring case and accents.
       const career = S.career || null;
+      const careerByName = new Map(Object.entries(career || {}).map(([k, c]) => {
+        const [n, nat] = k.split("|");
+        return [this.normName(n) + "|" + nat, { n, nat, c, club: (S.careerClubs || {})[k] || "" }];
+      }));
+      const sumIds = c => ids.reduce((t, id) => t + (c[String(id)] || 0), 0);
       for (const p of list) {
-        const c = career && career[`${p.n}|${p.nat}`];
-        p.cw = c ? ids.reduce((t, id) => t + (c[String(id)] || 0), 0) : null;
+        const e = career && careerByName.get(this.normName(p.n) + "|" + p.nat);
+        p.cw = e ? sumIds(e.c) : null;
         p.crowns = p.cw ? Math.floor(p.cw / 100) : 0;
+      }
+      const crownHtml = p => p.crowns
+        ? ` <span class="crown" title="Centurion: ${p.crowns * 100}+ career wins (${p.cw})">${p.crowns <= 5 ? "👑".repeat(p.crowns) : `👑×${p.crowns}`}</span>`
+        : "";
+      const clubOf = new Map(); // club from the fencer's other divisions this season
+      for (const d of Object.values(S.divisions)) for (const r of (d.wins || [])) if (r.club) clubOf.set(this.normName(r.n) + "|" + r.nat, r.club);
+      // Centurions in this division (or category) with no bouts in it this season: inactive in it, or simply absent this year.
+      const away = career ? [...careerByName.entries()]
+        .filter(([k]) => !byName.has(k))
+        .map(([k, e]) => ({ n: e.n, nat: e.nat, club: e.club || clubOf.get(k) || "", c: e.c, cw: sumIds(e.c) }))
+        .filter(p => p.cw >= 100)
+        .map(p => ({ ...p, crowns: Math.floor(p.cw / 100) }))
+        .sort((a, b) => b.cw - a.cw || a.n.localeCompare(b.n)) : [];
+      const awayBox = document.getElementById("winsAwayBox");
+      awayBox.hidden = !away.length;
+      if (away.length) {
+        document.getElementById("winsAwayTitle").textContent = `Centurions with no bouts this season (${away.length})`;
+        document.getElementById("winsAwayHint").textContent =
+          `Fencers with 100+ career wins ${currentGroup ? "across these divisions" : "in this division"} who have not fenced ${currentGroup ? "any of them" : "it"} at an AU/NZ event this season, ` +
+          `including fencers no longer active in it on HEMA Ratings. Ordered by career wins.`;
+        document.getElementById("winsAwayCol4").hidden = !currentGroup;
+        document.getElementById("winsAwayBody").innerHTML = away.map((p, i) =>
+          `<tr><td>${i + 1}</td><td>${esc(p.n)}${crownHtml(p)}</td><td>${esc(p.club)}</td>` +
+          (currentGroup ? `<td>${ids.filter(id => p.c[String(id)]).sort((a, b) => p.c[String(b)] - p.c[String(a)]).map(id => `${SHORT[id]} ${p.c[String(id)]}`).join(" · ")}</td>` : "") +
+          `<td>${p.cw}</td></tr>`).join("");
       }
       list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
       const label = currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
@@ -1418,7 +1466,8 @@ return { ...p, skill, sigma, change };
         ["Share of wins by the top 10", `${Math.round(topShare * 100)}%`],
         ...(career ? [
           ["Centurions (100+ career wins)", String(list.filter(p => p.crowns).length)],
-          ["Most career wins", (b => b ? `${esc(b.n)} ${b.cw}` : "–")(list.filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
+          ["Centurions with no bouts this season", String(away.length)],
+          ["Most career wins", (b => b ? `${esc(b.n)} ${b.cw}` : "–")(list.concat(away).filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
         ] : [])
       ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Rows are coloured by wins, red (fewest shown) to green (most).`);
       const shown = list.slice(0, CONFIG.topN);
@@ -1429,9 +1478,7 @@ return { ...p, skill, sigma, change };
         const last = currentGroup
           ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
           : String(p.e);
-        const crown = p.crowns
-          ? ` <span class="crown" title="Centurion: ${p.crowns * 100}+ career wins (${p.cw})">${p.crowns <= 5 ? "👑".repeat(p.crowns) : `👑×${p.crowns}`}</span>`
-          : "";
+        const crown = crownHtml(p);
         return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${esc(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
           `<td>${p.w}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
           `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;

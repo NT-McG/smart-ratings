@@ -19,9 +19,12 @@
 // Also writes `wins` per division for the Wins view: every AU/NZ fencer with a bout in the division, with wins,
 // draws, losses and events over ALL their bouts (including opponents with no published rating). Not part of the rule above.
 //
-// Also writes `career`: all-time wins per division for each of those fencers, from the record table on their
-// hemaratings fighter page (all steel tournaments of the weapon: mixed, men's, women's and underrepresented genders).
-// Used for the Wins view's centurion crowns (one per 100 career wins). Only the start of each page is read.
+// Also writes `career`: all-time wins per division, from the record table on each fencer's hemaratings fighter page
+// (all steel tournaments of the weapon: mixed, men's, women's and underrepresented genders), for every fencer in a
+// wins list and every AU/NZ fencer on a division's rating list, inactive fencers included (`includeinactive=true`),
+// so centurions who did not fence a division this season are covered too. `careerClubs` holds the club from the
+// lists for fencers not in a wins list. Used for the Wins view's centurion crowns (one per 100 career wins).
+// Only the start of each fighter page is read.
 
 const fs = require("fs");
 const path = require("path");
@@ -56,6 +59,19 @@ const CAREER = {
 };
 
 const fighterIds = new Map(); // norm(name)|nationality -> hemaratings fighter id, from event pages
+
+// AU/NZ rows of a rating list page (with inactive fencers): fighter id, name, nationality, club.
+function parseListFencers(html) {
+  const out = [];
+  for (const m of html.matchAll(/data-search="(Australia|New Zealand)"/g)) {
+    const row = html.slice(html.lastIndexOf("<tr", m.index), html.indexOf("</tr>", m.index));
+    const f = row.match(/\/fighters\/details\/(\d+)\/">([^<]*)</);
+    if (!f) continue;
+    const club = (row.match(/\/clubs\/details\/\d+\/">([^<]*)</) || [])[1] || "";
+    out.push({ id: f[1], n: decode(f[2]), nat: m[1] === "New Zealand" ? "NZ" : "AU", club: decode(club) });
+  }
+  return out;
+}
 
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
 
@@ -299,28 +315,46 @@ async function main() {
       (skippedUnrated ? `, ${skippedUnrated} bout records skipped (opponent not on the published list)` : ""));
   }
 
-  // Career wins for every fencer in a wins list.
+  // Career wins for every fencer in a wins list, then every other AU/NZ fencer on a rating list (inactive included).
   const careerKeys = new Map(); // "Name|AU" -> fighter id
+  const seenIds = new Set();
   for (const div of Object.values(season.divisions)) {
     for (const r of div.wins) {
       const id = fighterIds.get(norm(r.n) + "|" + (r.nat === "NZ" ? "New Zealand" : "Australia"));
-      if (id) careerKeys.set(`${r.n}|${r.nat}`, id);
+      if (id) { careerKeys.set(`${r.n}|${r.nat}`, id); seenIds.add(id); }
     }
   }
-  console.log(`Career records: ${careerKeys.size} fencers`);
+  const inWins = careerKeys.size;
+  season.careerClubs = {};
+  for (const id of Object.keys(DIVISIONS)) {
+    const html = await getPage(`https://hemaratings.com/periods/details/?ratingsetid=${id}&includeinactive=true`, cache(`lists/inactive-${id}.html`));
+    for (const f of parseListFencers(html)) {
+      if (seenIds.has(f.id)) continue;
+      const key = `${f.n}|${f.nat}`;
+      if (careerKeys.has(key)) continue; // same name and nationality as a fencer already listed
+      seenIds.add(f.id);
+      careerKeys.set(key, f.id);
+      if (f.club) season.careerClubs[key] = f.club;
+    }
+  }
+  console.log(`Career records: ${careerKeys.size} fencers (${inWins} with bouts this season)`);
   season.career = {};
   let done = 0, missing = 0;
   for (const [key, id] of careerKeys) {
     const record = await getFighterRecord(id, cache(`fighters/${id}.html`));
+    done++;
+    if (done % 50 === 0) console.log(`  ${done} / ${careerKeys.size}`);
     if (!record) { missing++; continue; }
     const byDiv = {};
     for (const [divId, re] of Object.entries(CAREER)) {
       const w = record.filter(r => re.test(r.division)).reduce((t, r) => t + r.win, 0);
       if (w) byDiv[divId] = w;
     }
-    season.career[key] = byDiv;
-    if (++done % 50 === 0) console.log(`  ${done} / ${careerKeys.size}`);
+    // Fencers without bouts this season are kept only with career wins, to keep season.js small.
+    if (Object.keys(byDiv).length || done <= inWins) season.career[key] = byDiv;
+    else delete season.careerClubs[key];
   }
+  for (const key of Object.keys(season.careerClubs)) if (!season.career[key]) delete season.careerClubs[key];
   if (missing) console.log(`  ${missing} fighter pages had no record table`);
 
   const header =
