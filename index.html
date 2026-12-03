@@ -1379,7 +1379,8 @@ return { ...p, skill, sigma, change };
 
     // Fetch the divisions in parallel (Overall needs all six).
     const lists = await Promise.all(ids.map(async id => {
-      const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}`);
+      // region=aunz: the worker parses only AU/NZ rows (the page filters to them anyway); older workers ignore it.
+      const res = await fetch(`${CONFIG.dataUrl}?ratingsetid=${id}&region=aunz`);
 
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
