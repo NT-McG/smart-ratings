@@ -18,6 +18,10 @@
 //
 // Also writes `wins` per division for the Wins view: every AU/NZ fencer with a bout in the division, with wins,
 // draws, losses and events over ALL their bouts (including opponents with no published rating). Not part of the rule above.
+//
+// Also writes `career`: all-time wins per division for each of those fencers, from the record table on their
+// hemaratings fighter page (all steel tournaments of the weapon: mixed, men's, women's and underrepresented genders).
+// Used for the Wins view's centurion crowns (one per 100 career wins). Only the start of each page is read.
 
 const fs = require("fs");
 const path = require("path");
@@ -27,6 +31,7 @@ const PRIOR_DRAWS = 4;
 const MIN_BOUTS = 10;
 const PROVISIONAL_DIVISIONS = new Set(["4", "6"]); // Rapier & Dagger, Sword & Buckler
 const DELAY_MS = 2000; // between hemaratings page fetches
+const FIGHTER_DELAY_MS = 5000; // between fighter pages: at 2 s hemaratings started refusing (HTTP 403) after ~100 pages
 
 // Division id (hemaratings ratingsetid) -> tournament names that count. "Underrepresented Genders" and women's
 // tournaments belong to other rating sets and are not matched.
@@ -38,6 +43,19 @@ const DIVISIONS = {
   "9": { name: "Sidesword", match: /^(Mixed|Men's) Steel Single Sidesword\b/ },
   "6": { name: "Sword & Buckler", match: /^(Mixed|Men's) Steel .*Sword (&|and) Buckler\b/ }
 };
+
+// Career record rows (fighter page "Division" column, e.g. "Women's Steel Single Rapier") -> division id.
+// Any gender category; "Sword & Buckler" is case-sensitive so "Sidesword & Buckler" does not count as sword & buckler.
+const CAREER = {
+  "1": /\bSteel Longsword\b/,
+  "5": /\bSteel Single Rapier\b/,
+  "4": /\bSteel Rapier (&|and) Dagger\b/,
+  "3": /\bSteel Sabre\b/,
+  "9": /\bSteel Single Sidesword\b/,
+  "6": /\bSteel .*Sword (&|and) Buckler\b/
+};
+
+const fighterIds = new Map(); // norm(name)|nationality -> hemaratings fighter id, from event pages
 
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 };
 
@@ -102,6 +120,7 @@ function parseBouts(html) {
     for (const r of table.matchAll(rowRe)) {
       const fighter = cell => ({
         name: decode((cell.match(/<a[^>]*>([^<]*)<\/a>/) || [])[1] || ""),
+        id: (cell.match(/\/fighters\/details\/(\d+)\//) || [])[1] || null,
         nat: (cell.match(/title="([^"]*)"/) || [])[1] || ""
       });
       out.push({ tournament, a: fighter(r[2]), b: fighter(r[3]), ra: r[4].trim(), rb: r[5].trim() });
@@ -132,6 +151,54 @@ async function getWorldwide(id) {
     console.log(`Worker HTTP ${res.status} for ratingsetid=${id}, retrying`);
     await sleep(5000 * attempt);
   }
+}
+
+// The record table (Division | Total | Win | Loss | Draw | Other) near the top of a fighter page. Match the
+// "Division" and "Total" headers together: the match history table also has a "Division" column, and on some
+// pages it comes first.
+const RECORD_HEADER = /<th>Division<\/th>\s*<th>Total<\/th>/;
+// Reads the page only until that table ends, then stops the download; caches that part.
+async function getFighterRecord(id, cacheFile) {
+  let html;
+  if (cacheFile && fs.existsSync(cacheFile)) html = fs.readFileSync(cacheFile, "utf8");
+  else {
+    let res;
+    for (let attempt = 1; ; attempt++) {
+      const wait = lastFetch + FIGHTER_DELAY_MS - Date.now();
+      if (wait > 0) await sleep(wait);
+      res = await fetch(`https://hemaratings.com/fighters/details/${id}/`, { headers: { "User-Agent": "Mozilla/5.0", "Accept": "text/html" } });
+      lastFetch = Date.now();
+      if (res.ok) break;
+      // 403/429: hemaratings is rate limiting. Back off (1, 2, 4, 8 minutes) and try again.
+      if ((res.status === 403 || res.status === 429) && attempt <= 4) {
+        const pause = 60000 * 2 ** (attempt - 1);
+        console.log(`  HTTP ${res.status} for fighter ${id}: waiting ${pause / 60000} min`);
+        await sleep(pause);
+        continue;
+      }
+      throw new Error(`HTTP ${res.status} for fighter ${id}`);
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    html = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += dec.decode(value, { stream: true });
+      const t = html.search(RECORD_HEADER);
+      if (t >= 0 && html.indexOf("</table>", t) >= 0) { await reader.cancel(); break; }
+      if (html.length > 400000) { await reader.cancel(); break; } // no record table near the top
+    }
+    if (cacheFile) { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, html); }
+  }
+  const t = html.search(RECORD_HEADER);
+  if (t < 0) return null;
+  const table = html.slice(t, html.indexOf("</table>", t));
+  const rows = [];
+  for (const m of table.matchAll(/<tr>\s*<td>([^<]*)<\/td>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>/g)) {
+    rows.push({ division: decode(m[1]), total: Number(m[2]), win: Number(m[3]) });
+  }
+  return rows;
 }
 
 async function main() {
@@ -183,6 +250,7 @@ async function main() {
         const tk = norm(me.name) + "|" + me.nat;
         if (!tally.has(tk)) tally.set(tk, { name: me.name, nat: me.nat, w: 0, d: 0, l: 0, events: new Set() });
         const t = tally.get(tk);
+        if (me.id) fighterIds.set(tk, me.id);
         if (score === 1) t.w++; else if (score === 0) t.l++; else t.d++;
         t.events.add(b.event);
         const o = byKey.get(norm(opp.name) + "|" + opp.nat);
@@ -230,6 +298,30 @@ async function main() {
       (skippedResult ? `, ${skippedResult} bouts skipped (double loss or other result)` : "") +
       (skippedUnrated ? `, ${skippedUnrated} bout records skipped (opponent not on the published list)` : ""));
   }
+
+  // Career wins for every fencer in a wins list.
+  const careerKeys = new Map(); // "Name|AU" -> fighter id
+  for (const div of Object.values(season.divisions)) {
+    for (const r of div.wins) {
+      const id = fighterIds.get(norm(r.n) + "|" + (r.nat === "NZ" ? "New Zealand" : "Australia"));
+      if (id) careerKeys.set(`${r.n}|${r.nat}`, id);
+    }
+  }
+  console.log(`Career records: ${careerKeys.size} fencers`);
+  season.career = {};
+  let done = 0, missing = 0;
+  for (const [key, id] of careerKeys) {
+    const record = await getFighterRecord(id, cache(`fighters/${id}.html`));
+    if (!record) { missing++; continue; }
+    const byDiv = {};
+    for (const [divId, re] of Object.entries(CAREER)) {
+      const w = record.filter(r => re.test(r.division)).reduce((t, r) => t + r.win, 0);
+      if (w) byDiv[divId] = w;
+    }
+    season.career[key] = byDiv;
+    if (++done % 50 === 0) console.log(`  ${done} / ${careerKeys.size}`);
+  }
+  if (missing) console.log(`  ${missing} fighter pages had no record table`);
 
   const header =
     `// Season ${args.year} performance ratings per division, built by tools/build-season.js on ${season.generated}.\n` +
