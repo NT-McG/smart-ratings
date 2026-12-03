@@ -386,7 +386,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   </label>
 </div>
 <div class="hint" id="modeHint">
-  Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. Vs Median estimates performance against the selected reference pool using both skill and uncertainty.
+  Leaderboard mode pulls every rating toward the AU/NZ median, further the less certain it is, so ratings resting on few results cannot top the table. Even established ratings move a long way: read Skill here as a ranking score, not a rating. Vs Median estimates performance against the selected reference pool using both skill and uncertainty.
 </div>
 
 <div class="summary" id="summary">
@@ -696,7 +696,7 @@ updateTitle();
         strength: 0.9,
         scale: 80,
         label: "Leaderboard (Balanced Algorithm)",
-        summary: "Middle-ground lens that shrinks uncertain extremes toward the local centre without overwhelming the published rating."
+        summary: "Pulls every rating toward the AU/NZ median, further the less certain it is. A ranking score, not a rating."
       }
     }
   };
@@ -782,7 +782,7 @@ updateTitle();
       if (mode === "conservative") {
         return `Seeding mode discounts uncertain ratings to create a more cautious ordering. ${referenceText}`;
       }
-      return `Leaderboard mode shrinks uncertain ratings toward the local median, softening extreme uncertain placements without collapsing elite ratings too aggressively. ${referenceText}`;
+      return `Leaderboard mode pulls every rating toward the AU/NZ median, further the less certain it is, so ratings resting on few results cannot top the table. Even established ratings move a long way: read Skill here as a ranking score, not a rating. ${referenceText}`;
     },
 
     formatChange(value) {
