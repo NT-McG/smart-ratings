@@ -1266,8 +1266,8 @@ return { ...p, skill, sigma, change };
         ["Selected view", "Rising Stars"],
         ["Baseline", esc(label)],
         ["Climbers listed", String(res.climbers.length)],
-        ["Largest gain", best ? `${esc(best.athlete)} ${ui.signed(best.gain)}` : "–"],
-        ["Most places climbed", mostPlaces ? `${esc(mostPlaces.athlete)} (${mostPlaces.startRank} → ${mostPlaces.nowRank})` : "–"],
+        ["Largest gain", best ? `${ui.fencerLink(best.athlete)} ${ui.signed(best.gain)}` : "–"],
+        ["Most places climbed", mostPlaces ? `${ui.fencerLink(mostPlaces.athlete)} (${mostPlaces.startRank} → ${mostPlaces.nowRank})` : "–"],
         [`Median gain of climbers`, res.climbers.length ? ui.signed(stats.median(res.climbers.map(p => p.gain))) : "–"],
         [`1 Jan top ${RISING_EXCLUDE_TOP}: average change`, res.top.length ? ui.signed(stats.mean(res.top.map(p => p.gain))) : "–"],
         [`1 Jan top ${RISING_EXCLUDE_TOP}: still in the top ${RISING_EXCLUDE_TOP}`, `${stillTop} of ${res.top.length + Math.max(0, res.topMissing)}`],
@@ -1358,7 +1358,7 @@ return { ...p, skill, sigma, change };
         ["AU/NZ events", S.events != null ? String(S.events) : "–"],
         ["Fencers listed", String(list.length)],
         ["Provisional rows", String(list.filter(isProv).length)],
-        ["Top season score", list.length ? `${esc(list[0].athlete)} ${list[0].rating.toFixed(0)}` : "–"],
+        ["Top season score", list.length ? `${ui.fencerLink(list[0].athlete)} ${list[0].rating.toFixed(0)}` : "–"],
         ["Median season score", list.length ? stats.median(list.map(p => p.rating)).toFixed(0) : "–"]
       ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Rows are coloured by season score, red (lowest listed) to green (highest).`);
       if (!list.length) {
@@ -1413,7 +1413,7 @@ return { ...p, skill, sigma, change };
         ["AU/NZ events (all divisions)", S.events != null ? String(S.events) : "–"],
         ["Fencers listed", String(div.rows.length)],
         ["Provisional fencers", String(div.rows.filter(p => p.prov).length)],
-        ["Top performance", `${esc(div.rows[0].n)} ${div.rows[0].p.toFixed(0)}`],
+        ["Top performance", `${ui.fencerLink(div.rows[0].n)} ${div.rows[0].p.toFixed(0)}`],
         ["Median performance", stats.median(div.rows.map(p => p.p)).toFixed(0)],
         ["Division status", div.provisional ? "Provisional this season" : "Settled"]
       ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Rows are coloured by season performance, red (lowest listed) to green (highest).`);
@@ -1518,14 +1518,14 @@ return { ...p, skill, sigma, change };
         [currentGroup ? "Category" : "Division", esc(label)],
         ["Results to", S.through ? esc(S.through) : "–"],
         ["Fencers with a bout", String(list.length)],
-        ["Most wins", `${esc(list[0].n)} ${list[0].w}`],
+        ["Most wins", `${ui.fencerLink(list[0].n)} ${list[0].w}`],
         ["Median wins", String(stats.median(list.map(p => p.w)))],
         ["Fencers with 10+ wins", String(list.filter(p => p.w >= 10).length)],
         ["Share of wins by the top 10", `${Math.round(topShare * 100)}%`],
         ...(career ? [
           ["Centurions (100+ career wins)", String(list.filter(p => p.crowns).length)],
           ["Centurions with no bouts this season", String(away.length)],
-          ["Most career wins", (b => b ? `${esc(b.n)} ${b.cw}` : "–")(list.concat(away).filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
+          ["Most career wins", (b => b ? `${ui.fencerLink(b.n)} ${b.cw}` : "–")(list.concat(away).filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
         ] : [])
       ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Rows are coloured by wins, red (fewest shown) to green (most).`);
       const shown = list.slice(0, CONFIG.topN);
@@ -1564,8 +1564,8 @@ return { ...p, skill, sigma, change };
         ["Improved / declined", `${changes.filter(v => v > 0).length} / ${changes.filter(v => v < 0).length}`],
         ["Median change", changes.length ? ui.signed(stats.median(changes)) : "–"],
         ["Average change", changes.length ? ui.signed(stats.mean(changes)) : "–"],
-        ["Largest gain", top ? `${esc(top.athlete)} ${ui.signed(top.change)}` : "–"],
-        ["Largest drop", bottom && bottom.change < 0 ? `${esc(bottom.athlete)} ${ui.signed(bottom.change)}` : "–"],
+        ["Largest gain", top ? `${ui.fencerLink(top.athlete)} ${ui.signed(top.change)}` : "–"],
+        ["Largest drop", bottom && bottom.change < 0 ? `${ui.fencerLink(bottom.athlete)} ${ui.signed(bottom.change)}` : "–"],
         ["No baseline rating", String(res.noBase.length)]
       ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Rows are coloured by YTD change, red (largest drop) to green (largest gain).`);
       const heat = rankingEngine.heatScale(res.ranked.slice(0, CONFIG.topN).map(p => p.change));
