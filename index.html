@@ -108,6 +108,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
     <a class="btn" href="#walkthrough" onclick="document.getElementById('walkthrough').scrollIntoView();return false;">How to use it</a>
     <a class="btn" href="#math">Math explained</a>
+    <a class="btn" href="#fencer=">Find a fencer</a>
   </div>
 
   <div class="facts">
@@ -143,8 +144,9 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <ul>
         <li><b>All-time:</b> rating, uncertainty and tier, and in Big 3 and Overall whether a fencer is a specialist or a generalist.</li>
         <li><b>This season:</b> who beat the strongest opponents, who gained the most rating since 1 January, and who is rising from outside the top 16.</li>
+        <li><b>One fencer at a time:</b> a profile gathers everything the site shows for a fencer, in every division.</li>
       </ul>
-      <p class="try">Try it: <a href="#w=1&v=season&m=balanced&r=median">the longsword season</a> · <a href="#w=1&v=rising&m=balanced&r=median">rising stars</a></p>
+      <p class="try">Try it: <a href="#w=1&v=season&m=balanced&r=median">the longsword season</a> · <a href="#w=1&v=rising&m=balanced&r=median">rising stars</a> · <a href="#fencer=Edward%20Craig">a fencer profile</a></p>
     </div>
   </div>
 
@@ -162,6 +164,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     </li>
     <li><b>In Current ratings, pick a mode and a comparison.</b> <b>Raw</b> is the published rating. <b>Seeding</b> is cautious about uncertain ratings. <b>Leaderboard</b> is the balanced default. The comparison sets who the win chance is measured against: the median or average fencer, the top 16 or the #1 seed.</li>
     <li><b>Read the table.</b> Hover over any column heading for a one-line explanation. <a href="#method" onclick="document.getElementById('method').scrollIntoView();return false;">How the numbers work</a>, below, explains each view and column in full.</li>
+    <li><b>Look up a fencer.</b> Click any fencer's name in a table to open their profile, or use <a href="#fencer=">Find a fencer</a> (also at the top of the ratings) and type a name.</li>
     <li><b>Share what you see.</b> The page address records your weapon, view, mode and comparison, so you can send a link to the exact table you are looking at, for example to a tournament organiser.</li>
   </ol>
 
@@ -213,6 +216,10 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Wins</h3>
       <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
       <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events. Centurions who have not fenced the division this season, including those no longer active in it, are listed below the table.</p>
+    </div>
+    <div class="card">
+      <h3>Fencer profiles</h3>
+      <p>One fencer's figures from every view, for each division plus Big 3 and Overall: rating, uncertainty, rank and tier in each mode; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
     </div>
   </div>
 
@@ -378,7 +385,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 </section>
 
 <div id="appRoot">
-<p class="topbar"><a href="#guide">Guide: what this site does and how to use it</a>&nbsp;·&nbsp;<a href="#math">Math explained</a>&nbsp;·&nbsp;<a href="#fencer=">Fencer profiles (trial)</a></p>
+<p class="topbar"><a href="#guide">Guide: what this site does and how to use it</a>&nbsp;·&nbsp;<a href="#math">Math explained</a>&nbsp;·&nbsp;<a href="#fencer=">Find a fencer</a></p>
 <nav class="nav" id="ratingsetButtons" aria-label="Weapon">
   <button data-set="1" onclick="setRatingset(1)">Longsword</button>
   <button data-set="5" onclick="setRatingset(5)">Rapier</button>
