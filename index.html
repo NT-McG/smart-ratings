@@ -85,7 +85,7 @@ ol.steps b{color:#e6e6e6;}
 .formula{background:#121621;border:1px solid #2a2f3a;border-left:3px solid #2d5bd0;border-radius:6px;padding:10px 14px;margin:12px 0;font-family:Consolas,"Courier New",monospace;font-size:15px;color:#fff;overflow-x:auto;}
 table.mtable{width:auto;margin:10px 0 14px;}
 table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
-/* Fencer profile (#fencer=Name), trial */
+/* Fencer profile (#fencer=Name) */
 #profile{max-width:1000px;margin:0 auto;line-height:1.5;}
 #profile h1{font-size:30px;margin:14px 0 4px;}
 #profile h2{font-size:19px;margin:28px 0 8px;}
@@ -374,7 +374,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <section id="profile" hidden>
   <p class="topbar"><a href="#guide">Guide</a>&nbsp;·&nbsp;<a href="#w=1&m=balanced&r=median">Open the ratings</a>&nbsp;·&nbsp;<a href="#math">Math explained</a></p>
   <form id="profileSearch" class="psearch" autocomplete="off">
-    <label for="profileInput">Fencer profile <span class="muted">(trial)</span></label>
+    <label for="profileInput">Find a fencer</label>
     <input id="profileInput" list="profileNames" placeholder="Type a name"/>
     <datalist id="profileNames"></datalist>
     <button type="submit">Show</button>
@@ -651,7 +651,7 @@ document.querySelectorAll("#math [data-go]").forEach(a => a.addEventListener("cl
 
 // Landing page: shown for the plain address (no #...) and for #guide. #math shows the Math explained page.
 // Both count as "landing" for the rest of the page: the app is hidden and writeHash does nothing. Any other link opens the ratings directly.
-// #fencer=<name> shows a fencer profile (trial); it also counts as "landing".
+// #fencer=<name> shows a fencer profile; it also counts as "landing".
 let onLanding = false;
 let profileName = null;
 function updateLanding() {
@@ -1577,7 +1577,7 @@ return { ...p, skill, sigma, change };
       body.innerHTML = rows.concat(extra).join("");
     },
 
-    // ---- Fencer profile (trial, #fencer=<name>): one fencer's figures from every view, using the same data and rules. ----
+    // ---- Fencer profile (#fencer=<name>): one fencer's figures from every view, using the same data and rules. ----
     async loadAllDivisions() {
       if (this.allDivisions) return this.allDivisions;
       const ids = WEAPON_GROUPS.overall;
@@ -1830,7 +1830,7 @@ return { ...p, skill, sigma, change };
           ["Career wins", "All-time wins on HEMA Ratings, all steel tournaments of the weapon. One 👑 per 100: centurion status."]
         ], wRows) : `<p class="muted">No wins recorded.</p>`));
       }
-      html.push(`<p class="small">Trial page. Every figure comes from the same data and rules as the views (division names link to them); ranks are among Australian and New Zealand fencers. ` +
+      html.push(`<p class="small">Every figure comes from the same data and rules as the views (division names link to them); ranks are among Australian and New Zealand fencers. ` +
         `Ratings are read live from HEMA Ratings; season results and career wins are from season.js, generated ${esc((S && S.generated) || "–")}. <a href="#math">Math explained</a>.</p>`);
       out.innerHTML = html.join("");
     },
