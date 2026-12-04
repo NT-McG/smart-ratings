@@ -41,6 +41,8 @@ th[title]{cursor:help;}
 .views span{color:#aeb7c6;font-size:13px;}
 .nav button.view{padding:5px 10px;font-size:13px;}
 .crown{cursor:help;white-space:nowrap;}
+a.flink{color:inherit;text-decoration:none;border-bottom:1px dotted #4b5565;}
+a.flink:hover{color:#8ab4ff;border-bottom-color:#8ab4ff;}
 .pos{color:#7ee787;} .neg{color:#ff7b72;} .muted{color:#7d8590;}
 tr.nobase td{color:#7d8590;}
 /* Landing page */
@@ -987,6 +989,11 @@ return { ...p, skill, sigma, change };
       return String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     },
 
+    // A fencer's name in a table, linking to their profile (#fencer=<name>).
+    fencerLink(name) {
+      return `<a class="flink" href="#fencer=${encodeURIComponent(name || "")}" title="Fencer profile">${this.esc(name)}</a>`;
+    },
+
     metricRow(name, value) {
       return `<div class="metric"><span class="metric-name">${name}</span><span>${value}</span></div>`;
     },
@@ -1040,7 +1047,7 @@ return { ...p, skill, sigma, change };
         tr.innerHTML =
           `<td>${i + 1}</td>` +
           `<td>${tier}${grade}</td>` +
-          `<td>${this.esc(p.athlete)}</td>` +
+          `<td>${ui.fencerLink(p.athlete)}</td>` +
           `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
           `<td>${labels.formatChange(p.change ?? 0)}</td>` +
@@ -1266,7 +1273,7 @@ return { ...p, skill, sigma, change };
         `Big gains from few events are partly noise.`;
       body.innerHTML = res.climbers.length
         ? shown.map((p, i) =>
-          `<tr style="background:${heatGain(p.gain)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+          `<tr style="background:${heatGain(p.gain)}"><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td><span class="pos">+${p.gain.toFixed(1)}</span></td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
         : `<tr><td colspan="7">No fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
@@ -1274,14 +1281,14 @@ return { ...p, skill, sigma, change };
       topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by rating change since, gains and losses.` +
         (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
       topBody.innerHTML = res.top.map((p, i) =>
-        `<tr style="background:${heatTop(p.gain)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr style="background:${heatTop(p.gain)}"><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.gain)}</td>` +
         `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("");
       newHint.textContent = res.newcomers.length
         ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
         : `Every fencer listed had a ${label} rating in this weapon.`;
       newBody.innerHTML = res.newcomers.slice(0, RISING_NEW_SHOWN).map(p =>
-        `<tr style="background:${heatNew(p.now)}"><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>${p.now.toFixed(1)}</td><td>${p.nowRank}</td></tr>`).join("");
+        `<tr style="background:${heatNew(p.now)}"><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>${p.now.toFixed(1)}</td><td>${p.nowRank}</td></tr>`).join("");
     },
 
     // Season headers: per-division columns, or Big 3 / Overall columns.
@@ -1358,7 +1365,7 @@ return { ...p, skill, sigma, change };
         const prov = d.some(x => x.prov);
         const w = d.reduce((s, x) => s + x.r.w, 0), dr = d.reduce((s, x) => s + x.r.d, 0), l = d.reduce((s, x) => s + x.r.l, 0);
         return `<tr${prov ? ' class="nobase"' : ""} style="background:${heat(p.rating)}"><td>${i + 1}</td>` +
-          `<td>${esc(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
+          `<td>${ui.fencerLink(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
           `<td>${p.rating.toFixed(0)}</td>` +
           `<td>${d.map(x => `${SHORT[x.id]} ${x.r.p.toFixed(0)}${x.prov ? "*" : ""}`).join(" · ")}</td>` +
           `<td>${w}-${dr}-${l}</td></tr>`;
@@ -1405,7 +1412,7 @@ return { ...p, skill, sigma, change };
       ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Rows are coloured by season performance, red (lowest listed) to green (highest).`);
       body.innerHTML = shown.map((p, i) =>
         `<tr${p.prov ? ' class="nobase"' : ""} style="background:${heat(p.p)}"><td>${i + 1}</td>` +
-        `<td>${esc(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
+        `<td>${ui.fencerLink(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
         `<td>${p.p.toFixed(0)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
 
@@ -1478,7 +1485,7 @@ return { ...p, skill, sigma, change };
           `including fencers no longer active in it on HEMA Ratings. Ordered by career wins.`;
         document.getElementById("winsAwayCol4").hidden = !currentGroup;
         document.getElementById("winsAwayBody").innerHTML = away.map((p, i) =>
-          `<tr><td>${i + 1}</td><td>${esc(p.n)}${crownHtml(p)}</td><td>${esc(p.club)}</td>` +
+          `<tr><td>${i + 1}</td><td>${ui.fencerLink(p.n)}${crownHtml(p)}</td><td>${esc(p.club)}</td>` +
           (currentGroup ? `<td>${ids.filter(id => p.c[String(id)]).sort((a, b) => p.c[String(b)] - p.c[String(a)]).map(id => `${SHORT[id]} ${p.c[String(id)]}`).join(" · ")}</td>` : "") +
           `<td>${p.cw}</td></tr>`).join("");
       }
@@ -1523,7 +1530,7 @@ return { ...p, skill, sigma, change };
           ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
           : String(p.e);
         const crown = crownHtml(p);
-        return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${esc(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
+        return `<tr style="background:${heat(p.w)}"><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
           `<td>${p.w}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
           `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;
       }).join("");
@@ -1556,10 +1563,10 @@ return { ...p, skill, sigma, change };
       ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Rows are coloured by YTD change, red (largest drop) to green (largest gain).`);
       const heat = rankingEngine.heatScale(res.ranked.slice(0, CONFIG.topN).map(p => p.change));
       const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
-        `<tr style="background:${heat(p.change)}"><td>${i + 1}</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr style="background:${heat(p.change)}"><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${fmt(p.change)}</td></tr>`);
       const extra = res.noBase.slice(0, 50).map(p =>
-        `<tr class="nobase"><td>–</td><td>${esc(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
+        `<tr class="nobase"><td>–</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
       body.innerHTML = rows.concat(extra).join("");
     },
 
