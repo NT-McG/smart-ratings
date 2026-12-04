@@ -125,7 +125,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <p>Published ratings treat a fencer with two results the same as one with twenty. <b>Seeding</b> mode discounts uncertain ratings, so fencers who have proven their level are seeded ahead of those on a lucky streak.</p>
       <ul>
         <li>Tiers (S to F) split the field into bands, a starting point for pools.</li>
-        <li>A win chance against a typical fencer, the top 16 or the #1 seed.</li>
+        <li>A bout win chance against a typical fencer, the top 16 or the #1 seed.</li>
       </ul>
       <p class="try">Try it: <a href="#w=1&m=conservative&r=top16">longsword seeding vs the top 16</a></p>
     </div>
@@ -190,7 +190,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
         <li><b>Rating</b> is the published value; <b>Skill</b> is the mode's estimate on the same scale; <b>Change</b> is Skill minus Rating.</li>
         <li><b>Tier</b> splits the fencers shown into six equal bands, S to F; + or − marks the top or bottom of a band.</li>
         <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
-        <li><b>Vs [comparison]</b>: the chance of beating the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), allowing for both fencers' uncertainty.</li>
+        <li><b>Vs [comparison]</b>: the chance of winning a single bout against the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), as the rating system expects it. More uncertainty on either side pulls it toward 50%.</li>
         <li>Row colours shade from strongest to weakest among the fencers shown.</li>
       </ul>
     </div>
@@ -288,16 +288,16 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p><b>Row colours</b> in every table run in a straight line from red (lowest value shown) to green (highest), on the column the table is ranked by. They are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
-  <div class="formula">Chance = Φ( (Skill − Skill<sub>ref</sub>) / √(σ² + σ<sub>ref</sub>²) )</div>
-  <p>Φ is the bell-curve (normal) cumulative probability. The reference opponent is built from all AU/NZ fencers in the division for the chosen mode:</p>
+  <div class="formula">Chance = 1 / (1 + 10<sup>−g·(Skill − Skill<sub>ref</sub>)/400</sup>),&nbsp; g = 1 / √(1 + 3q²(σ² + σ<sub>ref</sub>²)/π²),&nbsp; q = ln 10 / 400</div>
+  <p>This is the expected score of a single bout in the Glicko rating system that HEMA Ratings uses: a 400-point gap means 10 to 1 odds. The factor g, between 0 and 1, shrinks the gap when the two levels are uncertain, pulling the chance toward 50%. The reference opponent is built from all AU/NZ fencers in the division for the chosen mode:</p>
   <ul>
     <li><b>Median:</b> the median Skill and the median σ.</li>
     <li><b>Mean:</b> the average Skill and the average σ.</li>
     <li><b>Top 16:</b> the average Skill and average σ of the 16 highest by Skill.</li>
     <li><b>#1:</b> the Skill and σ of the highest by Skill.</li>
   </ul>
-  <p><b>What it measures:</b> treating both fencers' levels as uncertain, it is the probability that the fencer's true level is above the reference's. That is why both σ values appear: two uncertain estimates make the comparison less certain.</p>
-  <p><b>What it is not:</b> it is not the chance of winning a single bout. A stronger fencer still loses some bouts, so the bout chance is closer to 50%. Example: 70 points above the median fencer, with σ = 60 against σ = 107, this column shows 72%; the rating system's expected score for a single bout with a 70-point gap is about 60%. In Seeding mode the column uses the reduced Uncertainty (0.25σ), so its values are more decisive still.</p>
+  <p><b>What it measures:</b> how often the fencer would be expected to win a bout against the reference. Example: 70 points above the median fencer, with σ = 60 against σ = 107, g is 0.93 and the chance is 59% (60% if both levels were certain). A stronger fencer still loses some bouts, so the chance stays well short of certainty until the gap is several hundred points.</p>
+  <p><b>Why this formula:</b> it is the prediction the ratings themselves are built on, so it answers the question a seeding committee or a fencer asks: who is likely to win when they meet. An earlier version showed the probability that the fencer is the stronger of the two, which runs well ahead of the bout chance (72% in the example) and was replaced. The comparison uses each mode's Skill and Uncertainty, so in Seeding mode it uses the discounted Skill and the reduced Uncertainty (0.25σ), and in Leaderboard mode the Skill pulled toward the median, which narrows the gaps.</p>
 
   <h2 id="m-multi">6. Big 3 and Overall</h2>
   <div class="formula">Score = (average of the fencer's best 3 division ratings) + 50 × (number of divisions − 3)</div>
@@ -361,7 +361,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <ul>
     <li><b>Everything follows the published lists.</b> Any error or delay on HEMA Ratings carries through, and fencers inactive for 24 months are not shown.</li>
     <li><b>The mode settings (0.75 in Seeding; 0.9 and 80 in Leaderboard) are chosen, not fitted to data.</b> They set how cautious each mode is.</li>
-    <li><b>The win chance is a confidence that one fencer is stronger</b>, not a bout or match prediction (section 5).</li>
+    <li><b>The win chance is for a single bout</b> against a synthetic reference opponent, not a whole match or pool, and follows each mode's Skill: in Leaderboard mode the gaps are narrowed toward the median, so the chances are closer to 50% than the published ratings would give (section 5).</li>
     <li><b>Season opponents are judged by today's ratings</b>, not their ratings on the day of the bout. An opponent who has improved since makes an old win look better. Using the monthly lists would fix this.</li>
     <li><b>Names are matched as text</b> between lists and events (ignoring accents, capitals and spacing). A fencer listed under two spellings is treated as two people.</li>
     <li><b>These are analytical views</b> to support seeding and discussion, not official rankings.</li>
@@ -456,7 +456,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <th scope="col" title="How far Skill moves from the published rating in this mode.">Change</th>
 <th scope="col" title="Estimated strength for the selected mode. Same scale as the published rating.">Skill</th>
 <th scope="col" title="How uncertain the estimate is. Lower means more reliable (rating deviation).">Uncertainty</th>
-<th scope="col" id="winPctHeader" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">Vs Median <span class="help" aria-hidden="true">?</span></th>
+<th scope="col" id="winPctHeader" title="Chance of winning a single bout against the selected reference opponent: the rating system's expected score, from displayed skill, allowing for both sides' uncertainty.">Vs Median <span class="help" aria-hidden="true">?</span></th>
 <th scope="col" id="spreadHeader" hidden title="Best rating minus 3rd-best rating, in points: low means similar strength across divisions (generalist), high means much stronger in one (specialist). Labels, among the fencers listed here: lowest 10% Super-generalist, next 15% Generalist, highest 10% Super-specialist, next 15% Specialist; the middle half has no label. Does not affect the score.">Spread</th>
 </tr>
 </thead>
@@ -838,19 +838,6 @@ updateTitle();
     mean(values) {
       if (!values.length) return 0;
       return values.reduce((a, b) => a + b, 0) / values.length;
-    },
-
-    normalCdf(x) {
-      const sign = x < 0 ? -1 : 1;
-      const absX = Math.abs(x) / Math.sqrt(2);
-      const t = 1 / (1 + 0.3275911 * absX);
-      const a1 = 0.254829592;
-      const a2 = -0.284496736;
-      const a3 = 1.421413741;
-      const a4 = -1.453152027;
-      const a5 = 1.061405429;
-      const erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
-      return 0.5 * (1 + sign * erf);
     }
   };
 
@@ -981,11 +968,15 @@ return { ...p, skill, sigma, change };
       };
     },
 
+    // Bout win chance against the reference: the Glicko expected score, E = 1 / (1 + 10^(-g·Δ/400)), with
+    // g = 1/√(1 + 3q²RD²/π²), q = ln10/400, RD = both sides' uncertainty combined. More uncertainty pulls E toward 50%.
+    // (Chosen by Nelson on 2026-12-04, replacing Φ(Δ/√(σ² + σref²)), the chance of being the stronger fencer.)
     createWinProbability(reference) {
+      const q = Math.LN10 / 400;
       return (skill, rd) => {
         const combinedRd = Math.sqrt((rd * rd) + (reference.rd * reference.rd));
-        const z = (skill - reference.skill) / Math.max(1, combinedRd);
-        return stats.normalCdf(z);
+        const g = 1 / Math.sqrt(1 + 3 * q * q * combinedRd * combinedRd / (Math.PI * Math.PI));
+        return 1 / (1 + Math.pow(10, -g * (skill - reference.skill) / 400));
       };
     }
   };
@@ -1069,8 +1060,8 @@ return { ...p, skill, sigma, change };
     render(state, derived) {
       updateTitle();
       dom.modeHint.textContent = labels.getModeHint(state.mode, state.referenceMode);
-      dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of beating the selected synthetic reference opponent, using displayed skill and combined uncertainty.">?</span>`;
-      dom.winPctHeader.title = `Chance of beating the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent, using displayed skill and combined uncertainty.`;
+      dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of winning a single bout against the selected reference opponent: the rating system's expected score, from displayed skill, allowing for both sides' uncertainty.">?</span>`;
+      dom.winPctHeader.title = `Chance of winning a single bout against the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent: the rating system's expected score, allowing for both sides' uncertainty.`;
       this.renderSummary(state, derived);
       this.renderTable(derived.sorted, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb, derived.spreadCuts);
     }
