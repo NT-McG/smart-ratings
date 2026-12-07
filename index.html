@@ -796,8 +796,7 @@ async function setRatingset(id) {
 
   if (!window.app) return;
 
-  const ok = await window.app.loadPlayers();
-  if (ok) window.app.render();
+  await window.app.loadAndRender();
 }
 
 async function setRatingsetGroup(groupName) {
@@ -806,8 +805,7 @@ async function setRatingsetGroup(groupName) {
 
   if (!window.app) return;
 
-  const ok = await window.app.loadPlayers();
-  if (ok) window.app.render();
+  await window.app.loadAndRender();
 }
 
 function setView(v) {
@@ -834,10 +832,7 @@ window.addEventListener("hashchange", async () => {
   readHash();
   updateTitle();
   if (!window.app) return;
-  if (currentRatingset !== prevSet || currentGroup !== prevGroup) {
-    const ok = await window.app.loadPlayers();
-    if (!ok) return;
-  }
+  if (currentRatingset !== prevSet || currentGroup !== prevGroup) await window.app.loadPlayers();
   window.app.updateFromControls();
 });
 
@@ -1674,13 +1669,15 @@ return { ...p, skill, sigma, change };
       const ranked = list.filter(p => p.rank != null);
       const others = list.length - ranked.length;
       const title = national ? (ahflState ? `the ${ahflState} state champion` : "the National Champion")
-        : currentGroup ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
+        : currentGroup || ahflState ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
 
       hint.innerHTML = esc(`AHFL ${A.year}, ${label}${ahflState ? `, ${ahflState} fencers` : ""}: the league's own season points, copied from its results (${A.source}), not recalculated. ` +
         `Points go to the top 8 in each listed division (10, 7, 5, 4, 3, 2, 1, 0.5; 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. ` +
         `${nEvents} event${nEvents === 1 ? "" : "s"}, ${divs.length} listed division${divs.length === 1 ? "" : "s"}${national ? "" : " in " + (multi ? "these weapons" : "this weapon")}. ` +
         `Every result counts from a fencer's first event, with no cap. Names and clubs are as on HEMA Ratings. ` +
-        (title ? `The leader after the last event on the calendar is ${title}. ` : `Big 3 adds up longsword, rapier and sabre points: not an AHFL title. `) +
+        (currentGroup && !national ? `Big 3 adds up longsword, rapier and sabre points: not an AHFL title. `
+          : !national && ahflState ? `This table shows ${ahflState} fencers only, which is not an AHFL title: the ${WEAPON_NAMES[currentRatingset]} champion is the leader of the national table (State: All). `
+          : `The leader after the last event on the calendar is ${title}. `) +
         `Equal points share a rank (=).` +
         (others ? ` Fencers from outside Australia and New Zealand score points but hold no titles: they are listed without a rank.` : "")) +
         ` <a href="https://www.aushistoricalfencing.com/leaderboards" target="_blank" rel="noopener">AHFL leaderboards</a>.`;
@@ -2058,7 +2055,34 @@ return { ...p, skill, sigma, change };
       out.innerHTML = html.join("");
     },
 
+    // Load the live ratings, then render. Season, Wins and AHFL points use only static files (season.js, ahfl.js),
+    // so render() still draws them when the worker fails; the other views show the load error (see render).
+    async loadAndRender() {
+      await this.loadPlayers();
+      this.render();
+    },
+
+    // The views that need the live ratings from the worker; the others read season.js or ahfl.js only.
+    needsPlayers() {
+      return !["season", "wins", "ahfl"].includes(currentView);
+    },
+
+    // Show the load error in whichever live-ratings view is open (it used to go only to the hidden Current ratings table).
+    showLoadFailed() {
+      const msg = "Failed to load player data from HEMA Ratings. Try again in a minute.";
+      if (currentView === "ytd" || currentView === "rising") {
+        ui.renderViewSummary(currentView, [], "");
+        document.getElementById(currentView + "Hint").textContent = "";
+        document.getElementById(currentView + "Body").innerHTML = `<tr><td colspan="7">${msg}</td></tr>`;
+        if (currentView === "rising") ["risingTopHint", "risingNewHint", "risingTopBody", "risingNewBody"].forEach(id => { document.getElementById(id).innerHTML = ""; });
+      } else {
+        dom.summaryGrid.innerHTML = "";
+        ui.showError(msg);
+      }
+    },
+
     render() {
+      if (this.loadFailed && this.needsPlayers()) { this.showLoadFailed(); writeHash(); return; }
       if (currentView === "ytd") { this.renderYtd(); writeHash(); return; }
       if (currentView === "season") { this.renderSeason(); writeHash(); return; }
       if (currentView === "rising") { this.renderRising(); writeHash(); return; }
@@ -2109,8 +2133,10 @@ return { ...p, skill, sigma, change };
   } catch (err) {
     console.error("Failed to load player data:", err);
     ui.showError("Failed to load player data.");
+    this.loadFailed = true;
     return false;
   }
+  this.loadFailed = false;
 
   this.players = players.filter(p => this.isAUorNZ(p.nationality));
   this.rawRows = this.players.slice(); // per-weapon rows, before any Overall aggregation
@@ -2128,6 +2154,7 @@ return { ...p, skill, sigma, change };
 
   if (!this.players.length) {
     ui.showError("No AU/NZ players found.");
+    this.loadFailed = true;
     return false;
   }
 
@@ -2148,9 +2175,7 @@ return { ...p, skill, sigma, change };
 
     async init() {
       this.bindEvents();
-      const loaded = await this.loadPlayers();
-      if (!loaded) return;
-      this.render();
+      await this.loadAndRender();
     }
   };
 
