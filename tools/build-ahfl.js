@@ -29,7 +29,7 @@ const NOT_EVENTS = /^(leaderboard|rankings|cheat sheet|copy of .*|centuri.*)$/i;
 const TITLE_STATE = { NSW: "NSW", ACT: "NSW", NT: "NT", QLD: "QLD", SA: "SA", TAS: "TAS", VIC: "VIC", WA: "WA", NZ: "NZ" };
 const TITLE_STATES = ["NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA", "NZ"];
 
-// Workbook names that differ from HEMA Ratings -> HEMA Ratings fighter id. Katie Livingston confirmed by Nelson; the others
+// Workbook names that differ from HEMA Ratings, or that match a fighter from outside AU/NZ at another club -> fighter id. Katie Livingston confirmed by Nelson; the others
 // are the only close match on HEMA Ratings (James Campbell: the workbook's own Centurians sheet links fighter 1770).
 const ALIASES = {
   "Katie Livingston": "6795",       // Katherine Livingston
@@ -41,6 +41,7 @@ const ALIASES = {
 };
 // Workbook club spellings (used only if a fighter has no club on HEMA Ratings). Confirmed by Nelson, 2026-12-07.
 const CLUB_FIXES = { "Aucklan Longsword": "Auckland Longsword", "FCoA": "Fitzroy College of Arms" };
+const AUNZ = /^(Australia|New Zealand)$/;
 const RATINGSETS = [1, 5, 4, 3, 9, 6];
 const DELAY_MS = 2000;
 
@@ -206,11 +207,13 @@ async function main() {
     if (n) lbTotal.set(n, Math.max(lbTotal.get(n) ?? -Infinity, Number(r[cTotal]) || 0));
   }
   // Match to HEMA Ratings: ALIASES first, then the exact name (ignoring case and accents); several fighters with
-  // the name -> the one from Australia or New Zealand, else stop.
+  // the name -> the one from Australia or New Zealand, else stop. A name match from another country, for a fencer the
+  // workbook places in Australia or New Zealand, is accepted only at the workbook's club (e.g. a French national at an NZ
+  // club); at another club it may be a namesake, so the build stops: confirm it with an ALIASES entry.
   const hr = await hemaratingsFighters();
   const byName = new Map();
   for (const p of hr.values()) { const k = norm(p.n); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
-  const byId = new Map(), dropped = [], renamed = [];
+  const byId = new Map(), dropped = [], renamed = [], foreign = [];
   for (const [n, pts] of fencers) {
     const i = info.get(n);
     if (!i) throw new Error(`${n} scored points but is not on the Leaderboard sheet (no club or state)`);
@@ -220,9 +223,15 @@ async function main() {
     if (ALIASES[n] && !f) throw new Error(`Alias for ${n}: fighter ${ALIASES[n]} is not on the HEMA Ratings lists`);
     if (!f) {
       let hits = byName.get(norm(n)) || [];
-      if (hits.length > 1) hits = hits.filter(h => /^(Australia|New Zealand)$/.test(h.nat));
-      if (hits.length > 1) throw new Error(`${n}: several HEMA Ratings fighters of that name (${hits.map(h => h.id).join(", ")}); add one to ALIASES`);
+      const all = hits;
+      if (hits.length > 1) hits = hits.filter(h => AUNZ.test(h.nat));
+      if (all.length > 1 && hits.length !== 1) throw new Error(`${n}: ${all.length} HEMA Ratings fighters of that name ` +
+        `(${all.map(h => `${h.id} ${h.nat || "?"}`).join(", ")}), ${hits.length} from Australia or New Zealand; add the right one to ALIASES`);
       f = hits[0];
+      if (f && TITLE_STATE[i.state] && !AUNZ.test(f.nat) && norm(f.club || "") !== norm(CLUB_FIXES[i.club] || i.club || "")) {
+        foreign.push(`${n} (${i.state}, club ${i.club || "none"} in the workbook): fighter ${f.id}, ${f.nat || "no country"}, club ${f.club || "none"}`);
+        continue;
+      }
     }
     if (!f) { dropped.push(`${n} (${i.state || "no state"}, ${total} points)`); continue; }
     if (f.n !== n) renamed.push(`${n} -> ${f.n}`);
@@ -231,6 +240,8 @@ async function main() {
     const ts = TITLE_STATE[i.state] || null;
     byId.set(f.id, { n: f.n, id: f.id, club: f.club || CLUB_FIXES[i.club] || i.club, state: i.state, ts, pts });
   }
+  if (foreign.length) throw new Error(`Matched by name to a fighter from outside Australia and New Zealand, though the workbook ` +
+    `places them there. If it is the same person, add them to ALIASES; if not, they are not on HEMA Ratings:\n  ${foreign.join("\n  ")}`);
   const out = [...byId.values()].sort((a, b) => a.n.localeCompare(b.n));
   for (const f of out) f.pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 
