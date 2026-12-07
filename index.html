@@ -160,6 +160,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
         <li><b>Season:</b> this year's AU/NZ results, scored by the strength of the opponents each fencer beat. It is a second measure next to placings, because some events make a medal much easier to win than others.</li>
         <li><b>Rising Stars:</b> the biggest climbers from outside the top 16, the top 16's own movement, and the best new fencers this year.</li>
         <li><b>Wins:</b> this year's AU/NZ results ranked simply by the number of bouts won.</li>
+        <li><b>AHFL points:</b> the league's own season points, as recorded by the AHFL, for the National, state and weapon titles.</li>
       </ul>
     </li>
     <li><b>In Current ratings, pick a mode and a comparison.</b> <b>Raw</b> is the published rating. <b>Seeding</b> is cautious about uncertain ratings. <b>Leaderboard</b> is the balanced default. The comparison sets who the win chance is measured against: the median or average fencer, the top 16 or the #1 seed.</li>
@@ -218,13 +219,17 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events. Centurions who have not fenced the division this season, including those no longer active in it, are listed below the table.</p>
     </div>
     <div class="card">
+      <h3>AHFL points</h3>
+      <p>The Australian Historical Fencing League's own season points, copied from the league's results, not recalculated: the top 8 in each listed division score (10, 7, 5, 4, 3, 2, 1, 0.5, with 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. Every result counts from a fencer's first event, with no cap. Overall shows the National table (pick a state for a state table; New Zealand counts as one state), and each weapon shows that weapon's points alone. The leaders after the last event on the calendar are the champions. Equal points share a rank. Fencers from outside Australia and New Zealand score but hold no titles. Below the table, club points add up each club's fencers (taken to be how Strongest Club is decided; not confirmed by the league).</p>
+    </div>
+    <div class="card">
       <h3>Fencer profiles</h3>
-      <p>One fencer's figures from every view, for each division plus Big 3 and Overall: rating, uncertainty, rank and tier in each mode; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
+      <p>One fencer's figures from every view, for each division plus Big 3 and Overall: rating, uncertainty, rank and tier in each mode; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
     </div>
   </div>
 
   <h2>Where the numbers come from</h2>
-  <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January.</p>
+  <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January. AHFL points are the league's own, copied from its results file.</p>
   <p>These are analytical views to support seeding and discussion, not official rankings. <a href="#math">Math explained</a> sets out every formula and the reasons for it. The source code is open: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.</p>
   <div class="cta" style="margin:22px 0 30px">
     <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
@@ -246,7 +251,8 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <a href="#math" data-go="m-rising">8. Rising Stars</a>
     <a href="#math" data-go="m-season">9. Season</a>
     <a href="#math" data-go="m-wins">10. Wins</a>
-    <a href="#math" data-go="m-limits">11. Limitations</a>
+    <a href="#math" data-go="m-ahfl">11. AHFL points</a>
+    <a href="#math" data-go="m-limits">12. Limitations</a>
   </nav>
 
   <h2 id="m-base">1. The starting point: published ratings</h2>
@@ -357,12 +363,19 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <div class="formula">Crowns 👑 = ⌊ career wins / 100 ⌋</div>
   <p><b>Centurion status:</b> one crown for every 100 career wins, taken from the record table on each fencer's HEMA Ratings page: all-time, all steel tournaments of the weapon (mixed, men's, women's and underrepresented genders), summed over the category's divisions for Big 3 and Overall. Formats that mix weapons, such as "Any Weapon" or "Rapier/Sidesword &amp; Dagger", belong to no single division and are not counted. Crowns recognise a long record; they do not affect the order, which is this season's wins. Career wins are read for every Australian and New Zealand fencer on HEMA Ratings' lists, inactive fencers included, so a centurion who has not fenced the division this season (or is no longer active in it) still appears, in a section below the table.</p>
 
-  <h2 id="m-limits">11. Limitations</h2>
+  <h2 id="m-ahfl">11. AHFL points</h2>
+  <div class="formula">Points = Σ points per listed division (top 8: 10, 7, 5, 4, 3, 2, 1, 0.5; +1, +2, +3 per place for 26–35, 36–45, 46+ fencers) + travel bonuses</div>
+  <p>The league's own measure, not this site's: the points are copied from the AHFL's results file, not recalculated, so they include the interstate traveller and isolated state bonuses the league awarded. The season is the calendar year, every result counts from a fencer's first event, and there is no minimum and no best-N cap. The National and state champions are the leaders after the last event on the calendar; a weapon champion leads that weapon's points alone. Fencers from Australian states and New Zealand (one state) are ranked; others score but are listed without a rank. Equal points share a rank, because the league has no published tie-break.</p>
+  <p><b>Club points</b> add up the points of a club's ranked fencers. This is taken to be how Strongest Club is decided, but the league has not published the rule. <b>Big 3</b> adds up longsword, rapier and sabre points; it is not an AHFL title.</p>
+  <p><b>How to read it:</b> placings points reward results at listed events and attendance: a fencer who enters more listed divisions has more chances to score. The Season view is the second measure next to it, weighing each win by the strength of the opponent.</p>
+
+  <h2 id="m-limits">12. Limitations</h2>
   <ul>
     <li><b>Everything follows the published lists.</b> Any error or delay on HEMA Ratings carries through, and fencers inactive for 24 months are not shown.</li>
     <li><b>The mode settings (0.75 in Seeding; 0.9 and 80 in Leaderboard) are chosen, not fitted to data.</b> They set how cautious each mode is.</li>
     <li><b>The win chance is for a single bout</b> against a synthetic reference opponent, not a whole match or pool, and follows each mode's Skill: in Leaderboard mode the gaps are narrowed toward the median, so the chances are closer to 50% than the published ratings would give (section 5).</li>
     <li><b>Season opponents are judged by today's ratings</b>, not their ratings on the day of the bout. An opponent who has improved since makes an old win look better. Using the monthly lists would fix this.</li>
+    <li><b>AHFL points follow the league's results file</b>, names and clubs as the league recorded them: a club entered under two spellings counts as two clubs, and a fencer whose name differs from HEMA Ratings has a separate profile.</li>
     <li><b>Names are matched as text</b> between lists and events (ignoring accents, capitals and spacing). A fencer listed under two spellings is treated as two people.</li>
     <li><b>These are analytical views</b> to support seeding and discussion, not official rankings.</li>
   </ul>
@@ -398,7 +411,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) or <b>Rising Stars</b> (climbers from outside the top 16) or <b>Wins</b> (this year's bouts won). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) <b>Rising Stars</b> (climbers from outside the top 16), <b>Wins</b> (this year's bouts won) or <b>AHFL points</b> (the league's own season points). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
 
   
   
@@ -411,6 +424,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <button class="view" data-view="season" onclick="setView('season')" title="This season's results against the strength of the opponents actually fenced">Season</button>
     <button class="view" data-view="rising" onclick="setView('rising')" title="Fencers outside the top 16 on 1 January, ranked by rating gained since">Rising Stars</button>
     <button class="view" data-view="wins" onclick="setView('wins')" title="This season's AU/NZ bouts, ranked by number of wins">Wins</button>
+    <button class="view" data-view="ahfl" onclick="setView('ahfl')" title="The AHFL's own season points (the National Leaderboard), copied from the league's results">AHFL points</button>
   </nav>
 </div>
 
@@ -603,6 +617,50 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   </div>
 </div>
 
+<div id="ahflView" hidden>
+  <p class="hint" id="ahflHint"></p>
+  <div class="controls">
+    <label>
+      State
+      <select id="ahflState" onchange="setAhflState(this.value)"></select>
+    </label>
+  </div>
+  <div class="summary">
+    <h3>AHFL points summary</h3>
+    <div class="summary-grid" id="ahflSummaryGrid"></div>
+    <div class="small" id="ahflSummaryNote"></div>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by points. Equal points share a rank (=): the AHFL has no published tie-break. Fencers from outside Australia and New Zealand score but hold no titles, so they have no rank.">Rank</th>
+      <th scope="col">Athlete</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="State recorded by the AHFL. NZ counts as one state.">State</th>
+      <th scope="col" title="AHFL points this season, as recorded by the league: top 8 in each listed division, more for larger divisions, plus travel bonuses.">Points</th>
+      <th scope="col" title="Events where the fencer scored points.">Events</th>
+      <th scope="col" title="Points scored at each event, in calendar order.">Results</th>
+    </tr></thead>
+    <tbody id="ahflBody"></tbody>
+  </table>
+  </div>
+  <h3 id="ahflClubTitle">Clubs</h3>
+  <p class="hint" id="ahflClubHint"></p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th scope="col" title="Position by club points. Equal points share a rank (=).">Rank</th>
+      <th scope="col">Club</th>
+      <th scope="col" title="States of the club's scoring fencers.">State</th>
+      <th scope="col" title="Sum of the points of the club's fencers in this table.">Points</th>
+      <th scope="col" title="Club fencers with points in this table.">Fencers</th>
+      <th scope="col">Top scorer</th>
+    </tr></thead>
+    <tbody id="ahflClubBody"></tbody>
+  </table>
+  </div>
+</div>
+
 <div class="footer">
   <span id="loadedAt"></span><br/>
   Data: <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a>, AU/NZ fencers only, cached for up to 5 minutes.
@@ -612,6 +670,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 
 <script src="baseline.js"></script>
 <script src="season.js"></script>
+<script src="ahfl.js"></script>
 <script>
  
 let currentRatingset = 1;
@@ -623,12 +682,14 @@ const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "
 const MODES = ["raw", "conservative", "balanced"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising|wins]
-const VIEWS = ["current", "ytd", "season", "rising", "wins"];
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising|wins|ahfl][&s=<state>, AHFL points only]
+const VIEWS = ["current", "ytd", "season", "rising", "wins", "ahfl"];
 let currentView = "current";
+let ahflState = ""; // AHFL points view: "" = all states (National), else a state code such as VIC or NZ
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   currentView = VIEWS.includes(q.get("v")) ? q.get("v") : "current";
+  ahflState = (q.get("s") || "").toUpperCase();
   const w = q.get("w");
   if (GROUP_NAMES[w]) currentGroup = w;
   else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
@@ -688,6 +749,7 @@ function writeHash() {
   const q = new URLSearchParams();
   q.set("w", currentGroup || currentRatingset);
   if (currentView !== "current") q.set("v", currentView);
+  if (currentView === "ahfl" && ahflState) q.set("s", ahflState);
   q.set("m", document.getElementById("mode").value);
   q.set("r", document.getElementById("referenceMode").value);
   try { history.replaceState(null, "", "#" + q.toString()); } catch (e) { /* e.g. sandboxed preview */ }
@@ -701,6 +763,7 @@ function updateTitle() {
     : currentView === "season" ? `Season ${(window.SEASON && window.SEASON.year) || ""}`.trim()
     : currentView === "rising" ? "Rising Stars"
     : currentView === "wins" ? `Wins ${(window.SEASON && window.SEASON.year) || ""}`.trim()
+    : currentView === "ahfl" ? `AHFL points ${(window.AHFL && window.AHFL.year) || ""}${ahflState ? `, ${ahflState}` : ""}`.trim()
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
@@ -711,6 +774,7 @@ function updateTitle() {
   document.getElementById("seasonView").hidden = currentView !== "season";
   document.getElementById("risingView").hidden = currentView !== "rising";
   document.getElementById("winsView").hidden = currentView !== "wins";
+  document.getElementById("ahflView").hidden = currentView !== "ahfl";
   document.querySelectorAll("#viewButtons button").forEach(b => {
     const on = b.dataset.view === currentView;
     b.classList.toggle("active", on);
@@ -747,6 +811,12 @@ async function setRatingsetGroup(groupName) {
 
 function setView(v) {
   currentView = v;
+  updateTitle();
+  if (window.app) window.app.render();
+}
+
+function setAhflState(s) {
+  ahflState = s;
   updateTitle();
   if (window.app) window.app.render();
 }
@@ -1534,6 +1604,126 @@ return { ...p, skill, sigma, change };
       }).join("");
     },
 
+    // AHFL points (ahfl.js, built by tools/build-ahfl.js from the league's workbook). Points are the league's, not recalculated.
+    // ids: the divisions to add up; state: "" for everyone, else a state code. Ranks only fencers eligible for titles
+    // (Australian states and NZ; Nelson, 2026-12-07); equal points share a rank: the AHFL has no published tie-break.
+    ahflTally(ids, state = "") {
+      const A = window.AHFL;
+      const want = new Set(ids.map(Number));
+      const list = A.fencers.map(f => {
+        const pts = f.pts.filter(([e, d]) => want.has(A.events[e].divisions[d].w));
+        return { n: f.n, club: f.club, state: f.state, title: f.title, pts,
+          total: pts.reduce((t, x) => t + x[2], 0), events: new Set(pts.map(x => x[0])).size };
+      }).filter(p => p.total > 0 && (!state || p.state === state))
+        .sort((a, b) => b.total - a.total || a.n.localeCompare(b.n));
+      let seen = 0, rank = 0, prev = null;
+      for (const p of list) {
+        if (!p.title) { p.rank = null; continue; }
+        seen++;
+        if (p.total !== prev) { rank = seen; prev = p.total; }
+        p.rank = rank;
+      }
+      for (const p of list) p.tie = p.rank != null && list.some(q => q !== p && q.rank === p.rank);
+      return list;
+    },
+
+    // Club points: the sum of the club's fencers' points (Nelson's understanding of Strongest Club, 2026-12-07; not confirmed by the AHFL).
+    ahflClubs(list) {
+      const clubs = new Map();
+      for (const p of list) {
+        if (p.rank == null || !p.club) continue;
+        const c = clubs.get(p.club) || { club: p.club, states: new Set(), total: 0, fencers: [] };
+        c.states.add(p.state); c.total += p.total; c.fencers.push(p);
+        clubs.set(p.club, c);
+      }
+      const out = [...clubs.values()].sort((a, b) => b.total - a.total || a.club.localeCompare(b.club));
+      out.forEach((c, i) => { c.rank = i && out[i - 1].total === c.total ? out[i - 1].rank : i + 1; });
+      for (const c of out) c.tie = out.some(o => o !== c && o.rank === c.rank);
+      return out;
+    },
+
+    renderAhfl() {
+      const esc = ui.esc;
+      const A = window.AHFL;
+      const body = document.getElementById("ahflBody");
+      const hint = document.getElementById("ahflHint");
+      const sel = document.getElementById("ahflState");
+      ui.renderViewSummary("ahfl", [], "");
+      if (!A || !A.fencers) {
+        hint.textContent = "";
+        body.innerHTML = `<tr><td colspan="7">AHFL data (ahfl.js) is missing. Run tools/build-ahfl.js.</td></tr>`;
+        document.getElementById("ahflClubBody").innerHTML = "";
+        return;
+      }
+      const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
+      const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+      const states = A.titleStates.filter(s => A.fencers.some(f => f.title && f.state === s));
+      if (ahflState && !states.includes(ahflState)) ahflState = "";
+      sel.innerHTML = `<option value="">All (National)</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      sel.value = ahflState;
+
+      const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
+      const multi = ids.length > 1;
+      const national = currentGroup === "overall";
+      const label = national ? "National (all weapons)" : currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
+      const divs = A.events.flatMap((e, ei) => e.divisions.filter(d => ids.includes(d.w)).map(d => ({ ...d, ei })));
+      const nEvents = new Set(divs.map(d => d.ei)).size;
+      const list = this.ahflTally(ids, ahflState);
+      const ranked = list.filter(p => p.rank != null);
+      const others = list.length - ranked.length;
+      const title = national ? (ahflState ? `the ${ahflState} state champion` : "the National Champion")
+        : currentGroup ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
+
+      hint.innerHTML = esc(`AHFL ${A.year}, ${label}${ahflState ? `, ${ahflState} fencers` : ""}: the league's own season points, copied from its results (${A.source}), not recalculated. ` +
+        `Points go to the top 8 in each listed division (10, 7, 5, 4, 3, 2, 1, 0.5; 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. ` +
+        `${nEvents} event${nEvents === 1 ? "" : "s"}, ${divs.length} listed division${divs.length === 1 ? "" : "s"}${national ? "" : " in " + (multi ? "these weapons" : "this weapon")}. ` +
+        `Every result counts from a fencer's first event, with no cap. ` +
+        (title ? `The leader after the last event on the calendar is ${title}. ` : `Big 3 adds up longsword, rapier and sabre points: not an AHFL title. `) +
+        `Equal points share a rank (=).` +
+        (others ? ` Fencers from outside Australia and New Zealand score points but hold no titles: they are listed without a rank.` : "")) +
+        ` <a href="https://www.aushistoricalfencing.com/leaderboards" target="_blank" rel="noopener">AHFL leaderboards</a>.`;
+
+      const clubs = this.ahflClubs(list);
+      const leaders = ranked.filter(p => p.rank === 1);
+      const stateLeaders = !ahflState && national ? states.map(s => {
+        const l = this.ahflTally(ids, s).filter(p => p.rank === 1);
+        return l.length ? `${esc(s)} ${l.map(p => ui.fencerLink(p.n)).join(" & ")} ${fmt(l[0].total)}` : "";
+      }).filter(Boolean) : [];
+      ui.renderViewSummary("ahfl", [
+        ["Selected view", `AHFL points ${A.year}`],
+        [currentGroup ? "Category" : "Division", esc(label)],
+        ["State", ahflState ? esc(ahflState) : "All (National)"],
+        ["Events / listed divisions", `${nEvents} / ${divs.length}`],
+        ["Fencers with points", String(ranked.length) + (others ? ` (+${others} from overseas)` : "")],
+        ["Leader", leaders.length ? `${leaders.map(p => ui.fencerLink(p.n)).join(" & ")} ${fmt(leaders[0].total)}` : "–"],
+        ["Median points", ranked.length ? fmt(stats.median(ranked.map(p => p.total))) : "–"],
+        ["Top club", clubs.length ? `${clubs.filter(c => c.rank === 1).map(c => esc(c.club)).join(" & ")} ${fmt(clubs[0].total)}` : "–"],
+        ...(stateLeaders.length ? [["State leaders", stateLeaders.join("<br>")]] : [])
+      ], `From the AHFL's ${A.year} results file, built ${A.generated}. Rows are coloured by points, red (fewest shown) to green (most).`);
+
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="7">No AHFL points ${ahflState ? `for ${esc(ahflState)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
+      } else {
+        const heat = rankingEngine.heatScale(list.map(p => p.total));
+        body.innerHTML = list.map(p => {
+          const rank = p.rank == null ? `<span class="muted" title="Not eligible for AHFL titles (state: ${esc(p.state || "none")})">–</span>` : `${p.tie ? "=" : ""}${p.rank}`;
+          const results = p.pts.map(([e, d, v]) => `${esc(A.events[e].name)}${multi ? ` <span class="muted">${SHORT[A.events[e].divisions[d].w]}</span>` : ""} ${fmt(v)}`).join(" · ");
+          return `<tr style="background:${heat(p.total)}"><td>${rank}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.club)}</td><td>${esc(p.state || "–")}</td>` +
+            `<td>${fmt(p.total)}</td><td>${p.events}</td><td class="small">${results}</td></tr>`;
+        }).join("");
+      }
+
+      document.getElementById("ahflClubTitle").textContent = `Clubs${national && !ahflState ? ": Strongest Club" : ""}`;
+      document.getElementById("ahflClubHint").textContent =
+        `Club points: the sum of the points of the club's fencers above${others ? " (fencers without a rank left out)" : ""}. ` +
+        `Taken to be how the AHFL decides Strongest Club; not confirmed by the league.`;
+      document.getElementById("ahflClubBody").innerHTML = clubs.length ? clubs.map(c => {
+        const top = c.fencers[0];
+        return `<tr><td>${c.tie ? "=" : ""}${c.rank}</td><td>${esc(c.club)}</td><td>${[...c.states].map(esc).join(", ")}</td><td>${fmt(c.total)}</td>` +
+          `<td>${c.fencers.length}</td><td>${ui.fencerLink(top.n)} ${fmt(top.total)}</td></tr>`;
+      }).join("") : `<tr><td colspan="6">No club points.</td></tr>`;
+    },
+
     renderYtd() {
       const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const body = document.getElementById("ytdBody");
@@ -1624,6 +1814,8 @@ return { ...p, skill, sigma, change };
         Object.values(S.divisions || {}).forEach(d => (d.wins || []).forEach(r => addName(r.n)));
         Object.keys(S.career || {}).forEach(k => addName(k.split("|")[0]));
       }
+      const A = window.AHFL;
+      if (A && A.fencers) A.fencers.forEach(f => addName(f.n));
       document.getElementById("profileNames").innerHTML =
         [...names.values()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}"></option>`).join("");
       if (!name) {
@@ -1641,21 +1833,23 @@ return { ...p, skill, sigma, change };
       const careerKey = S && S.career ? Object.keys(S.career).find(k => this.normName(k.split("|")[0]) === key) : null;
       const career = careerKey ? S.career[careerKey] : null;
       const anyOf = o => Object.values(o).find(Boolean);
-      if (!anyOf(rated) && !anyOf(seasonRow) && !anyOf(winsRow) && !anyOf(baseRow) && !career) {
+      const ahflF = A && A.fencers ? A.fencers.find(f => this.normName(f.n) === key) || null : null;
+      if (!anyOf(rated) && !anyOf(seasonRow) && !anyOf(winsRow) && !anyOf(baseRow) && !career && !ahflF) {
         const words = key.split(" ").filter(w => w.length > 2);
         const close = [...names.entries()].filter(([k]) => words.some(w => k.includes(w))).map(([, n]) => n).slice(0, 12);
-        tag.textContent = "No Australian or New Zealand fencer of that name in the ratings, this season's results or the career records.";
+        tag.textContent = "No Australian or New Zealand fencer of that name in the ratings, this season's results, the career records or the AHFL points.";
         out.innerHTML = close.length
           ? `<p>Did you mean: ${close.map(n => `<a href="#fencer=${encodeURIComponent(n)}">${esc(n)}</a>`).join(", ")}?</p>` : "";
         return;
       }
 
       const r0 = anyOf(rated), w0 = anyOf(winsRow);
-      const display = (r0 && r0.athlete) || (w0 && w0.n) || (anyOf(seasonRow) || {}).n || (careerKey ? careerKey.split("|")[0] : name);
-      const club = (r0 && r0.club) || (w0 && w0.club) || (careerKey && (S.careerClubs || {})[careerKey]) || "";
+      const display = (r0 && r0.athlete) || (w0 && w0.n) || (anyOf(seasonRow) || {}).n || (careerKey ? careerKey.split("|")[0] : ahflF ? ahflF.n : name);
+      const club = (r0 && r0.club) || (w0 && w0.club) || (careerKey && (S.careerClubs || {})[careerKey]) || (ahflF && ahflF.club) || "";
       const nat = r0 ? (/new zealand/i.test(r0.nationality) ? "New Zealand" : "Australia")
         : w0 ? (w0.nat === "NZ" ? "New Zealand" : "Australia")
-        : careerKey ? (careerKey.endsWith("|NZ") ? "New Zealand" : "Australia") : "";
+        : careerKey ? (careerKey.endsWith("|NZ") ? "New Zealand" : "Australia")
+        : ahflF && ahflF.title ? (ahflF.state === "NZ" ? "New Zealand" : "Australia") : "";
       const crownsOf = cw => {
         const c = Math.floor((cw || 0) / 100);
         return c ? ` <span class="crown" title="Centurion: ${c * 100}+ career wins (${cw})">${c <= 5 ? "👑".repeat(c) : `👑×${c}`}</span>` : "";
@@ -1821,6 +2015,42 @@ return { ...p, skill, sigma, change };
           ["Career wins", "All-time wins on HEMA Ratings, all steel tournaments of the weapon. One 👑 per 100: centurion status."]
         ], wRows) : `<p class="muted">No wins recorded.</p>`));
       }
+      // AHFL points
+      if (A && A.fencers) {
+        const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+        if (!ahflF) html.push(`<h2>AHFL points ${A.year}</h2><p class="muted">No AHFL points this season (the AHFL scores the top 8 in each listed division).</p>`);
+        else {
+          const place = (gIds, st) => {
+            const l = this.ahflTally(gIds, st);
+            const p = l.find(x => x.n === ahflF.n);
+            if (!p) return null;
+            return { p, txt: p.rank == null ? `<span class="muted">no title (${esc(ahflF.state || "no state")})</span>`
+              : `${p.tie ? "=" : ""}${p.rank} <span class="muted">of ${l.filter(x => x.rank != null).length}</span>` };
+          };
+          const aLink = (label, w) => `<a href="#w=${w}&v=ahfl&m=balanced&r=median">${esc(label)}</a>`;
+          const aRows = [];
+          for (const id of ids) {
+            const r = place([id]);
+            if (r) aRows.push(`<tr><td class="l">${aLink(WEAPON_NAMES[id], id)}</td><td>${fmt(r.p.total)}</td><td>${r.txt}</td><td>${r.p.events}</td></tr>`);
+          }
+          const big3 = place(WEAPON_GROUPS.threeWeapon);
+          if (big3) aRows.push(`<tr><td class="l">${aLink("Big 3", "threeWeapon")} <span class="muted">not an AHFL title</span></td><td>${fmt(big3.p.total)}</td><td>${big3.txt}</td><td>${big3.p.events}</td></tr>`);
+          const nat = place(ids);
+          aRows.push(`<tr><td class="l">${aLink("National (all weapons)", "overall")}</td><td>${fmt(nat.p.total)}</td><td>${nat.txt}</td><td>${nat.p.events}</td></tr>`);
+          const st = ahflF.title ? place(ids, ahflF.state) : null;
+          if (st) aRows.push(`<tr><td class="l"><a href="#w=overall&v=ahfl&s=${encodeURIComponent(ahflF.state)}&m=balanced&r=median">${esc(ahflF.state)} (state)</a></td><td>${fmt(st.p.total)}</td><td>${st.txt}</td><td>${st.p.events}</td></tr>`);
+          const resRows = ahflF.pts.map(([e, d, v]) => {
+            const dv = A.events[e].divisions[d];
+            return `<tr><td class="l">${esc(A.events[e].name)}</td><td>${esc(WEAPON_NAMES[dv.w])}</td><td>${dv.size || "–"}</td><td>${fmt(v)}</td></tr>`;
+          });
+          html.push(`<h2>AHFL points ${A.year}</h2>` + table([
+            ["Division"], ["Points", "AHFL points this season, as recorded by the league."],
+            ["Rank", "Position in the AHFL points view (= shared). Only fencers from Australian states and New Zealand are ranked."], ["Events", "Events where points were scored."]
+          ], aRows) + table([
+            ["Event"], ["Division"], ["Fencers", "Number of fencers in the division, which sets the points per place."], ["Points", "Including any travel bonus."]
+          ], resRows) + `<p class="small">From the AHFL's ${A.year} results file, built ${esc(A.generated)}. State recorded by the AHFL: ${esc(ahflF.state || "none")}.</p>`);
+        }
+      }
       html.push(`<p class="small">Every figure comes from the same data and rules as the views (division names link to them); ranks are among Australian and New Zealand fencers. ` +
         `Ratings are read live from HEMA Ratings; season results and career wins are from season.js, generated ${esc((S && S.generated) || "–")}. <a href="#math">Math explained</a>.</p>`);
       out.innerHTML = html.join("");
@@ -1831,6 +2061,7 @@ return { ...p, skill, sigma, change };
       if (currentView === "season") { this.renderSeason(); writeHash(); return; }
       if (currentView === "rising") { this.renderRising(); writeHash(); return; }
       if (currentView === "wins") { this.renderWins(); writeHash(); return; }
+      if (currentView === "ahfl") { this.renderAhfl(); writeHash(); return; }
       stateManager.syncStateToControls(this.state);
       const derived = this.computeDerived();
       ui.render(this.state, derived);
