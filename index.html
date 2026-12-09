@@ -100,6 +100,24 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 #profile tr.unrated td{color:#7d8590;}
 .psearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;}
 .psearch input{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;font-size:14px;min-width:240px;}
+/* AHFL results entry (#ahfl-entry) */
+#ahflEntry{max-width:1000px;margin:0 auto;line-height:1.5;}
+#ahflEntry h1{font-size:30px;margin:14px 0 4px;}
+#ahflEntry h2{font-size:19px;margin:26px 0 8px;}
+#ahflEntry h3{font-size:16px;margin:0 0 8px;}
+#ahflEntry .tagline{font-size:16px;color:#aeb7c6;margin:0 0 14px;}
+#ahflEntry a{color:#8ab4ff;}
+#ahflEntry input,#ahflEntry select{background:#0f1115;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:5px 8px;font-size:14px;}
+#ahflEntry input.ae-name{min-width:230px;}
+#ahflEntry td,#ahflEntry th{padding:4px 8px;}
+.ae-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+.ae-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#aeb7c6;}
+.ae-div{margin:14px 0;}
+.ae-btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+.ae-btn{background:#2d5bd0;color:#fff;border:1px solid #2d5bd0;border-radius:6px;padding:7px 14px;font-size:14px;cursor:pointer;}
+.ae-btn.sec{background:#121621;border-color:#2a2f3a;color:#e6e6e6;}
+.ae-warn{color:#f0b429;font-size:13px;margin:6px 0;}
+.ae-ok{color:#7ee787;font-size:13px;margin:6px 0;}
 .psearch button{background:#2d5bd0;color:#fff;border:1px solid #2d5bd0;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer;}
 </style>
 </head>
@@ -224,7 +242,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     </div>
     <div class="card">
       <h3>AHFL points</h3>
-      <p>The Australian Historical Fencing League's own season points, copied from the league's results, not recalculated: the top 8 in each listed division score (10, 7, 5, 4, 3, 2, 1, 0.5, with 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. Every result counts from a fencer's first event, with no cap. Overall shows the National table (pick a state for a state table; New Zealand counts as one state, and the ACT counts as NSW), and each weapon shows that weapon's points alone. The leaders after the last event on the calendar are the champions. Equal points share a rank. Fencers from outside Australia and New Zealand score but hold no titles. Names and clubs are as on HEMA Ratings. Below the table, club points add up each club's fencers (taken to be how Strongest Club is decided; not confirmed by the league).</p>
+      <p>The Australian Historical Fencing League's own season points, copied from the league's results, not recalculated: the top 8 in each listed division score (10, 7, 5, 4, 3, 2, 1, 0.5, with 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. Every result counts from a fencer's first event, with no cap. Overall shows the National table (pick a state for a state table; New Zealand counts as one state, and the ACT counts as NSW), and each weapon shows that weapon's points alone. The leaders after the last event on the calendar are the champions. Equal points share a rank. Fencers from outside Australia and New Zealand score but hold no titles. Names and clubs are as on HEMA Ratings. Below the table, club points add up each club's fencers (taken to be how Strongest Club is decided; not confirmed by the league). New events need no workbook: enter each listed division's top 8 on the <a href="#ahfl-entry">AHFL results page</a>, which works out the points and gives a season file to publish.</p>
     </div>
     <div class="card">
       <h3>State filter</h3>
@@ -403,6 +421,42 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <h1 id="profileName"></h1>
   <p class="tagline" id="profileTag"></p>
   <div id="profileBody"></div>
+</section>
+
+<section id="ahflEntry" hidden>
+  <p class="topbar"><a href="#guide">Guide</a>&nbsp;·&nbsp;<a href="#w=overall&v=ahfl&m=balanced&r=median">AHFL points</a>&nbsp;·&nbsp;<a href="#w=overall&m=balanced&r=median">Open the ratings</a></p>
+  <h1>AHFL results</h1>
+  <p class="tagline">Enter an event's details and the top 8 of each listed division. The page works out every placed fencer's AHFL points under the league's rules, with no workbook. Save each event, then download the season file for the AHFL points view.</p>
+  <div class="card">
+    <h3>Event</h3>
+    <div class="ae-grid">
+      <label>Event name <input id="aeName" placeholder="e.g. Sword Fight IX"/></label>
+      <label>Date <input id="aeDate" type="date"/></label>
+      <label title="The state the event was held in, for the interstate traveller and isolated state bonuses.">State held in
+        <select id="aeState"><option value="">Choose</option><option>NSW</option><option>ACT</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option><option>NZ</option></select>
+      </label>
+    </div>
+  </div>
+  <div id="aeDivs"></div>
+  <datalist id="aeNames"></datalist>
+  <p class="small" id="aeNamesNote">Loading fencer names from HEMA Ratings…</p>
+  <h2>Points</h2>
+  <div id="aeResult"><p class="small">Enter the event and at least one division.</p></div>
+  <div class="ae-btns">
+    <button class="ae-btn" id="aeSave">Save event</button>
+    <button class="ae-btn sec" id="aeClear">Clear the form</button>
+  </div>
+  <p id="aeSaveMsg"></p>
+  <h2>Saved events</h2>
+  <p class="small">Saved in this browser only. Download the season file to publish them: it holds the season's events already on the site plus the ones saved here (a saved event replaces one of the same name).</p>
+  <div id="aeSaved"></div>
+  <div class="ae-btns">
+    <label class="small">Season <select id="aeYear"></select></label>
+    <button class="ae-btn" id="aeDownload">Download season file (ahfl.js)</button>
+  </div>
+  <p class="small" id="aeDownloadNote"></p>
+  <h2>Rules used</h2>
+  <p class="small">From the AHFL Guiding Documents Package (28/02/2023), checked against the league's 2026 results (30 of 35 divisions reproduced exactly; the others had scoring irregularities). In each listed division: places 1 to 8 score 10, 7, 5, 4, 3, 2, 1 and 0.5; every placed fencer gets +1, +2 or +3 in divisions of 26–35, 36–45 or 46+ fencers; +1 to a placed fencer from another state than the event's (New Zealand is one state, the ACT is its own state here, and fencers from overseas count as travellers); +1 to every placed fencer at an event in an isolated state (WA, Tasmania). The bonuses add up. Divisions need 16+ fencers; at most 3 per event. A fencer's state is the one the AHFL recorded for them, else their club's state on HEMA Ratings, else New Zealand for New Zealanders; change it in the State column if it is wrong. Tied places are not handled: the league has no tie rule.</p>
 </section>
 
 <div id="appRoot">
@@ -735,14 +789,20 @@ function updateLanding() {
   const onMath = location.hash === "#math";
   profileName = location.hash.startsWith("#fencer=") ? new URLSearchParams(location.hash.slice(1)).get("fencer") : null;
   const onProfile = profileName != null;
-  onLanding = onMath || onProfile || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
-  document.getElementById("landing").hidden = !onLanding || onMath || onProfile;
+  const onEntry = location.hash === "#ahfl-entry";
+  onLanding = onMath || onProfile || onEntry || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
+  document.getElementById("landing").hidden = !onLanding || onMath || onProfile || onEntry;
+  document.getElementById("ahflEntry").hidden = !onEntry;
   document.getElementById("math").hidden = !onMath;
   document.getElementById("profile").hidden = !onProfile;
   document.getElementById("appRoot").hidden = onLanding;
   if (onProfile) {
     document.title = `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`;
     window.scrollTo(0, 0);
+  } else if (onEntry) {
+    document.title = "AHFL results | AU-NZ Smart Ratings";
+    window.scrollTo(0, 0);
+    if (window.renderAhflEntry) window.renderAhflEntry();
   } else if (onMath) {
     document.title = "Math explained | AU-NZ Smart Ratings";
     window.scrollTo(0, 0);
@@ -784,6 +844,7 @@ function updateTitle() {
   const stateText = stateFilter ? `, ${stateFilter}` : "";
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}${stateText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
+    : location.hash === "#ahfl-entry" ? "AHFL results | AU-NZ Smart Ratings"
     : profileName != null ? `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`
     : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText}${stateText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
@@ -1754,7 +1815,8 @@ return { ...p, skill, sigma, change };
       const title = national ? (stateFilter ? `the ${stateFilter} state champion` : "the National Champion")
         : currentGroup || stateFilter ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
 
-      hint.innerHTML = esc(`AHFL ${A.year}, ${label}${stateFilter ? `, ${stateFilter} fencers` : ""}: the league's own season points, copied from its results (${A.source}), not recalculated. ` +
+      hint.innerHTML = esc(`AHFL ${A.year}, ${label}${stateFilter ? `, ${stateFilter} fencers` : ""}: the league's own season points, ` +
+        (A.calculated ? `from its results (${A.source}); events entered on the AHFL results page are calculated there from each division's top 8 under the league's rules. ` : `copied from its results (${A.source}), not recalculated. `) +
         `Points go to the top 8 in each listed division (10, 7, 5, 4, 3, 2, 1, 0.5; 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. ` +
         `${nEvents} event${nEvents === 1 ? "" : "s"}, ${divs.length} listed division${divs.length === 1 ? "" : "s"}${national ? "" : " in " + (multi ? "these weapons" : "this weapon")}. ` +
         `Every result counts from a fencer's first event, with no cap. Names and clubs are as on HEMA Ratings. ` +
@@ -1763,7 +1825,7 @@ return { ...p, skill, sigma, change };
           : `The leader after the last event on the calendar is ${title}. `) +
         `Equal points share a rank (=).` +
         (others ? ` Fencers from outside Australia and New Zealand score points but hold no titles: they are listed without a rank.` : "")) +
-        ` <a href="https://www.aushistoricalfencing.com/leaderboards" target="_blank" rel="noopener">AHFL leaderboards</a>.`;
+        ` <a href="https://www.aushistoricalfencing.com/leaderboards" target="_blank" rel="noopener">AHFL leaderboards</a>. <a href="#ahfl-entry">Enter an event's results</a>.`;
 
       const clubs = this.ahflClubs(list);
       const leaders = ranked.filter(p => p.rank === 1);
@@ -2271,6 +2333,282 @@ return { ...p, skill, sigma, change };
     const v = document.getElementById("profileInput").value.trim();
     if (v) location.hash = "fencer=" + encodeURIComponent(v);
   });
+  // ---- AHFL results entry (#ahfl-entry): top 8 per listed division -> AHFL points; season file download. ----
+  // Same rules as tools/ahfl-points.js (keep the two in step). Display and download only: nothing is sent anywhere.
+  const ahflEntry = {
+    PLACE_POINTS: [10, 7, 5, 4, 3, 2, 1, 0.5],
+    sizeBonus: n => n >= 46 ? 3 : n >= 36 ? 2 : n >= 26 ? 1 : 0,
+    ISOLATED: ["WA", "TAS"],
+    STATES: ["NSW", "ACT", "NT", "QLD", "SA", "TAS", "VIC", "WA", "NZ"],
+    WEAPONS: [[1, "Longsword"], [5, "Rapier"], [4, "Rapier & Dagger"], [3, "Sabre"], [9, "Sidesword"], [6, "Sword & Buckler"]],
+    KEY: "ahflEntries",
+    built: false,
+    people: null, // normName -> { name, club, nat }
+
+    el: id => document.getElementById(id),
+    saved() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
+    store(list) { localStorage.setItem(this.KEY, JSON.stringify(list)); },
+
+    build() {
+      if (this.built) return;
+      this.built = true;
+      const stateOpts = `<option value="">?</option>` + this.STATES.map(s => `<option>${s}</option>`).join("") + `<option value="Overseas">Overseas</option>`;
+      this.el("aeDivs").innerHTML = [0, 1, 2].map(d => `<div class="card ae-div">
+        <h3>Listed division ${d + 1}</h3>
+        <div class="ae-grid">
+          <label>Weapon <select id="aeW${d}"><option value="">Not used</option>${this.WEAPONS.map(([id, n]) => `<option value="${id}">${n}</option>`).join("")}</select></label>
+          <label title="Everyone who fenced the division, all tiers together.">Fencers in the division <input id="aeN${d}" type="number" min="0" style="width:90px"/></label>
+        </div>
+        <table><thead><tr><th>Place</th><th>Fencer (as on HEMA Ratings)</th><th>State</th><th>Club</th></tr></thead><tbody>` +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<tr><td>${i + 1}</td><td><input class="ae-name" id="aeF${d}_${i}" list="aeNames" autocomplete="off"/></td>` +
+          `<td><select id="aeS${d}_${i}">${stateOpts}</select></td><td class="small" id="aeC${d}_${i}"></td></tr>`).join("") +
+        `</tbody></table></div>`).join("");
+      const root = this.el("ahflEntry");
+      root.addEventListener("input", e => {
+        const m = e.target.id.match(/^aeF(\d)_(\d)$/);
+        if (m) this.fillState(+m[1], +m[2]);
+        if (/^aeS\d_\d$/.test(e.target.id)) e.target.dataset.manual = e.target.value ? "1" : "";
+        this.recalc();
+      });
+      root.addEventListener("change", () => this.recalc());
+      this.el("aeSave").addEventListener("click", () => this.save());
+      this.el("aeClear").addEventListener("click", () => { this.setForm(null); this.el("aeSaveMsg").textContent = ""; });
+      this.el("aeDownload").addEventListener("click", () => this.download());
+      this.el("aeSaved").addEventListener("click", e => {
+        const b = e.target.closest("button[data-act]");
+        if (!b) return;
+        const list = this.saved(), i = +b.dataset.i;
+        if (b.dataset.act === "edit") { this.setForm(list[i]); window.scrollTo(0, 0); }
+        if (b.dataset.act === "del" && confirm(`Delete ${list[i].name} from this browser?`)) { list.splice(i, 1); this.store(list); this.renderSaved(); }
+      });
+      this.loadPeople();
+      this.renderSaved();
+    },
+
+    // Every AU/NZ fencer on the six current lists (worker), for the name list, clubs and states.
+    async loadPeople() {
+      try {
+        const all = await app.loadAllDivisions();
+        this.people = new Map();
+        for (const list of Object.values(all)) for (const p of list) {
+          const k = app.normName(p.athlete);
+          const prev = this.people.get(k);
+          if (!prev || (!prev.club && p.club)) this.people.set(k, { name: p.athlete, club: p.club || "", nat: p.nationality || "" });
+        }
+        const names = [...this.people.values()].map(p => p.name).sort((a, b) => a.localeCompare(b));
+        this.el("aeNames").innerHTML = names.map(n => `<option value="${ui.esc(n)}">`).join("");
+        this.el("aeNamesNote").textContent = `${names.length} Australian and New Zealand fencers from HEMA Ratings' current lists are suggested as you type.`;
+      } catch (e) {
+        this.el("aeNamesNote").textContent = "Could not load fencer names from HEMA Ratings: type names exactly and choose each fencer's state.";
+      }
+      for (let d = 0; d < 3; d++) for (let i = 0; i < 8; i++) this.fillState(d, i);
+      this.recalc();
+    },
+
+    // Raw state for the travel bonus (the ACT stays ACT): the AHFL's recorded state, else the club's, else NZ / Overseas.
+    autoState(name) {
+      const k = app.normName(name);
+      const A = window.AHFL;
+      const rec = A && A.fencers.find(f => app.normName(f.n) === k);
+      if (rec && rec.state) return this.STATES.includes(rec.state) ? rec.state : "Overseas";
+      const p = this.people && this.people.get(k);
+      if (!p) return "";
+      const clubs = new Map(Object.entries((window.CLUBS && window.CLUBS.states) || {}).map(([c, s]) => [app.clubKey(c), s]));
+      const byClub = p.club && clubs.get(app.clubKey(p.club));
+      if (byClub) return byClub;
+      if (/new zealand/i.test(p.nat)) return "NZ";
+      return /australia/i.test(p.nat) ? "" : "Overseas";
+    },
+
+    fillState(d, i) {
+      const name = this.el(`aeF${d}_${i}`).value.trim();
+      const sel = this.el(`aeS${d}_${i}`);
+      const p = this.people && this.people.get(app.normName(name));
+      this.el(`aeC${d}_${i}`).textContent = p ? p.club : name && this.people ? "not on HEMA Ratings' current lists" : "";
+      if (!sel.dataset.manual) sel.value = name ? this.autoState(name) : "";
+    },
+
+    readForm() {
+      const ev = { name: this.el("aeName").value.trim(), date: this.el("aeDate").value, state: this.el("aeState").value, divisions: [] };
+      for (let d = 0; d < 3; d++) {
+        const w = Number(this.el(`aeW${d}`).value);
+        if (!w) continue;
+        const placed = [];
+        for (let i = 0; i < 8; i++) {
+          const n = this.el(`aeF${d}_${i}`).value.trim();
+          if (!n) continue;
+          const p = this.people && this.people.get(app.normName(n));
+          placed.push({ place: i + 1, n: p ? p.name : n, state: this.el(`aeS${d}_${i}`).value, onHR: !!p, club: p ? p.club : "" });
+        }
+        ev.divisions.push({ w, size: Number(this.el(`aeN${d}`).value) || 0, placed });
+      }
+      return ev;
+    },
+
+    setForm(ev) {
+      this.el("aeName").value = ev ? ev.name : "";
+      this.el("aeDate").value = ev ? ev.date : "";
+      this.el("aeState").value = ev ? ev.state : "";
+      for (let d = 0; d < 3; d++) {
+        const div = ev && ev.divisions[d];
+        this.el(`aeW${d}`).value = div ? String(div.w) : "";
+        this.el(`aeN${d}`).value = div ? div.size : "";
+        for (let i = 0; i < 8; i++) {
+          const f = div && div.placed.find(x => x.place === i + 1);
+          this.el(`aeF${d}_${i}`).value = f ? f.n : "";
+          const sel = this.el(`aeS${d}_${i}`);
+          sel.dataset.manual = f && f.state && f.state !== this.autoState(f.n) ? "1" : "";
+          sel.value = f ? f.state : "";
+          this.fillState(d, i);
+        }
+      }
+      this.recalc();
+    },
+
+    // One division's rows: place points, size bonus, interstate traveller, isolated state.
+    points(div, eventState) {
+      return div.placed.map(f => {
+        const base = this.PLACE_POINTS[f.place - 1];
+        const size = this.sizeBonus(div.size);
+        const travel = f.state && eventState && f.state !== eventState ? 1 : 0;
+        const iso = this.ISOLATED.includes(eventState) ? 1 : 0;
+        return { ...f, base, size, travel, iso, total: base + size + travel + iso };
+      });
+    },
+
+    problems(ev) {
+      const out = [];
+      if (!ev.name) out.push("Give the event a name.");
+      if (!ev.date) out.push("Give the event's date.");
+      if (!ev.state) out.push("Choose the state the event was held in.");
+      if (!ev.divisions.length) out.push("Choose a weapon for at least one listed division.");
+      const ws = ev.divisions.map(d => d.w);
+      if (new Set(ws).size !== ws.length) out.push("The same weapon is listed twice.");
+      ev.divisions.forEach(d => {
+        const wn = WEAPON_NAMES[d.w];
+        if (!d.size) out.push(`${wn}: enter the number of fencers in the division.`);
+        else if (d.size < 16) out.push(`${wn}: ${d.size} fencers; a listed division needs 16 or more.`);
+        if (d.size && d.size < d.placed.length) out.push(`${wn}: more places than fencers.`);
+        if (d.placed.length < 8) out.push(`${wn}: ${8 - d.placed.length} of the 8 places are empty.`);
+        const seen = new Set();
+        d.placed.forEach(f => {
+          const k = app.normName(f.n);
+          if (seen.has(k)) out.push(`${wn}: ${f.n} is entered twice.`);
+          seen.add(k);
+          if (!f.state) out.push(`${wn}: choose ${f.n}'s state.`);
+          if (this.people && !f.onHR) out.push(`${wn}: ${f.n} is not on HEMA Ratings' current lists (check the spelling; new fencers appear once the event is on HEMA Ratings).`);
+        });
+      });
+      return out;
+    },
+
+    recalc() {
+      const ev = this.readForm();
+      const esc = ui.esc, fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+      const probs = this.problems(ev);
+      if (!ev.divisions.length) { this.el("aeResult").innerHTML = `<p class="small">Enter the event and at least one division.</p>`; return; }
+      const totals = new Map();
+      let html = ev.state ? `<p class="small">${esc(ev.name || "Event")}, held in ${esc(ev.state)}${this.ISOLATED.includes(ev.state) ? ": an isolated state, so every placed fencer gets +1" : ""}.</p>` : "";
+      for (const d of ev.divisions) {
+        const rows = this.points(d, ev.state);
+        html += `<h3>${esc(WEAPON_NAMES[d.w])}: ${d.size || "?"} fencers${this.sizeBonus(d.size) ? `, +${this.sizeBonus(d.size)} per place for size` : ""}</h3>` +
+          `<table><thead><tr><th>Place</th><th>Fencer</th><th>State</th><th>Place pts</th><th>Size</th><th>Travel</th><th>Isolated</th><th>Points</th></tr></thead><tbody>` +
+          rows.map(r => `<tr><td>${r.place}</td><td>${esc(r.n)}</td><td>${esc(r.state || "?")}</td><td>${fmt(r.base)}</td><td>${r.size || ""}</td><td>${r.travel || ""}</td><td>${r.iso || ""}</td><td><b>${fmt(r.total)}</b></td></tr>`).join("") +
+          `</tbody></table>`;
+        for (const r of rows) { const t = totals.get(app.normName(r.n)) || { n: r.n, state: r.state, total: 0 }; t.total += r.total; totals.set(app.normName(r.n), t); }
+      }
+      const list = [...totals.values()].sort((a, b) => b.total - a.total || a.n.localeCompare(b.n));
+      html += `<h3>Event totals</h3><table><thead><tr><th>Fencer</th><th>State</th><th>Points</th></tr></thead><tbody>` +
+        list.map(t => `<tr><td>${esc(t.n)}</td><td>${esc(t.state || "?")}</td><td><b>${fmt(t.total)}</b></td></tr>`).join("") + `</tbody></table>`;
+      html += probs.map(p => `<p class="ae-warn">${esc(p)}</p>`).join("");
+      this.el("aeResult").innerHTML = html;
+    },
+
+    save() {
+      const ev = this.readForm();
+      const msg = this.el("aeSaveMsg");
+      const blocking = this.problems(ev).filter(p => !/not on HEMA Ratings|places are empty|needs 16/.test(p));
+      if (blocking.length) { msg.className = "ae-warn"; msg.textContent = "Not saved: " + blocking.join(" "); return; }
+      const list = this.saved().filter(e => !(app.normName(e.name) === app.normName(ev.name) && e.date.slice(0, 4) === ev.date.slice(0, 4)));
+      list.push({ name: ev.name, date: ev.date, state: ev.state,
+        divisions: ev.divisions.map(d => ({ w: d.w, size: d.size, placed: d.placed.map(f => ({ place: f.place, n: f.n, state: f.state })) })) });
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      this.store(list);
+      msg.className = "ae-ok";
+      msg.textContent = `Saved ${ev.name} in this browser. Download the season file to publish it.`;
+      this.renderSaved();
+    },
+
+    renderSaved() {
+      const list = this.saved(), esc = ui.esc;
+      this.el("aeSaved").innerHTML = list.length
+        ? `<table><thead><tr><th>Date</th><th>Event</th><th>State</th><th>Divisions</th><th></th></tr></thead><tbody>` +
+          list.map((e, i) => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)}</td><td>${esc(e.state)}</td><td>${e.divisions.map(d => esc(WEAPON_NAMES[d.w])).join(", ")}</td>` +
+            `<td><button class="ae-btn sec" data-act="edit" data-i="${i}">Edit</button> <button class="ae-btn sec" data-act="del" data-i="${i}">Delete</button></td></tr>`).join("") + `</tbody></table>`
+        : `<p class="small">No events saved in this browser yet.</p>`;
+      const years = [...new Set(list.map(e => e.date.slice(0, 4)))].sort().reverse();
+      const sel = this.el("aeYear"), prev = sel.value;
+      sel.innerHTML = years.map(y => `<option>${y}</option>`).join("");
+      if (years.includes(prev)) sel.value = prev;
+      this.el("aeDownload").disabled = !years.length;
+    },
+
+    // Season file: the season already on the site (if the same year), minus events re-entered here, plus the saved events.
+    // Fencers not on HEMA Ratings' current lists are left out (as for the workbook; they appear once they are listed).
+    download() {
+      const year = Number(this.el("aeYear").value);
+      const entries = this.saved().filter(e => Number(e.date.slice(0, 4)) === year);
+      if (!entries.length) return;
+      const A = window.AHFL && window.AHFL.year === year ? window.AHFL : { events: [], fencers: [], source: "" };
+      const replaced = new Set(entries.map(e => app.normName(e.name)));
+      const keepIdx = [], events = [];
+      A.events.forEach((e, i) => { if (!replaced.has(app.normName(e.name))) { keepIdx[i] = events.length; events.push(e); } });
+      const fencers = new Map();
+      for (const f of A.fencers) {
+        const pts = f.pts.filter(p => keepIdx[p[0]] != null).map(p => [keepIdx[p[0]], p[1], p[2]]);
+        fencers.set(app.normName(f.n), { ...f, pts });
+      }
+      const left = [];
+      for (const e of entries) {
+        const ei = events.length;
+        events.push({ name: e.name, date: e.date, state: e.state, divisions: e.divisions.map(d => ({ name: WEAPON_NAMES[d.w], w: d.w, size: d.size })) });
+        e.divisions.forEach((d, di) => {
+          for (const r of this.points(d, e.state)) {
+            const k = app.normName(r.n);
+            const p = this.people && this.people.get(k);
+            let f = fencers.get(k);
+            if (!f) {
+              if (!p) { left.push(`${r.n} (${e.name})`); continue; }
+              const ts = r.state === "ACT" ? "NSW" : this.STATES.includes(r.state) ? r.state : null;
+              f = { n: p.name, id: null, club: p.club, state: r.state === "Overseas" ? p.nat : r.state, ts, pts: [] };
+              fencers.set(k, f);
+            }
+            f.pts.push([ei, di, r.total]);
+          }
+        });
+      }
+      const out = [...fencers.values()].filter(f => f.pts.length).sort((a, b) => a.n.localeCompare(b.n));
+      for (const f of out) f.pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const data = {
+        year, source: [A.source, "results entered on the AHFL results page"].filter(Boolean).join(" and "),
+        generated: new Date().toISOString().slice(0, 10), calculated: true,
+        titleStates: ["NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA", "NZ"], events, fencers: out
+      };
+      const text = "// Generated by the AHFL results page (index.html#ahfl-entry). Do not edit by hand.\n" +
+        `window.AHFL = ${JSON.stringify(data)};\n`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+      a.download = "ahfl.js";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      this.el("aeDownloadNote").textContent = `Downloaded ahfl.js for ${year}: ${events.length} events, ${out.length} fencers. Replace ahfl.js in the site's repository with it (commit and push, or upload it on GitHub); the AHFL points view shows it about a minute later.` +
+        (left.length ? ` Left out, not on HEMA Ratings' current lists: ${left.join("; ")}.` : "");
+    }
+  };
+  window.renderAhflEntry = () => ahflEntry.build();
+  window.ahflEntry = ahflEntry; // for testing from the console
+  if (location.hash === "#ahfl-entry") ahflEntry.build();
+
   // The profile loads its own data, so it can show before the ratings table has loaded.
   window.renderProfile = name => app.renderProfile(name);
   if (profileName != null) app.renderProfile(profileName);
