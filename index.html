@@ -223,6 +223,10 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <p>The Australian Historical Fencing League's own season points, copied from the league's results, not recalculated: the top 8 in each listed division score (10, 7, 5, 4, 3, 2, 1, 0.5, with 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. Every result counts from a fencer's first event, with no cap. Overall shows the National table (pick a state for a state table; New Zealand counts as one state, and the ACT counts as NSW), and each weapon shows that weapon's points alone. The leaders after the last event on the calendar are the champions. Equal points share a rank. Fencers from outside Australia and New Zealand score but hold no titles. Names and clubs are as on HEMA Ratings. Below the table, club points add up each club's fencers (taken to be how Strongest Club is decided; not confirmed by the league).</p>
     </div>
     <div class="card">
+      <h3>State filter</h3>
+      <p>The State menu, under the view buttons, shows only one state's fencers (New Zealand counts as one state) in any view, with ranks renumbered within it. It changes nothing else: medians, references, tiers, the Rising Stars top 16 and the AU/NZ ranks still use every AU/NZ fencer. A fencer's state is their club's state on HEMA Ratings (from the club list, or the club's city when the state is blank); if HEMA Ratings has none, New Zealanders count as NZ and others take the state the AHFL recorded. The ACT counts as NSW. Fencers with no known state appear only under All. AHFL points use the state the league recorded, so the two can differ for a fencer who has changed clubs.</p>
+    </div>
+    <div class="card">
       <h3>Fencer profiles</h3>
       <p>One fencer's figures from every view, for each division plus Big 3 and Overall: rating, uncertainty, rank and tier in each mode; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
     </div>
@@ -411,7 +415,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 </nav>
 
 <h2 id="pageTitle">AU-NZ Smart Ratings</h2>
-<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) <b>Rising Stars</b> (climbers from outside the top 16), <b>Wins</b> (this year's bouts won) or <b>AHFL points</b> (the league's own season points). Up to 100 fencers are shown. Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
+<p class="lede">Ranks Australian and New Zealand fencers by estimated strength, not just published HEMA rating. Pick a weapon or category, then a view: <b>Current ratings</b> (choose a mode: Raw, Seeding or Leaderboard), <b>Year to date</b> (rating gained since 1 January), <b>Season</b> (this year's results against the strength of each opponent) <b>Rising Stars</b> (climbers from outside the top 16), <b>Wins</b> (this year's bouts won) or <b>AHFL points</b> (the league's own season points). Up to 100 fencers are shown. The <b>State</b> menu narrows any view to one state's fencers (or New Zealand's). Hover a column heading for what it means, or read <a href="#guide-method">how the numbers work</a>.</p>
 
   
   
@@ -426,6 +430,15 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <button class="view" data-view="wins" onclick="setView('wins')" title="This season's AU/NZ bouts, ranked by number of wins">Wins</button>
     <button class="view" data-view="ahfl" onclick="setView('ahfl')" title="The AHFL's own season points (the National Leaderboard), copied from the league's results">AHFL points</button>
   </nav>
+</div>
+<div class="controls" id="stateControls">
+  <label title="Show only fencers from one state (or New Zealand). Ranks are renumbered within it; every rule and comparison still uses all AU/NZ fencers.">
+    State
+    <select id="stateFilter" onchange="setStateFilter(this.value)">
+      <option value="">All (AU/NZ)</option>
+      <option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option><option>NZ</option>
+    </select>
+  </label>
 </div>
 
 <div id="currentView">
@@ -619,12 +632,6 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 
 <div id="ahflView" hidden>
   <p class="hint" id="ahflHint"></p>
-  <div class="controls">
-    <label>
-      State
-      <select id="ahflState" onchange="setAhflState(this.value)"></select>
-    </label>
-  </div>
   <div class="summary">
     <h3>AHFL points summary</h3>
     <div class="summary-grid" id="ahflSummaryGrid"></div>
@@ -671,6 +678,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <script src="baseline.js"></script>
 <script src="season.js"></script>
 <script src="ahfl.js"></script>
+<script src="clubs.js"></script>
 <script>
  
 let currentRatingset = 1;
@@ -682,15 +690,18 @@ const GROUP_NAMES = {threeWeapon: "Big 3 (Longsword, Rapier, Sabre)", overall: "
 const MODES = ["raw", "conservative", "balanced"];
 const REFERENCES = ["median", "mean", "top16", "top1"];
 
-// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising|wins|ahfl][&s=<state>, AHFL points only]
+// Shareable links: #w=<weapon id | threeWeapon | overall>&m=<mode>&r=<reference>[&v=ytd|season|rising|wins|ahfl][&s=<state>]
 const VIEWS = ["current", "ytd", "season", "rising", "wins", "ahfl"];
 let currentView = "current";
-let ahflState = ""; // AHFL points view: "" = all states (National), else a state code such as VIC or NZ
+let stateFilter = ""; // State filter, every view: "" = all AU/NZ fencers (National in AHFL points), else a code in STATE_CODES
+const STATE_CODES = ["NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA", "NZ"];
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   currentView = VIEWS.includes(q.get("v")) ? q.get("v") : "current";
-  ahflState = (q.get("s") || "").toUpperCase();
-  if (ahflState === "ACT") ahflState = "NSW"; // the ACT counts as NSW for state titles
+  stateFilter = (q.get("s") || "").toUpperCase();
+  if (stateFilter === "ACT") stateFilter = "NSW"; // the ACT counts as NSW, as in the AHFL's state titles
+  if (!STATE_CODES.includes(stateFilter)) stateFilter = "";
+  document.getElementById("stateFilter").value = stateFilter;
   const w = q.get("w");
   if (GROUP_NAMES[w]) currentGroup = w;
   else if (WEAPON_NAMES[w]) { currentGroup = null; currentRatingset = Number(w); }
@@ -750,7 +761,7 @@ function writeHash() {
   const q = new URLSearchParams();
   q.set("w", currentGroup || currentRatingset);
   if (currentView !== "current") q.set("v", currentView);
-  if (currentView === "ahfl" && ahflState) q.set("s", ahflState);
+  if (stateFilter) q.set("s", stateFilter);
   q.set("m", document.getElementById("mode").value);
   q.set("r", document.getElementById("referenceMode").value);
   try { history.replaceState(null, "", "#" + q.toString()); } catch (e) { /* e.g. sandboxed preview */ }
@@ -764,12 +775,13 @@ function updateTitle() {
     : currentView === "season" ? `Season ${(window.SEASON && window.SEASON.year) || ""}`.trim()
     : currentView === "rising" ? "Rising Stars"
     : currentView === "wins" ? `Wins ${(window.SEASON && window.SEASON.year) || ""}`.trim()
-    : currentView === "ahfl" ? `AHFL points ${(window.AHFL && window.AHFL.year) || ""}${ahflState ? `, ${ahflState}` : ""}`.trim()
+    : currentView === "ahfl" ? `AHFL points ${(window.AHFL && window.AHFL.year) || ""}`.trim()
     : (document.getElementById("mode").selectedOptions[0]?.text || "");
-  document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}`;
+  const stateText = stateFilter ? `, ${stateFilter}` : "";
+  document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}${stateText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
     : profileName != null ? `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`
-    : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText} | AU-NZ Smart Ratings`;
+    : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText}${stateText} | AU-NZ Smart Ratings`;
   document.getElementById("currentView").hidden = currentView !== "current";
   document.getElementById("ytdView").hidden = currentView !== "ytd";
   document.getElementById("seasonView").hidden = currentView !== "season";
@@ -814,8 +826,8 @@ function setView(v) {
   if (window.app) window.app.render();
 }
 
-function setAhflState(s) {
-  ahflState = s;
+function setStateFilter(s) {
+  stateFilter = s;
   updateTitle();
   if (window.app) window.app.render();
 }
@@ -1079,7 +1091,8 @@ return { ...p, skill, sigma, change };
         this.metricRow("Top-16 changes", String(derived.top16DifferenceCount)),
         this.metricRow(sigmaLabel, `${derived.top16MaxRd.toFixed(1)}`)
       ].join("");
-      dom.summaryNote.textContent = `${preset.label} is a curated analytical lens on the same published rating base.`;
+      dom.summaryNote.textContent = `${preset.label} is a curated analytical lens on the same published rating base.` +
+        (stateFilter ? ` State filter: ${derived.shown.length} ${stateFilter} fencer${derived.shown.length === 1 ? "" : "s"} shown; the figures above and the tiers are for all AU/NZ fencers (– : outside the AU/NZ top ${CONFIG.topN}).` : "");
     },
 
     // Summary box for the Year to date, Season and Rising Stars views.
@@ -1103,6 +1116,7 @@ return { ...p, skill, sigma, change };
     renderTable(sorted, tierMap, gradeMap, heat, winProb, spreadCuts) {
       dom.tbody.innerHTML = "";
       document.getElementById("spreadHeader").hidden = !spreadCuts;
+      if (!sorted.length) { this.showError(stateFilter ? `No ${stateFilter} fencers in this list.` : "No fencers in this list."); return; }
       sorted.forEach((p, i) => {
         const tier = tierMap.get(p.athlete);
         const grade = gradeMap.get(p.athlete);
@@ -1110,7 +1124,7 @@ return { ...p, skill, sigma, change };
         tr.style.background = heat(p.skill);
         tr.innerHTML =
           `<td>${i + 1}</td>` +
-          `<td>${tier}${grade}</td>` +
+          `<td>${tier ? tier + (grade || "") : "–"}</td>` +
           `<td>${ui.fencerLink(p.athlete)}</td>` +
           `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
@@ -1125,11 +1139,11 @@ return { ...p, skill, sigma, change };
 
     render(state, derived) {
       updateTitle();
-      dom.modeHint.textContent = labels.getModeHint(state.mode, state.referenceMode);
+      dom.modeHint.textContent = labels.getModeHint(state.mode, state.referenceMode) + app.stateNote();
       dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of winning a single bout against the selected reference opponent: the rating system's expected score, from displayed skill, allowing for both sides' uncertainty.">?</span>`;
       dom.winPctHeader.title = `Chance of winning a single bout against the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent: the rating system's expected score, allowing for both sides' uncertainty.`;
       this.renderSummary(state, derived);
-      this.renderTable(derived.sorted, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb, derived.spreadCuts);
+      this.renderTable(derived.shown, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb, derived.spreadCuts);
     }
   };
 
@@ -1168,8 +1182,10 @@ return { ...p, skill, sigma, change };
       const winProb = rankingEngine.createWinProbability(reference);
       const fullSorted = enriched.slice().sort((a, b) => b.skill - a.skill);
       const sorted = fullSorted.slice(0, CONFIG.topN);
-      const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted);
-      const heat = rankingEngine.createHeatFunction(sorted);
+      const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted); // tiers from the AU/NZ table, whatever the State filter
+      // State filter: the state's fencers in AU/NZ order (display only; reference, tiers and summary use all AU/NZ fencers).
+      const shown = stateFilter ? fullSorted.filter(p => this.inState(p.athlete, p.club, p.nationality)).slice(0, CONFIG.topN) : sorted;
+      const heat = rankingEngine.createHeatFunction(shown);
       const averageChange = stats.mean(enriched.map(p => p.change));
       const maxAbsChange = Math.max(...enriched.map(p => Math.abs(p.change)), 0);
       const rawTop16 = this.rawSorted.slice(0, 16).map(p => p.athlete);
@@ -1183,6 +1199,7 @@ return { ...p, skill, sigma, change };
         winProb,
         fullSorted,
         sorted,
+        shown,
         tierMap,
         gradeMap,
         heat,
@@ -1232,6 +1249,38 @@ return { ...p, skill, sigma, change };
       };
     });
 },
+
+    // State of a fencer, for the State filter: their club's state on HEMA Ratings (clubs.js, by club name); if the club
+    // has none there, New Zealand nationality counts as NZ, else the state the AHFL recorded (ahfl.js). The ACT counts
+    // as NSW. null: unknown (such fencers show only under All). `nat` is optional (looked up in the live lists).
+    stateOf(name, club, nat) {
+      if (!this.stateMaps) {
+        const clubs = new Map(Object.entries((window.CLUBS && window.CLUBS.states) || {}).map(([c, st]) => [this.clubKey(c), st]));
+        const ahfl = new Map(((window.AHFL && window.AHFL.fencers) || []).map(f => [this.normName(f.n), f.state]));
+        this.stateMaps = { clubs, ahfl };
+      }
+      const fix = st => st === "ACT" ? "NSW" : STATE_CODES.includes(st) ? st : null;
+      const byClub = club ? this.stateMaps.clubs.get(this.clubKey(club)) : null;
+      if (byClub) return fix(byClub);
+      if (nat == null) nat = (this.natByName && this.natByName.get(this.normName(name))) || "";
+      if (/^(nz|new zealand)$/i.test(nat)) return "NZ";
+      return fix(this.stateMaps.ahfl.get(this.normName(name)));
+    },
+
+    // Club names compared ignoring case, accents, punctuation and HTML entities (the lists and club page differ slightly).
+    clubKey(c) {
+      return this.normName(c).replace(/&#?\w+;/g, "").replace(/[^a-z0-9]/g, "");
+    },
+
+    // True if the State filter is off or the fencer is in the chosen state.
+    inState(name, club, nat) {
+      return !stateFilter || this.stateOf(name, club, nat) === stateFilter;
+    },
+
+    // Sentence for a view's hint when the State filter is on.
+    stateNote() {
+      return stateFilter ? ` Showing ${stateFilter} fencers only (state of their club on HEMA Ratings): ranks are renumbered within ${stateFilter}; every rule and comparison still uses all AU/NZ fencers.` : "";
+    },
 
     normName(s) {
       return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -1314,6 +1363,11 @@ return { ...p, skill, sigma, change };
       }
       const res = this.computeRising();
       if (!res) { hint.textContent = ""; body.innerHTML = `<tr><td colspan="7">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      if (stateFilter) { // the rule (AU/NZ top 16 on 1 Jan, AU/NZ ranks) is unchanged; only the rows shown are filtered
+        const keep = p => this.inState(p.athlete, p.club);
+        res.climbers = res.climbers.filter(keep); res.top = res.top.filter(keep); res.newcomers = res.newcomers.filter(keep);
+        res.topMissing = 0;
+      }
       const label = window.BASELINE.label || "1 January";
       const shown = res.climbers.slice(0, CONFIG.topN);
       const best = res.climbers[0];
@@ -1321,6 +1375,7 @@ return { ...p, skill, sigma, change };
       const stillTop = res.top.filter(p => p.nowRank <= RISING_EXCLUDE_TOP).length;
       ui.renderViewSummary("rising", [
         ["Selected view", "Rising Stars"],
+        ...(stateFilter ? [["State", stateFilter]] : []),
         ["Baseline", esc(label)],
         ["Climbers listed", String(res.climbers.length)],
         ["Largest gain", best ? `${ui.fencerLink(best.athlete)} ${ui.signed(best.gain)}` : "–"],
@@ -1334,15 +1389,15 @@ return { ...p, skill, sigma, change };
       const heatTop = rankingEngine.heatScale(res.top.map(p => p.gain));
       const heatNew = rankingEngine.heatScale(res.newcomers.slice(0, RISING_NEW_SHOWN).map(p => p.now));
       hint.textContent = `Fencers outside the AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by published rating gained since. ` +
-        `Big gains from few events are partly noise.`;
+        `Big gains from few events are partly noise.` + this.stateNote();
       body.innerHTML = res.climbers.length
         ? shown.map((p, i) =>
           `<tr style="background:${heatGain(p.gain)}"><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td><span class="pos">+${p.gain.toFixed(1)}</span></td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
-        : `<tr><td colspan="7">No fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
+        : `<tr><td colspan="7">No ${stateFilter ? stateFilter + " " : ""}fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
       const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
-      topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}, ranked by rating change since, gains and losses.` +
+      topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}${stateFilter ? `: the ${res.top.length} from ${stateFilter} still listed` : ""}, ranked by rating change since, gains and losses.` +
         (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
       topBody.innerHTML = res.top.map((p, i) =>
         `<tr style="background:${heatTop(p.gain)}"><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
@@ -1395,7 +1450,8 @@ return { ...p, skill, sigma, change };
       const hint = document.getElementById("seasonHint");
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
       const ids = WEAPON_GROUPS[currentGroup];
-      const { list, detail } = this.seasonGroupList(S, ids);
+      const { list: all, detail } = this.seasonGroupList(S, ids);
+      const list = all.filter(p => this.inState(p.athlete, p.club, p.nationality));
       const provDivs = ids.filter(id => S.divisions[String(id)] && S.divisions[String(id)].provisional).map(id => WEAPON_NAMES[id]);
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
       hint.textContent =
@@ -1406,11 +1462,12 @@ return { ...p, skill, sigma, change };
         ` * marks a provisional result: bouts at only one event` +
         (provDivs.length ? `, or a division provisional as a whole this season (${provDivs.join(", ")})` : "") +
         `. Rows with any provisional result are marked provisional. ` +
-        ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ") + ".";
+        ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ") + "." + this.stateNote();
       const isProv = p => (detail.get(p.athlete) || []).some(x => x.prov);
       ui.renderViewSummary("season", [
         ["Selected view", `Season ${S.year}`],
         ["Category", GROUP_NAMES[currentGroup]],
+        ...(stateFilter ? [["State", stateFilter]] : []),
         ["Results to", S.through ? esc(S.through) : "–"],
         ["AU/NZ events", S.events != null ? String(S.events) : "–"],
         ["Fencers listed", String(list.length)],
@@ -1419,7 +1476,7 @@ return { ...p, skill, sigma, change };
         ["Median season score", list.length ? stats.median(list.map(p => p.rating)).toFixed(0) : "–"]
       ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Rows are coloured by season score, red (lowest listed) to green (highest).`);
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="6">No fencer is listed in enough divisions this season yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6">No ${stateFilter ? stateFilter + " " : ""}fencer is listed in enough divisions this season yet.</td></tr>`;
         return;
       }
       const shown = list.slice(0, CONFIG.topN);
@@ -1451,27 +1508,30 @@ return { ...p, skill, sigma, change };
       this.setSeasonHeaders(!!currentGroup);
       if (currentGroup) { this.renderSeasonGroup(S); return; }
       const div = S.divisions[String(currentRatingset)];
-      if (!div || !div.rows.length) {
+      const rows = div ? div.rows.filter(p => this.inState(p.n, p.club, p.nat)) : [];
+      if (!rows.length) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="6">No season results for this division yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6">No season results ${stateFilter && div && div.rows.length ? `for ${stateFilter} fencers ` : ""}in this division yet.</td></tr>`;
         return;
       }
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
       hint.textContent =
         `Season ${S.year}: high performers by the difficulty of the matches they won, judged by opponents' published ratings.${through} ` +
         `Listed at ${S.rule.minBouts}+ bouts; "provisional" means bouts at only one event.` +
-        (div.provisional ? ` ${div.name} is provisional as a whole this season: too few events for a reliable ranking.` : "");
-      const shown = div.rows.slice(0, CONFIG.topN);
+        (div.provisional ? ` ${div.name} is provisional as a whole this season: too few events for a reliable ranking.` : "") +
+        this.stateNote();
+      const shown = rows.slice(0, CONFIG.topN);
       const heat = rankingEngine.heatScale(shown.map(p => p.p));
       ui.renderViewSummary("season", [
         ["Selected view", `Season ${S.year}`],
         ["Division", esc(div.name || WEAPON_NAMES[currentRatingset])],
+        ...(stateFilter ? [["State", stateFilter]] : []),
         ["Results to", S.through ? esc(S.through) : "–"],
         ["AU/NZ events (all divisions)", S.events != null ? String(S.events) : "–"],
-        ["Fencers listed", String(div.rows.length)],
-        ["Provisional fencers", String(div.rows.filter(p => p.prov).length)],
-        ["Top performance", `${ui.fencerLink(div.rows[0].n)} ${div.rows[0].p.toFixed(0)}`],
-        ["Median performance", stats.median(div.rows.map(p => p.p)).toFixed(0)],
+        ["Fencers listed", String(rows.length)],
+        ["Provisional fencers", String(rows.filter(p => p.prov).length)],
+        ["Top performance", `${ui.fencerLink(rows[0].n)} ${rows[0].p.toFixed(0)}`],
+        ["Median performance", stats.median(rows.map(p => p.p)).toFixed(0)],
         ["Division status", div.provisional ? "Provisional this season" : "Settled"]
       ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Rows are coloured by season performance, red (lowest listed) to green (highest).`);
       body.innerHTML = shown.map((p, i) =>
@@ -1514,7 +1574,10 @@ return { ...p, skill, sigma, change };
       }
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
       const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
-      const { byName, list } = this.winsTally(S, ids);
+      const { byName, list: all } = this.winsTally(S, ids);
+      // State filter: the state's fencers only, ranks renumbered among them (equal wins still share a rank).
+      const list = stateFilter ? all.filter(p => this.inState(p.n, p.club, p.nat)) : all;
+      if (stateFilter) list.forEach((p, i) => { p.rank = i && list[i - 1].w === p.w ? list[i - 1].rank : i + 1; });
       // Centurion status: one crown per 100 career (all-time) wins in the division, or across the category's divisions.
       // `career` covers every AU/NZ fencer on HEMA Ratings' lists, inactive ones included; matched by name, ignoring case and accents.
       const career = S.career || null;
@@ -1537,7 +1600,7 @@ return { ...p, skill, sigma, change };
       const away = career ? [...careerByName.entries()]
         .filter(([k]) => !byName.has(k))
         .map(([k, e]) => ({ n: e.n, nat: e.nat, club: e.club || clubOf.get(k) || "", c: e.c, cw: sumIds(e.c) }))
-        .filter(p => p.cw >= 100)
+        .filter(p => p.cw >= 100 && this.inState(p.n, p.club, p.nat))
         .map(p => ({ ...p, crowns: Math.floor(p.cw / 100) }))
         .sort((a, b) => b.cw - a.cw || a.n.localeCompare(b.n)) : [];
       const awayBox = document.getElementById("winsAwayBox");
@@ -1559,13 +1622,14 @@ return { ...p, skill, sigma, change };
         `Fencers with the same number of wins share a rank; within it, fewer losses first. ` +
         (currentGroup ? `Wins are added up across ${ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ")}. ` : "") +
         `More events mean more chances to win: see the Season view for the strength of the opponents beaten.` +
-        (career ? ` 👑 Centurion: one crown for every 100 career wins${currentGroup ? " across these divisions" : " in this division"}, all-time, from HEMA Ratings.` : "");
+        (career ? ` 👑 Centurion: one crown for every 100 career wins${currentGroup ? " across these divisions" : " in this division"}, all-time, from HEMA Ratings.` : "") +
+        this.stateNote();
       document.getElementById("winsCol7").textContent = currentGroup ? "Divisions (wins)" : "Events";
       document.getElementById("winsCol7").title = currentGroup
         ? "Wins in each division. LS Longsword, RA Rapier, RD Rapier & Dagger, SA Sabre, SS Sidesword, SB Sword & Buckler."
         : "AU/NZ events with bouts in this division this season.";
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="8">No bouts recorded this season yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">No bouts recorded ${stateFilter ? `for ${stateFilter} fencers ` : ""}this season yet.</td></tr>`;
         return;
       }
       const totalW = list.reduce((s, p) => s + p.w, 0);
@@ -1573,6 +1637,7 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("wins", [
         ["Selected view", `Wins ${S.year}`],
         [currentGroup ? "Category" : "Division", esc(label)],
+        ...(stateFilter ? [["State", stateFilter]] : []),
         ["Results to", S.through ? esc(S.through) : "–"],
         ["Fencers with a bout", String(list.length)],
         ["Most wins", `${ui.fencerLink(list[0].n)} ${list[0].w}`],
@@ -1644,7 +1709,6 @@ return { ...p, skill, sigma, change };
       const A = window.AHFL;
       const body = document.getElementById("ahflBody");
       const hint = document.getElementById("ahflHint");
-      const sel = document.getElementById("ahflState");
       ui.renderViewSummary("ahfl", [], "");
       if (!A || !A.fencers) {
         hint.textContent = "";
@@ -1655,9 +1719,6 @@ return { ...p, skill, sigma, change };
       const SHORT = {1: "LS", 5: "RA", 4: "RD", 3: "SA", 9: "SS", 6: "SB"};
       const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
       const states = A.titleStates.filter(s => A.fencers.some(f => f.ts === s));
-      if (ahflState && !states.includes(ahflState)) { ahflState = ""; updateTitle(); }
-      sel.innerHTML = `<option value="">All (National)</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-      sel.value = ahflState;
 
       const ids = currentGroup ? WEAPON_GROUPS[currentGroup] : [currentRatingset];
       const multi = ids.length > 1;
@@ -1665,18 +1726,18 @@ return { ...p, skill, sigma, change };
       const label = national ? "National (all weapons)" : currentGroup ? GROUP_NAMES[currentGroup] : WEAPON_NAMES[currentRatingset];
       const divs = A.events.flatMap((e, ei) => e.divisions.filter(d => ids.includes(d.w)).map(d => ({ ...d, ei })));
       const nEvents = new Set(divs.map(d => d.ei)).size;
-      const list = this.ahflTally(ids, ahflState);
+      const list = this.ahflTally(ids, stateFilter);
       const ranked = list.filter(p => p.rank != null);
       const others = list.length - ranked.length;
-      const title = national ? (ahflState ? `the ${ahflState} state champion` : "the National Champion")
-        : currentGroup || ahflState ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
+      const title = national ? (stateFilter ? `the ${stateFilter} state champion` : "the National Champion")
+        : currentGroup || stateFilter ? "" : `the ${WEAPON_NAMES[currentRatingset]} champion`;
 
-      hint.innerHTML = esc(`AHFL ${A.year}, ${label}${ahflState ? `, ${ahflState} fencers` : ""}: the league's own season points, copied from its results (${A.source}), not recalculated. ` +
+      hint.innerHTML = esc(`AHFL ${A.year}, ${label}${stateFilter ? `, ${stateFilter} fencers` : ""}: the league's own season points, copied from its results (${A.source}), not recalculated. ` +
         `Points go to the top 8 in each listed division (10, 7, 5, 4, 3, 2, 1, 0.5; 1 to 3 more per place in divisions of 26 or more), plus travel bonuses. ` +
         `${nEvents} event${nEvents === 1 ? "" : "s"}, ${divs.length} listed division${divs.length === 1 ? "" : "s"}${national ? "" : " in " + (multi ? "these weapons" : "this weapon")}. ` +
         `Every result counts from a fencer's first event, with no cap. Names and clubs are as on HEMA Ratings. ` +
         (currentGroup && !national ? `Big 3 adds up longsword, rapier and sabre points: not an AHFL title. `
-          : !national && ahflState ? `This table shows ${ahflState} fencers only, which is not an AHFL title: the ${WEAPON_NAMES[currentRatingset]} champion is the leader of the national table (State: All). `
+          : !national && stateFilter ? `This table shows ${stateFilter} fencers only, which is not an AHFL title: the ${WEAPON_NAMES[currentRatingset]} champion is the leader of the national table (State: All). `
           : `The leader after the last event on the calendar is ${title}. `) +
         `Equal points share a rank (=).` +
         (others ? ` Fencers from outside Australia and New Zealand score points but hold no titles: they are listed without a rank.` : "")) +
@@ -1684,14 +1745,14 @@ return { ...p, skill, sigma, change };
 
       const clubs = this.ahflClubs(list);
       const leaders = ranked.filter(p => p.rank === 1);
-      const stateLeaders = !ahflState && national ? states.map(s => {
+      const stateLeaders = !stateFilter && national ? states.map(s => {
         const l = this.ahflTally(ids, s).filter(p => p.rank === 1);
         return l.length ? `${esc(s)} ${l.map(p => ui.fencerLink(p.n)).join(" & ")} ${fmt(l[0].total)}` : "";
       }).filter(Boolean) : [];
       ui.renderViewSummary("ahfl", [
         ["Selected view", `AHFL points ${A.year}`],
         [currentGroup ? "Category" : "Division", esc(label)],
-        ["State", ahflState ? esc(ahflState) : "All (National)"],
+        ["State", stateFilter ? esc(stateFilter) : "All (National)"],
         ["Events / listed divisions", `${nEvents} / ${divs.length}`],
         ["Fencers with points", String(ranked.length) + (others ? ` (+${others} from overseas)` : "")],
         ["Leader", leaders.length ? `${leaders.map(p => ui.fencerLink(p.n)).join(" & ")} ${fmt(leaders[0].total)}` : "–"],
@@ -1701,7 +1762,7 @@ return { ...p, skill, sigma, change };
       ], `From the AHFL's ${A.year} results file, built ${A.generated}. Rows are coloured by points, red (fewest shown) to green (most).`);
 
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="7">No AHFL points ${ahflState ? `for ${esc(ahflState)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7">No AHFL points ${stateFilter ? `for ${esc(stateFilter)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
       } else {
         const heat = rankingEngine.heatScale(list.map(p => p.total));
         body.innerHTML = list.map(p => {
@@ -1712,7 +1773,7 @@ return { ...p, skill, sigma, change };
         }).join("");
       }
 
-      document.getElementById("ahflClubTitle").textContent = `Clubs${national && !ahflState ? ": Strongest Club" : ""}`;
+      document.getElementById("ahflClubTitle").textContent = `Clubs${national && !stateFilter ? ": Strongest Club" : ""}`;
       document.getElementById("ahflClubHint").textContent =
         `Club points: the sum of the points of the club's fencers above${others ? " (fencers without a rank left out)" : ""}. ` +
         `Taken to be how the AHFL decides Strongest Club; not confirmed by the league.`;
@@ -1727,18 +1788,21 @@ return { ...p, skill, sigma, change };
       const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const body = document.getElementById("ytdBody");
       const hint = document.getElementById("ytdHint");
-      const res = this.computeYtd();
+      let res = this.computeYtd();
       ui.renderViewSummary("ytd", [], "");
       if (!res) { body.innerHTML = `<tr><td colspan="6">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      if (stateFilter) res = { ranked: res.ranked.filter(p => this.inState(p.athlete, p.club)), noBase: res.noBase.filter(p => this.inState(p.athlete, p.club, p.nationality)) };
       const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
       const label = window.BASELINE.label || "1 January";
       hint.textContent = `Change in published rating since ${label}, same weapon like for like. ` +
         `Big swings for fencers with few events are partly noise. ` +
-        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating${currentGroup ? ` (or baselines in fewer than ${OVERALL_BEST_N} divisions)` : ""} are listed after the ranked fencers.` : "");
+        (res.noBase.length ? `${res.noBase.length} fencer(s) with no baseline rating${currentGroup ? ` (or baselines in fewer than ${OVERALL_BEST_N} divisions)` : ""} are listed after the ranked fencers.` : "") +
+        this.stateNote();
       const changes = res.ranked.map(p => p.change);
       const top = res.ranked[0], bottom = res.ranked[res.ranked.length - 1];
       ui.renderViewSummary("ytd", [
         ["Selected view", "Year to date"],
+        ...(stateFilter ? [["State", stateFilter]] : []),
         ["Baseline", esc(label)],
         ["Fencers compared", String(res.ranked.length)],
         ["Improved / declined", `${changes.filter(v => v > 0).length} / ${changes.filter(v => v < 0).length}`],
@@ -2140,6 +2204,7 @@ return { ...p, skill, sigma, change };
 
   this.players = players.filter(p => this.isAUorNZ(p.nationality));
   this.rawRows = this.players.slice(); // per-weapon rows, before any Overall aggregation
+  this.natByName = new Map(this.rawRows.map(p => [this.normName(p.athlete), p.nationality || ""]));
 
   this.spreadCuts = null;
   if (currentGroup) {
