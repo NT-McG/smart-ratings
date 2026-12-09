@@ -55,7 +55,7 @@ browser (index.html)  ->  Cloudflare Worker (worker.js)  ->  hemaratings.com
 
 hemaratings.com has no public API and does not allow cross-origin requests, so `worker.js` fetches `periods/details/?ratingsetid=N`, parses the table and returns JSON with CORS enabled (5 minute cache). The page filters the result to Australia and New Zealand.
 
-Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `6` (sword & buckler), `9` (sidesword). Anything else returns 400.
+Worker query: `?ratingsetid=` one of `1` (longsword, default), `3` (sabre), `4` (rapier & dagger), `5` (rapier), `6` (sword & buckler), `9` (sidesword). Anything else returns 400. For the AHFL results page: `?events=aunz&year=YYYY` lists the year's Australian and New Zealand events (id, name, date, country, city), and `?event=<id>` returns one event's details (name, date, city, each tournament's fencers, every fencer's nationality and club).
 
 ## Run and deploy
 
