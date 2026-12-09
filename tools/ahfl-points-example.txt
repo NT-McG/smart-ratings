@@ -1,0 +1,23 @@
+# Example input for tools/ahfl-points.js: Riddle of Steel 2026 (Adelaide), the order the AHFL's 2026 results imply.
+# Run: node tools/ahfl-points.js tools/ahfl-points-example.txt
+Event: https://hemaratings.com/events/details/3027/
+
+Longsword
+1 Travis McKenzie
+2 Mark Holgate
+3 Jack Jones
+4 Katherine Livingston
+5 Noah Sarunic
+6 Rhys Kinlough
+7 Jack Wyrill
+8 Dalton Stedall
+
+Sabre
+1 Mark Holgate
+2 Travis McKenzie
+3 Katherine Livingston
+4 Jack Jones
+5 Dalton Stedall
+6 Noah Sarunic
+7 Paulo D'Alberti
+8 Daniel Withey
