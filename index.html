@@ -224,7 +224,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     </div>
     <div class="card">
       <h3>State filter</h3>
-      <p>The State menu, under the view buttons, shows only one state's fencers (New Zealand counts as one state) in any view, with ranks renumbered within it. It changes nothing else: medians, references, tiers, the Rising Stars top 16 and the AU/NZ ranks still use every AU/NZ fencer. A fencer's state is their club's state on HEMA Ratings (from the club list, or the club's city when the state is blank); if HEMA Ratings has none, New Zealanders count as NZ and others take the state the AHFL recorded. The ACT counts as NSW. Fencers with no known state appear only under All. AHFL points use the state the league recorded, so the two can differ for a fencer who has changed clubs.</p>
+      <p>The State menu, under the view buttons, shows only one state's fencers (New Zealand counts as one state) in any view, with ranks renumbered within it. It changes nothing else: medians, references, tiers, the Rising Stars top 16 and the AU/NZ ranks still use every AU/NZ fencer. A fencer's state is the one the AHFL recorded for them, as in the AHFL points view; for fencers not in the AHFL's results, their club's state on HEMA Ratings (from the club list, or the club's city when the state is blank); failing that, New Zealanders count as NZ. The ACT counts as NSW. Fencers with no known state appear only under All.</p>
     </div>
     <div class="card">
       <h3>Fencer profiles</h3>
@@ -1250,9 +1250,9 @@ return { ...p, skill, sigma, change };
     });
 },
 
-    // State of a fencer, for the State filter: their club's state on HEMA Ratings (clubs.js, by club name); if the club
-    // has none there, New Zealand nationality counts as NZ, else the state the AHFL recorded (ahfl.js). The ACT counts
-    // as NSW. null: unknown (such fencers show only under All). `nat` is optional (looked up in the live lists).
+    // State of a fencer, for the State filter (Nelson, 2026-12-09): the state the AHFL recorded (ahfl.js), as in the AHFL
+    // points view; else their club's state on HEMA Ratings (clubs.js, by club name); else New Zealand nationality counts
+    // as NZ. The ACT counts as NSW. null: unknown (shown only under All). `nat` is optional (looked up in the live lists).
     stateOf(name, club, nat) {
       if (!this.stateMaps) {
         const clubs = new Map(Object.entries((window.CLUBS && window.CLUBS.states) || {}).map(([c, st]) => [this.clubKey(c), st]));
@@ -1260,11 +1260,12 @@ return { ...p, skill, sigma, change };
         this.stateMaps = { clubs, ahfl };
       }
       const fix = st => st === "ACT" ? "NSW" : STATE_CODES.includes(st) ? st : null;
+      const byAhfl = fix(this.stateMaps.ahfl.get(this.normName(name)));
+      if (byAhfl) return byAhfl;
       const byClub = club ? this.stateMaps.clubs.get(this.clubKey(club)) : null;
       if (byClub) return fix(byClub);
       if (nat == null) nat = (this.natByName && this.natByName.get(this.normName(name))) || "";
-      if (/^(nz|new zealand)$/i.test(nat)) return "NZ";
-      return fix(this.stateMaps.ahfl.get(this.normName(name)));
+      return /^(nz|new zealand)$/i.test(nat) ? "NZ" : null;
     },
 
     // Club names compared ignoring case, accents, punctuation and HTML entities (the lists and club page differ slightly).
@@ -1279,7 +1280,7 @@ return { ...p, skill, sigma, change };
 
     // Sentence for a view's hint when the State filter is on.
     stateNote() {
-      return stateFilter ? ` Showing ${stateFilter} fencers only (state of their club on HEMA Ratings): ranks are renumbered within ${stateFilter}; every rule and comparison still uses all AU/NZ fencers.` : "";
+      return stateFilter ? ` Showing ${stateFilter} fencers only (the state the AHFL recorded, else their club's state on HEMA Ratings): ranks are renumbered within ${stateFilter}; every rule and comparison still uses all AU/NZ fencers.` : "";
     },
 
     normName(s) {
