@@ -429,8 +429,14 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p class="tagline">Enter an event's details and the top 8 of each listed division. The page works out every placed fencer's AHFL points under the league's rules, with no workbook. Save each event, then download the season file for the AHFL points view.</p>
   <div class="card">
     <h3>Event</h3>
+    <div class="ae-grid" style="margin-bottom:6px">
+      <label>Find the event on HEMA Ratings <select id="aeHR"><option value="">Loading events…</option></select></label>
+      <label>or paste its link <input id="aeHRLink" placeholder="https://hemaratings.com/events/details/2862/" style="min-width:300px"/></label>
+      <button class="ae-btn" id="aeFill" type="button">Fill in</button>
+    </div>
+    <p class="small" id="aeHRNote">Choosing an event fills in its name, date, state, divisions and division sizes, and suggests only the fencers who fenced each division. Check them; everything can still be changed by hand.</p>
     <div class="ae-grid">
-      <label>Event name <input id="aeName" placeholder="e.g. Sword Fight IX"/></label>
+      <label>Event name <input id="aeName" placeholder="e.g. Sword Fight IX" style="min-width:260px"/></label>
       <label>Date <input id="aeDate" type="date"/></label>
       <label title="The state the event was held in, for the interstate traveller and isolated state bonuses.">State held in
         <select id="aeState"><option value="">Choose</option><option>NSW</option><option>ACT</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option><option>NZ</option></select>
@@ -2344,6 +2350,15 @@ return { ...p, skill, sigma, change };
     KEY: "ahflEntries",
     built: false,
     people: null, // normName -> { name, club, nat }
+    hr: null,     // the HEMA Ratings event filled in: { id, name, date, country, city, tournaments, fighters }
+    // Event city on HEMA Ratings -> state (as in tools/ahfl-points.js). Unknown cities leave the state to choose.
+    CITY_STATE: { Sydney: "NSW", "Frenchs Forest": "NSW", Armidale: "NSW", Newcastle: "NSW", Wollongong: "NSW", Canberra: "ACT", Stromlo: "ACT",
+      Melbourne: "VIC", Geelong: "VIC", Ballarat: "VIC", Bendigo: "VIC", Brisbane: "QLD", Logan: "QLD", "Gold Coast": "QLD", "Sunshine Coast": "QLD",
+      Toowoomba: "QLD", Townsville: "QLD", Cairns: "QLD", Adelaide: "SA", Perth: "WA", Fremantle: "WA", Hobart: "TAS", Launceston: "TAS", Darwin: "NT", "Alice Springs": "NT" },
+    // Open tournaments of each weapon on HEMA Ratings (tiers included), as in tools/ahfl-points.js.
+    WEAPON_RE: { 1: /^(Mixed|Men's|Open) Steel Longsword\b/i, 4: /^(Mixed|Men's|Open) Steel Rapier (&|and) Dagger\b/i, 5: /^(Mixed|Men's|Open) Steel Single Rapier\b/i,
+      3: /^(Mixed|Men's|Open) Steel Sabre\b/i, 9: /^(Mixed|Men's|Open) Steel Single Sidesword\b/i, 6: /^(Mixed|Men's|Open) Steel (?!.*side\s*sword).*\bSword (&|and) Buckler\b/i },
+    NOT_OPEN: /\b(masters?|juniors?|youth|under\s*\d+|u\d{2}|novice|beginners?|rookie|women'?s)\b/i,
 
     el: id => document.getElementById(id),
     saved() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
@@ -2360,9 +2375,9 @@ return { ...p, skill, sigma, change };
           <label title="Everyone who fenced the division, all tiers together.">Fencers in the division <input id="aeN${d}" type="number" min="0" style="width:90px"/></label>
         </div>
         <table><thead><tr><th>Place</th><th>Fencer (as on HEMA Ratings)</th><th>State</th><th>Club</th></tr></thead><tbody>` +
-        [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<tr><td>${i + 1}</td><td><input class="ae-name" id="aeF${d}_${i}" list="aeNames" autocomplete="off"/></td>` +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<tr><td>${i + 1}</td><td><input class="ae-name" id="aeF${d}_${i}" list="aeNames${d}" autocomplete="off"/></td>` +
           `<td><select id="aeS${d}_${i}">${stateOpts}</select></td><td class="small" id="aeC${d}_${i}"></td></tr>`).join("") +
-        `</tbody></table></div>`).join("");
+        `</tbody></table><datalist id="aeNames${d}"></datalist></div>`).join("");
       const root = this.el("ahflEntry");
       root.addEventListener("input", e => {
         const m = e.target.id.match(/^aeF(\d)_(\d)$/);
@@ -2370,7 +2385,18 @@ return { ...p, skill, sigma, change };
         if (/^aeS\d_\d$/.test(e.target.id)) e.target.dataset.manual = e.target.value ? "1" : "";
         this.recalc();
       });
-      root.addEventListener("change", () => this.recalc());
+      root.addEventListener("change", e => {
+        const m = e.target.id.match(/^aeW(\d)$/);
+        if (m) this.fillDivision(+m[1]);
+        if (e.target.id === "aeHR" && e.target.value) this.fillFromHR(e.target.value);
+        this.recalc();
+      });
+      this.el("aeFill").addEventListener("click", () => {
+        const v = this.el("aeHRLink").value.trim() || this.el("aeHR").value;
+        const id = (v.match(/(\d+)\/?\s*$/) || [])[1];
+        if (id) this.fillFromHR(id); else this.el("aeHRNote").textContent = "Choose an event, or paste its HEMA Ratings link.";
+      });
+      this.loadEvents();
       this.el("aeSave").addEventListener("click", () => this.save());
       this.el("aeClear").addEventListener("click", () => { this.setForm(null); this.el("aeSaveMsg").textContent = ""; });
       this.el("aeDownload").addEventListener("click", () => this.download());
@@ -2385,6 +2411,87 @@ return { ...p, skill, sigma, change };
       this.renderSaved();
     },
 
+    // This year's (and last year's) AU/NZ events on HEMA Ratings, newest first, for the event picker.
+    async loadEvents() {
+      const sel = this.el("aeHR"), y = new Date().getFullYear();
+      try {
+        const lists = await Promise.all([y, y - 1].map(async yr => {
+          const res = await fetch(`${CONFIG.dataUrl}?events=aunz&year=${yr}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        }));
+        const all = lists.flat();
+        if (!Array.isArray(all) || (all.length && !all[0].id)) throw new Error("old worker");
+        sel.innerHTML = `<option value="">Choose an event</option>` + lists.map((l, i) => l.length ? `<optgroup label="${y - i}">` +
+          l.map(e => `<option value="${ui.esc(e.id)}">${ui.esc(e.date)} – ${ui.esc(e.name)} (${ui.esc(e.city)})</option>`).join("") + `</optgroup>` : "").join("");
+      } catch (e) {
+        sel.innerHTML = `<option value="">Not available</option>`;
+        this.el("aeHRNote").textContent = "The event list could not be loaded from HEMA Ratings (the worker may need updating). You can paste the event's link, or fill everything in by hand.";
+      }
+    },
+
+    // Fill the form from a HEMA Ratings event: name (without the year), date, state, listed divisions and sizes.
+    async fillFromHR(id) {
+      const note = this.el("aeHRNote");
+      note.textContent = "Loading the event from HEMA Ratings…";
+      let ev;
+      try {
+        const res = await fetch(`${CONFIG.dataUrl}?event=${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ev = await res.json();
+        if (!ev || !ev.tournaments) throw new Error("old worker");
+      } catch (e) {
+        note.textContent = `Could not load event ${id} from HEMA Ratings (${e.message}). Fill it in by hand, or try again.`;
+        return;
+      }
+      this.hr = ev;
+      this.el("aeName").value = ev.name.replace(/\s+(19|20)\d\d$/, "");
+      const dm = ev.date.match(/^([A-Za-z]+) (\d+), (\d{4})$/);
+      const mon = dm ? new Date(`${dm[1]} 1, 2000`).getMonth() + 1 : 0;
+      this.el("aeDate").value = dm && mon ? `${dm[3]}-${String(mon).padStart(2, "0")}-${String(dm[2]).padStart(2, "0")}` : "";
+      const st = ev.country === "New Zealand" ? "NZ" : this.CITY_STATE[ev.city] || "";
+      this.el("aeState").value = st;
+      const avail = this.weaponsAt();
+      // Three or fewer weapons: list them all. More: the league chooses which are listed, so leave the choice open.
+      for (let d = 0; d < 3; d++) {
+        this.el(`aeW${d}`).value = avail.length <= 3 && avail[d] ? String(avail[d].w) : "";
+        this.el(`aeN${d}`).value = "";
+        for (let i = 0; i < 8; i++) { this.el(`aeF${d}_${i}`).value = ""; this.el(`aeS${d}_${i}`).dataset.manual = ""; this.fillState(d, i); }
+        this.fillDivision(d);
+      }
+      note.textContent = `${ev.name}, ${ev.date}, ${ev.city} (${ev.country})${st ? `: state ${st}` : `: choose the state (city not known to the page)`}. ` +
+        (avail.length ? `Open divisions: ${avail.map(a => `${WEAPON_NAMES[a.w]} ${a.size}`).join(", ")}.` : "No open divisions found.") +
+        (avail.length > 3 ? " More than 3, so choose the listed ones; their sizes fill in." : "") + " Now enter each division's top 8.";
+      this.recalc();
+    },
+
+    // The open divisions at the filled-in event: [{ w, size, names, tournaments }], largest first. Size = distinct fencers across tiers.
+    weaponsAt() {
+      if (!this.hr) return [];
+      return Object.entries(this.WEAPON_RE).map(([w, re]) => {
+        const ts = this.hr.tournaments.filter(t => re.test(t.name) && !this.NOT_OPEN.test(t.name));
+        const names = [...new Set(ts.flatMap(t => t.fighters))];
+        return { w: Number(w), size: names.length, names, tournaments: ts.map(t => t.name) };
+      }).filter(a => a.size).sort((a, b) => b.size - a.size);
+    },
+
+    // A division's size and name suggestions from the filled-in event (all current AU/NZ names without one).
+    fillDivision(d) {
+      const w = Number(this.el(`aeW${d}`).value);
+      const a = this.weaponsAt().find(x => x.w === w);
+      if (a) this.el(`aeN${d}`).value = a.size;
+      const names = a ? a.names.slice().sort((x, y) => x.localeCompare(y)) : this.people ? [...this.people.values()].map(p => p.name).sort((x, y) => x.localeCompare(y)) : [];
+      this.el(`aeNames${d}`).innerHTML = names.map(n => `<option value="${ui.esc(n)}">`).join("");
+    },
+
+    // A fencer seen at the filled-in event: { name, club (at the event), nat }.
+    atEvent(name) {
+      if (!this.hr) return null;
+      const k = app.normName(name);
+      const f = this.hr.fighters.find(x => app.normName(x.name) === k);
+      return f ? { name: f.name, club: f.club, nat: f.nationality } : null;
+    },
+
     // Every AU/NZ fencer on the six current lists (worker), for the name list, clubs and states.
     async loadPeople() {
       try {
@@ -2397,6 +2504,7 @@ return { ...p, skill, sigma, change };
         }
         const names = [...this.people.values()].map(p => p.name).sort((a, b) => a.localeCompare(b));
         this.el("aeNames").innerHTML = names.map(n => `<option value="${ui.esc(n)}">`).join("");
+        for (let d = 0; d < 3; d++) this.fillDivision(d);
         this.el("aeNamesNote").textContent = `${names.length} Australian and New Zealand fencers from HEMA Ratings' current lists are suggested as you type.`;
       } catch (e) {
         this.el("aeNamesNote").textContent = "Could not load fencer names from HEMA Ratings: type names exactly and choose each fencer's state.";
@@ -2411,7 +2519,7 @@ return { ...p, skill, sigma, change };
       const A = window.AHFL;
       const rec = A && A.fencers.find(f => app.normName(f.n) === k);
       if (rec && rec.state) return this.STATES.includes(rec.state) ? rec.state : "Overseas";
-      const p = this.people && this.people.get(k);
+      const p = this.atEvent(name) || (this.people && this.people.get(k));
       if (!p) return "";
       const clubs = new Map(Object.entries((window.CLUBS && window.CLUBS.states) || {}).map(([c, s]) => [app.clubKey(c), s]));
       const byClub = p.club && clubs.get(app.clubKey(p.club));
@@ -2423,8 +2531,8 @@ return { ...p, skill, sigma, change };
     fillState(d, i) {
       const name = this.el(`aeF${d}_${i}`).value.trim();
       const sel = this.el(`aeS${d}_${i}`);
-      const p = this.people && this.people.get(app.normName(name));
-      this.el(`aeC${d}_${i}`).textContent = p ? p.club : name && this.people ? "not on HEMA Ratings' current lists" : "";
+      const p = this.atEvent(name) || (this.people && this.people.get(app.normName(name)));
+      this.el(`aeC${d}_${i}`).textContent = p ? p.club : name && (this.people || this.hr) ? (this.hr ? "did not fence at this event on HEMA Ratings" : "not on HEMA Ratings' current lists") : "";
       if (!sel.dataset.manual) sel.value = name ? this.autoState(name) : "";
     },
 
@@ -2434,11 +2542,14 @@ return { ...p, skill, sigma, change };
         const w = Number(this.el(`aeW${d}`).value);
         if (!w) continue;
         const placed = [];
+        const divNames = this.hr ? new Set(((this.weaponsAt().find(a => a.w === w) || {}).names || []).map(x => app.normName(x))) : null;
         for (let i = 0; i < 8; i++) {
           const n = this.el(`aeF${d}_${i}`).value.trim();
           if (!n) continue;
-          const p = this.people && this.people.get(app.normName(n));
-          placed.push({ place: i + 1, n: p ? p.name : n, state: this.el(`aeS${d}_${i}`).value, onHR: !!p, club: p ? p.club : "" });
+          const atEv = this.atEvent(n);
+          const p = atEv || (this.people && this.people.get(app.normName(n)));
+          // onHR: fenced this division at the filled-in event on HEMA Ratings, or (no event filled in) is on the current lists.
+          placed.push({ place: i + 1, n: p ? p.name : n, state: this.el(`aeS${d}_${i}`).value, onHR: divNames ? divNames.has(app.normName(n)) : !!p, club: p ? p.club : "" });
         }
         ev.divisions.push({ w, size: Number(this.el(`aeN${d}`).value) || 0, placed });
       }
@@ -2446,6 +2557,13 @@ return { ...p, skill, sigma, change };
     },
 
     setForm(ev) {
+      if (!ev || !ev.hr || !this.hr || this.hr.id !== ev.hr) this.hr = null;
+      this.el("aeHR").value = ev && ev.hr ? ev.hr : "";
+      this.el("aeHRLink").value = "";
+      if (ev && ev.hr && !this.hr) {
+        // Reload the event's details (name suggestions, clubs), then put the saved entry back over them.
+        this.fillFromHR(ev.hr).then(() => { if (this.hr) this.setForm(ev); });
+      }
       this.el("aeName").value = ev ? ev.name : "";
       this.el("aeDate").value = ev ? ev.date : "";
       this.el("aeState").value = ev ? ev.state : "";
@@ -2453,6 +2571,8 @@ return { ...p, skill, sigma, change };
         const div = ev && ev.divisions[d];
         this.el(`aeW${d}`).value = div ? String(div.w) : "";
         this.el(`aeN${d}`).value = div ? div.size : "";
+        this.fillDivision(d);
+        if (div) this.el(`aeN${d}`).value = div.size;
         for (let i = 0; i < 8; i++) {
           const f = div && div.placed.find(x => x.place === i + 1);
           this.el(`aeF${d}_${i}`).value = f ? f.n : "";
@@ -2496,7 +2616,7 @@ return { ...p, skill, sigma, change };
           if (seen.has(k)) out.push(`${wn}: ${f.n} is entered twice.`);
           seen.add(k);
           if (!f.state) out.push(`${wn}: choose ${f.n}'s state.`);
-          if (this.people && !f.onHR) out.push(`${wn}: ${f.n} is not on HEMA Ratings' current lists (check the spelling; new fencers appear once the event is on HEMA Ratings).`);
+          if ((this.people || this.hr) && !f.onHR) out.push(this.hr ? `${wn}: ${f.n} did not fence ${wn} at ${this.hr.name} on HEMA Ratings (check the name and the weapon).` : `${wn}: ${f.n} is not on HEMA Ratings' current lists (check the spelling; new fencers appear once the event is on HEMA Ratings).`);
         });
       });
       return out;
@@ -2530,8 +2650,8 @@ return { ...p, skill, sigma, change };
       const blocking = this.problems(ev).filter(p => !/not on HEMA Ratings|places are empty|needs 16/.test(p));
       if (blocking.length) { msg.className = "ae-warn"; msg.textContent = "Not saved: " + blocking.join(" "); return; }
       const list = this.saved().filter(e => !(app.normName(e.name) === app.normName(ev.name) && e.date.slice(0, 4) === ev.date.slice(0, 4)));
-      list.push({ name: ev.name, date: ev.date, state: ev.state,
-        divisions: ev.divisions.map(d => ({ w: d.w, size: d.size, placed: d.placed.map(f => ({ place: f.place, n: f.n, state: f.state })) })) });
+      list.push({ name: ev.name, date: ev.date, state: ev.state, hr: this.hr ? this.hr.id : null,
+        divisions: ev.divisions.map(d => ({ w: d.w, size: d.size, placed: d.placed.map(f => ({ place: f.place, n: f.n, state: f.state, onHR: f.onHR, club: f.club })) })) });
       list.sort((a, b) => a.date.localeCompare(b.date));
       this.store(list);
       msg.className = "ae-ok";
@@ -2575,7 +2695,7 @@ return { ...p, skill, sigma, change };
         e.divisions.forEach((d, di) => {
           for (const r of this.points(d, e.state)) {
             const k = app.normName(r.n);
-            const p = this.people && this.people.get(k);
+            const p = (this.people && this.people.get(k)) || (r.onHR ? { name: r.n, club: r.club || "", nat: "" } : null);
             let f = fencers.get(k);
             if (!f) {
               if (!p) { left.push(`${r.n} (${e.name})`); continue; }
