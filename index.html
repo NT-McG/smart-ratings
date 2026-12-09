@@ -106,7 +106,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <h1>AU-NZ Smart Ratings</h1>
   <p class="tagline">Seeding, leaderboards and season insights for Australian and New Zealand HEMA, built on the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, read live each time the page opens.</p>
   <div class="cta">
-    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+    <a class="btn primary" href="#w=overall&m=balanced&r=median">Open the ratings</a>
     <a class="btn" href="#walkthrough" onclick="document.getElementById('walkthrough').scrollIntoView();return false;">How to use it</a>
     <a class="btn" href="#math">Math explained</a>
     <a class="btn" href="#fencer=">Find a fencer</a>
@@ -237,11 +237,11 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p>Ratings come from the published <a href="https://hemaratings.com" target="_blank" rel="noopener">HEMA Ratings</a> lists, filtered to Australian and New Zealand fencers who have competed in the last 24 months, read live (cached for up to 5 minutes), so the page follows each new HEMA Ratings list as it is published. <span id="landingSeasonNote">Season results come from AU/NZ events recorded on HEMA Ratings this year.</span> Year to date and Rising Stars compare against the ratings on 1 January. AHFL points are the league's own, copied from its results file.</p>
   <p>These are analytical views to support seeding and discussion, not official rankings. <a href="#math">Math explained</a> sets out every formula and the reasons for it. The source code is open: <a href="https://github.com/NT-McG/smart-ratings" target="_blank" rel="noopener">github.com/NT-McG/smart-ratings</a>.</p>
   <div class="cta" style="margin:22px 0 30px">
-    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+    <a class="btn primary" href="#w=overall&m=balanced&r=median">Open the ratings</a>
   </div>
 </section>
 <section id="math" hidden>
-  <p class="topbar"><a href="#guide">← Back to the guide</a>&nbsp;·&nbsp;<a href="#w=1&m=balanced&r=median">Open the ratings</a></p>
+  <p class="topbar"><a href="#guide">← Back to the guide</a>&nbsp;·&nbsp;<a href="#w=overall&m=balanced&r=median">Open the ratings</a></p>
   <h1>Math explained</h1>
   <p class="tagline">The formulas behind every number on this site, with worked examples and the reasons for each choice. The boxed formulas are exactly what the page computes; the examples use round numbers.</p>
 
@@ -385,12 +385,12 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     <li><b>These are analytical views</b> to support seeding and discussion, not official rankings.</li>
   </ul>
   <div class="cta" style="margin:22px 0 30px">
-    <a class="btn primary" href="#w=1&m=balanced&r=median">Open the ratings</a>
+    <a class="btn primary" href="#w=overall&m=balanced&r=median">Open the ratings</a>
     <a class="btn" href="#guide">Back to the guide</a>
   </div>
 </section>
 <section id="profile" hidden>
-  <p class="topbar"><a href="#guide">Guide</a>&nbsp;·&nbsp;<a href="#w=1&m=balanced&r=median">Open the ratings</a>&nbsp;·&nbsp;<a href="#math">Math explained</a></p>
+  <p class="topbar"><a href="#guide">Guide</a>&nbsp;·&nbsp;<a href="#w=overall&m=balanced&r=median">Open the ratings</a>&nbsp;·&nbsp;<a href="#math">Math explained</a></p>
   <form id="profileSearch" class="psearch" autocomplete="off">
     <label for="profileInput">Find a fencer</label>
     <input id="profileInput" list="profileNames" placeholder="Type a name"/>
@@ -683,7 +683,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <script>
  
 let currentRatingset = 1;
-let currentGroup = null;
+let currentGroup = "overall"; // default view: Overall (Nelson, 2026-12-09); a hash with w= overrides it
 
 const WEAPON_NAMES = {1: "Longsword", 5: "Rapier", 4: "Rapier & Dagger", 3: "Sabre", 9: "Sidesword", 6: "Sword & Buckler"};
 // Multi-division categories (divisions are in WEAPON_GROUPS). "threeWeapon" is the Big 3 key used by existing links.
