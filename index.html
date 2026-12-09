@@ -299,7 +299,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <h2 id="m-tiers">4. Tiers and flame bars</h2>
   <p><b>Tier:</b> the fencers shown (up to 100) are sorted by Skill and cut into six bands of equal size, S, A, B, C, D and F. Within a band, a fencer whose Skill is in the top third of that band's range gets +, the bottom third gets −.</p>
   <p><b>Why equal-size bands:</b> they give pool-sized groups regardless of how ratings bunch up, which is what a seeding starting point needs. Tiers are relative to the fencers shown, not fixed rating thresholds.</p>
-  <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue, from none to deep blue, on the same scale. Bars, tints and 🔥 are for reading only and change no number.</p>
+  <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue on the same scale, weighted to the top: most rows stay faint and the blue deepens only towards the leaders. Bars, tints and 🔥 are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
   <div class="formula">Chance = 1 / (1 + 10<sup>−g·(Skill − Skill<sub>ref</sub>)/400</sup>),&nbsp; g = 1 / √(1 + 3q²(σ² + σ<sub>ref</sub>²)/π²),&nbsp; q = ln 10 / 400</div>
@@ -1054,9 +1054,10 @@ return { ...p, skill, sigma, change };
         const mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",");
         return `<span class="hbar"><i style="width:${Math.max(4, Math.round(100 * t))}%;background:linear-gradient(90deg,rgb(${mix([110, 45, 25], [230, 90, 20])}),rgb(${mix([150, 60, 25], [255, 184, 40])}))"></i><span>${html}</span></span>`;
       };
-      // Row tint ("option B", added with the bars; Nelson, 2026-12-09): the site's accent blue, from none to deep blue.
+      // Row tint ("option B", added with the bars; Nelson, 2026-12-09): the site's accent blue. Top-weighted (Nelson chose
+      // "option 5" from a preview): 2% + 38% × t^2.2, so most rows stay faint and only the leaders deepen, to 40%.
       // bar.row(value) -> a style attribute for the <tr> ("" when no tint, so the table's striping shows).
-      bar.color = value => { const t = tOf(value); return t == null ? "" : `rgba(45,91,208,${(0.04 + 0.42 * t).toFixed(3)})`; };
+      bar.color = value => { const t = tOf(value); return t == null ? "" : `rgba(45,91,208,${(0.02 + 0.38 * Math.pow(t, 2.2)).toFixed(3)})`; };
       bar.row = value => { const c = bar.color(value); return c ? ` style="background:${c}"` : ""; };
       return bar;
     },
