@@ -196,7 +196,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
         <li><b>Tier</b> splits the fencers shown into six equal bands, S to F; + or − marks the top or bottom of a band.</li>
         <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
         <li><b>Vs [comparison]</b>: the chance of winning a single bout against the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), as the rating system expects it. More uncertainty on either side pulls it toward 50%.</li>
-        <li>A flame bar behind the Skill value grows longer and brighter from weakest to strongest among the fencers shown.</li>
+        <li>A flame bar behind the Skill value grows longer and brighter, and the row turns a deeper blue, from weakest to strongest among the fencers shown.</li>
       </ul>
     </div>
     <div class="card">
@@ -299,7 +299,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <h2 id="m-tiers">4. Tiers and flame bars</h2>
   <p><b>Tier:</b> the fencers shown (up to 100) are sorted by Skill and cut into six bands of equal size, S, A, B, C, D and F. Within a band, a fencer whose Skill is in the top third of that band's range gets +, the bottom third gets −.</p>
   <p><b>Why equal-size bands:</b> they give pool-sized groups regardless of how ratings bunch up, which is what a seeding starting point needs. Tiers are relative to the fencers shown, not fixed rating thresholds.</p>
-  <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Bars and 🔥 are for reading only and change no number.</p>
+  <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue, from none to deep blue, on the same scale. Bars, tints and 🔥 are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
   <div class="formula">Chance = 1 / (1 + 10<sup>−g·(Skill − Skill<sub>ref</sub>)/400</sup>),&nbsp; g = 1 / √(1 + 3q²(σ² + σ<sub>ref</sub>²)/π²),&nbsp; q = ln 10 / 400</div>
@@ -1047,12 +1047,18 @@ return { ...p, skill, sigma, change };
     heatScale(vals, zero = false) {
       const minS = zero ? 0 : vals.length ? Math.min(...vals) : 0;
       const maxS = vals.length ? Math.max(...vals) : 0;
-      return (value, html) => {
-        if (zero && !(value > 0)) return html;
-        const t = Math.min(1, Math.max(0, (value - minS) / ((maxS - minS) || 1)));
+      const tOf = value => zero && !(value > 0) ? null : Math.min(1, Math.max(0, (value - minS) / ((maxS - minS) || 1)));
+      const bar = (value, html) => {
+        const t = tOf(value);
+        if (t == null) return html;
         const mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",");
         return `<span class="hbar"><i style="width:${Math.max(4, Math.round(100 * t))}%;background:linear-gradient(90deg,rgb(${mix([110, 45, 25], [230, 90, 20])}),rgb(${mix([150, 60, 25], [255, 184, 40])}))"></i><span>${html}</span></span>`;
       };
+      // Row tint ("option B", added with the bars; Nelson, 2026-12-09): the site's accent blue, from none to deep blue.
+      // bar.row(value) -> a style attribute for the <tr> ("" when no tint, so the table's striping shows).
+      bar.color = value => { const t = tOf(value); return t == null ? "" : `rgba(45,91,208,${(0.04 + 0.42 * t).toFixed(3)})`; };
+      bar.row = value => { const c = bar.color(value); return c ? ` style="background:${c}"` : ""; };
+      return bar;
     },
 
     // Bout win chance against the reference: the Glicko expected score, E = 1 / (1 + 10^(-g·Δ/400)), with
@@ -1135,6 +1141,7 @@ return { ...p, skill, sigma, change };
         const tier = tierMap.get(p.athlete);
         const grade = gradeMap.get(p.athlete);
         const tr = document.createElement("tr");
+        tr.style.background = heat.color(p.skill ?? 0);
         tr.innerHTML =
           `<td>${i + 1}</td>` +
           `<td>${tier ? tier + (grade || "") : "–"}</td>` +
@@ -1398,7 +1405,7 @@ return { ...p, skill, sigma, change };
         [`1 Jan top ${RISING_EXCLUDE_TOP}: average change`, res.top.length ? ui.signed(stats.mean(res.top.map(p => p.gain))) : "–"],
         [`1 Jan top ${RISING_EXCLUDE_TOP}: still in the top ${RISING_EXCLUDE_TOP}`, `${stillTop} of ${res.top.length + Math.max(0, res.topMissing)}`],
         ["New this year", String(res.newcomers.length)]
-      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Flame bars show the gain, within each table; losses get none. 🔥 marks the 3 largest gains among the climbers.`);
+      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Flame bars and a blue row tint show the gain, within each table; losses get neither. 🔥 marks the 3 largest gains among the climbers.`);
       const heatGain = rankingEngine.heatScale(shown.map(p => p.gain), true);
       const heatTop = rankingEngine.heatScale(res.top.map(p => p.gain), true);
       const heatNew = rankingEngine.heatScale(res.newcomers.slice(0, RISING_NEW_SHOWN).map(p => p.now));
@@ -1406,7 +1413,7 @@ return { ...p, skill, sigma, change };
         `Big gains from few events are partly noise.` + this.stateNote();
       body.innerHTML = res.climbers.length
         ? shown.map((p, i) =>
-          `<tr><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
+          `<tr${heatGain.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heatGain(p.gain, `<span class="pos">+${p.gain.toFixed(1)}</span>`)}</td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
         : `<tr><td colspan="7">No ${stateFilter ? stateFilter + " " : ""}fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
@@ -1414,14 +1421,14 @@ return { ...p, skill, sigma, change };
       topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}${stateFilter ? `: the ${res.top.length} from ${stateFilter} still listed` : ""}, ranked by rating change since, gains and losses.` +
         (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
       topBody.innerHTML = res.top.map((p, i) =>
-        `<tr><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr${heatTop.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heatTop(p.gain, fmt(p.gain))}</td>` +
         `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("");
       newHint.textContent = res.newcomers.length
         ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
         : `Every fencer listed had a ${label} rating in this weapon.`;
       newBody.innerHTML = res.newcomers.slice(0, RISING_NEW_SHOWN).map(p =>
-        `<tr><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>${heatNew(p.now, p.now.toFixed(1))}</td><td>${p.nowRank}</td></tr>`).join("");
+        `<tr${heatNew.row(p.now)}><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>${heatNew(p.now, p.now.toFixed(1))}</td><td>${p.nowRank}</td></tr>`).join("");
     },
 
     // Season headers: per-division columns, or Big 3 / Overall columns.
@@ -1488,7 +1495,7 @@ return { ...p, skill, sigma, change };
         ["Provisional rows", String(list.filter(isProv).length)],
         ["Top season score", list.length ? `${ui.fencerLink(list[0].athlete)} ${list[0].rating.toFixed(0)}` : "–"],
         ["Median season score", list.length ? stats.median(list.map(p => p.rating)).toFixed(0) : "–"]
-      ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Flame bars show the season score, from the lowest listed.`);
+      ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Flame bars and a blue row tint show the season score, from the lowest listed.`);
       if (!list.length) {
         body.innerHTML = `<tr><td colspan="6">No ${stateFilter ? stateFilter + " " : ""}fencer is listed in enough divisions this season yet.</td></tr>`;
         return;
@@ -1499,7 +1506,7 @@ return { ...p, skill, sigma, change };
         const d = (detail.get(p.athlete) || []).slice().sort((a, b) => b.r.p - a.r.p);
         const prov = d.some(x => x.prov);
         const w = d.reduce((s, x) => s + x.r.w, 0), dr = d.reduce((s, x) => s + x.r.d, 0), l = d.reduce((s, x) => s + x.r.l, 0);
-        return `<tr${prov ? ' class="nobase"' : ""}><td>${i + 1}</td>` +
+        return `<tr${prov ? ' class="nobase"' : ""}${heat.row(p.rating)}><td>${i + 1}</td>` +
           `<td>${ui.fencerLink(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
           `<td>${heat(p.rating, p.rating.toFixed(0))}</td>` +
           `<td>${d.map(x => `${SHORT[x.id]} ${x.r.p.toFixed(0)}${x.prov ? "*" : ""}`).join(" · ")}</td>` +
@@ -1547,9 +1554,9 @@ return { ...p, skill, sigma, change };
         ["Top performance", `${ui.fencerLink(rows[0].n)} ${rows[0].p.toFixed(0)}`],
         ["Median performance", stats.median(rows.map(p => p.p)).toFixed(0)],
         ["Division status", div.provisional ? "Provisional this season" : "Settled"]
-      ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Flame bars show season performance, from the lowest listed.`);
+      ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Flame bars and a blue row tint show season performance, from the lowest listed.`);
       body.innerHTML = shown.map((p, i) =>
-        `<tr${p.prov ? ' class="nobase"' : ""}><td>${i + 1}</td>` +
+        `<tr${p.prov ? ' class="nobase"' : ""}${heat.row(p.p)}><td>${i + 1}</td>` +
         `<td>${ui.fencerLink(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
         `<td>${heat(p.p, p.p.toFixed(0))}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
@@ -1663,7 +1670,7 @@ return { ...p, skill, sigma, change };
           ["Centurions with no bouts this season", String(away.length)],
           ["Most career wins", (b => b ? `${ui.fencerLink(b.n)} ${b.cw}` : "–")(list.concat(away).filter(p => p.cw).sort((a, b) => b.cw - a.cw)[0])]
         ] : [])
-      ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Flame bars show wins. 🔥 marks the top 3 for wins (ties included).`);
+      ], `Counts every recorded bout, including against unrated opponents, with no minimum. Double losses are not counted. Flame bars and a blue row tint show wins. 🔥 marks the top 3 for wins (ties included).`);
       const shown = list.slice(0, CONFIG.topN);
       const heat = rankingEngine.heatScale(shown.map(p => p.w), true);
       body.innerHTML = shown.map((p, i) => {
@@ -1673,7 +1680,7 @@ return { ...p, skill, sigma, change };
           ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
           : String(p.e);
         const crown = crownHtml(p) + (p.rank <= 3 && p.w > 0 ? ui.hot(`Hot streak: top 3 for wins this season${stateFilter ? ` in ${stateFilter}` : ""}`) : "");
-        return `<tr><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
+        return `<tr${heat.row(p.w)}><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
           `<td>${heat(p.w, p.w)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
           `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;
       }).join("");
@@ -1773,7 +1780,7 @@ return { ...p, skill, sigma, change };
         ["Median points", ranked.length ? fmt(stats.median(ranked.map(p => p.total))) : "–"],
         ["Top club", clubs.length ? `${clubs.filter(c => c.rank === 1).map(c => esc(c.club)).join(" & ")} ${fmt(clubs[0].total)}` : "–"],
         ...(stateLeaders.length ? [["State leaders", stateLeaders.join("<br>")]] : [])
-      ], `From the AHFL's ${A.year} results file, built ${A.generated}. Flame bars show points.`);
+      ], `From the AHFL's ${A.year} results file, built ${A.generated}. Flame bars and a blue row tint show points.`);
 
       if (!list.length) {
         body.innerHTML = `<tr><td colspan="7">No AHFL points ${stateFilter ? `for ${esc(stateFilter)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
@@ -1782,7 +1789,7 @@ return { ...p, skill, sigma, change };
         body.innerHTML = list.map(p => {
           const rank = p.rank == null ? `<span class="muted" title="Not eligible for AHFL titles (state: ${esc(p.state || "none")})">–</span>` : `${p.tie ? "=" : ""}${p.rank}`;
           const results = p.pts.map(([e, d, v]) => `${esc(A.events[e].name)}${multi ? ` <span class="muted">${SHORT[A.events[e].divisions[d].w]}</span>` : ""} ${fmt(v)}`).join(" · ");
-          return `<tr><td>${rank}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.club)}</td><td>${esc(p.state || "–")}</td>` +
+          return `<tr${heat.row(p.total)}><td>${rank}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.club)}</td><td>${esc(p.state || "–")}</td>` +
             `<td>${heat(p.total, fmt(p.total))}</td><td>${p.events}</td><td class="small">${results}</td></tr>`;
         }).join("");
       }
@@ -1825,10 +1832,10 @@ return { ...p, skill, sigma, change };
         ["Largest gain", top ? `${ui.fencerLink(top.athlete)} ${ui.signed(top.change)}` : "–"],
         ["Largest drop", bottom && bottom.change < 0 ? `${ui.fencerLink(bottom.athlete)} ${ui.signed(bottom.change)}` : "–"],
         ["No baseline rating", String(res.noBase.length)]
-      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Flame bars show gains; drops get none. 🔥 marks the 3 largest gains.`);
+      ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Flame bars and a blue row tint show gains; drops get neither. 🔥 marks the 3 largest gains.`);
       const heat = rankingEngine.heatScale(res.ranked.slice(0, CONFIG.topN).map(p => p.change), true);
       const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
-        `<tr><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 && p.change > 0 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
+        `<tr${heat.row(p.change)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 && p.change > 0 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heat(p.change, fmt(p.change))}</td></tr>`);
       const extra = res.noBase.slice(0, 50).map(p =>
         `<tr class="nobase"><td>–</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
