@@ -98,6 +98,22 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 #profile td.l,#profile th.l{text-align:left;}
 #profile td,#profile th{text-align:right;}
 #profile tr.unrated td{color:#7d8590;}
+/* Skill tiers and season badges (two tracks, 2026-12-22) */
+.tier{display:inline-block;padding:1px 8px;border-radius:9px;font-weight:bold;font-size:12px;color:#111;cursor:help;white-space:nowrap;}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:14px 0;}
+.track{background:#121621;border:1px solid #2a2f3a;border-radius:8px;padding:12px 14px;}
+.track h3{margin:0 0 4px;font-size:16px;}
+.track .small{margin:0 0 10px;line-height:1.4;}
+#profile .track td{text-align:left;}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.badge{border:1px solid #2a2f3a;border-radius:8px;padding:9px;background:#0f131b;cursor:help;}
+.badge .ico{font-size:22px;}
+.badge .bt{font-weight:bold;margin-top:3px;}
+.badge .bd{font-size:12px;color:#aeb7c6;margin-top:2px;}
+.badge.off{opacity:.45;filter:grayscale(1);}
+.btag{font-size:10px;font-weight:normal;color:#aeb7c6;border:1px solid #3a4150;border-radius:3px;padding:0 4px;}
+.prog{height:5px;background:#222938;border-radius:3px;margin-top:6px;overflow:hidden;}
+.prog i{display:block;height:100%;background:#2d5bd0;}
 .psearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;}
 .psearch input{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;font-size:14px;min-width:240px;}
 /* AHFL results entry (#ahfl-entry) */
@@ -146,7 +162,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Seeding competitions</h3>
       <p>Published ratings treat a fencer with two results the same as one with twenty. <b>Seeding</b> mode discounts uncertain ratings, so fencers who have proven their level are seeded ahead of those on a lucky streak.</p>
       <ul>
-        <li>Tiers (S to F) split the field into bands, a starting point for pools.</li>
+        <li>Skill tiers (Bronze to Diamond) from fixed rating lines, a starting point for pools.</li>
         <li>A bout win chance against a typical fencer, the top 16 or the #1 seed.</li>
       </ul>
       <p class="try">Try it: <a href="#w=1&m=conservative&r=top16">longsword seeding vs the top 16</a></p>
@@ -164,7 +180,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Insight into every fencer</h3>
       <p>See how each fencer stands across the region, all-time and in this season:</p>
       <ul>
-        <li><b>All-time:</b> rating, uncertainty and tier, and in Big 3 and Overall whether a fencer is a specialist or a generalist.</li>
+        <li><b>All-time:</b> rating, uncertainty and skill tier, and in Big 3 and Overall whether a fencer is a specialist or a generalist.</li>
         <li><b>This season:</b> who beat the strongest opponents, who gained the most rating since 1 January, and who is rising from outside the top 16.</li>
         <li><b>One fencer at a time:</b> a profile gathers everything the site shows for a fencer, in every division.</li>
       </ul>
@@ -211,7 +227,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Reading the ratings table</h3>
       <ul>
         <li><b>Rating</b> is the published value; <b>Skill</b> is the mode's estimate on the same scale; <b>Change</b> is Skill minus Rating.</li>
-        <li><b>Tier</b> splits the fencers shown into six equal bands, S to F; + or − marks the top or bottom of a band.</li>
+        <li><b>Tier</b> is the skill tier from the published rating, at fixed lines the same for every division: Bronze, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800 (provisional). Big 3 and Overall use the average of the best 3 ratings, without the bonus. "or Gold" means the rating plus or minus its uncertainty reaches Gold. The tier does not change with the mode.</li>
         <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
         <li><b>Vs [comparison]</b>: the chance of winning a single bout against the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), as the rating system expects it. More uncertainty on either side pulls it toward 50%.</li>
         <li>A flame bar behind the Skill value grows longer and brighter, and the row turns a deeper blue, from weakest to strongest among the fencers shown.</li>
@@ -239,6 +255,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Wins</h3>
       <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. 🔥 marks the top 3 for wins. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
       <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events. Centurions who have not fenced the division this season, including those no longer active in it, are listed below the table.</p>
+      <p><b>Season badges</b> (provisional counts), shown in the Badges column and on fencer profiles, for this season across all divisions: 🎯 Active, 3+ events; ⚔️ Multi-weapon, 3+ divisions; 🗡️ Bout winner, 25+ wins; 🏅 AHFL scorer, an AHFL top 8; 👑 Centurion, 100+ career wins in a division. They change no rank or score.</p>
     </div>
     <div class="card">
       <h3>AHFL points</h3>
@@ -246,11 +263,11 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
     </div>
     <div class="card">
       <h3>State filter</h3>
-      <p>The State menu, under the view buttons, shows only one state's fencers (New Zealand counts as one state) in any view, with ranks renumbered within it. It changes nothing else: medians, references, tiers, the Rising Stars top 16 and the AU/NZ ranks still use every AU/NZ fencer. A fencer's state is the one the AHFL recorded for them, as in the AHFL points view; for fencers not in the AHFL's results, their club's state on HEMA Ratings (from the club list, or the club's city when the state is blank); failing that, New Zealanders count as NZ. The ACT counts as NSW. Fencers with no known state appear only under All.</p>
+      <p>The State menu, under the view buttons, shows only one state's fencers (New Zealand counts as one state) in any view, with ranks renumbered within it. It changes nothing else: medians, references, the Rising Stars top 16 and the AU/NZ ranks still use every AU/NZ fencer. A fencer's state is the one the AHFL recorded for them, as in the AHFL points view; for fencers not in the AHFL's results, their club's state on HEMA Ratings (from the club list, or the club's city when the state is blank); failing that, New Zealanders count as NZ. The ACT counts as NSW. Fencers with no known state appear only under All.</p>
     </div>
     <div class="card">
       <h3>Fencer profiles</h3>
-      <p>One fencer's figures from every view, for each division plus Big 3 and Overall: rating, uncertainty, rank and tier in each mode; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
+      <p>One fencer's figures from every view, for each division plus Big 3 and Overall, in two tracks first: the skill tier in each division, and this season's badges (with progress towards those not yet earned). Then rating, uncertainty, rank in each mode and skill tier; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
     </div>
   </div>
 
@@ -315,8 +332,9 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p><b>How strong it is:</b> τ ≈ 84 is a chosen setting and much tighter than the spread of the field (a standard deviation of about 260 in longsword), so the pull is strong. Even well-established ratings move: with σ = 60 a fencer keeps about two thirds of their distance from the median. Read Leaderboard skill as a ranking score rather than as a rating to compare with the published list. The Uncertainty column shows σ unchanged in this mode.</p>
 
   <h2 id="m-tiers">4. Tiers and flame bars</h2>
-  <p><b>Tier:</b> the fencers shown (up to 100) are sorted by Skill and cut into six bands of equal size, S, A, B, C, D and F. Within a band, a fencer whose Skill is in the top third of that band's range gets +, the bottom third gets −.</p>
-  <p><b>Why equal-size bands:</b> they give pool-sized groups regardless of how ratings bunch up, which is what a seeding starting point needs. Tiers are relative to the fencers shown, not fixed rating thresholds.</p>
+  <p><b>Skill tier:</b> the published rating against fixed lines, the same in every division: Bronze below 1200, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Big 3 and Overall use the average of the best 3 ratings, without the extra-division bonus, so the lines mean the same thing. When the rating plus or minus one uncertainty (rating deviation) crosses a line, the other tier is shown too ("Silver or Gold"). The lines are provisional.</p>
+  <p><b>Why fixed lines:</b> a tier then means the same rating whatever the weapon, mode, State filter or list size, and moves only when the fencer's rating does. One set of lines fits every division because the six AU/NZ lists have almost the same spread (December 2026: medians 1130 to 1165; 1800+ is the top 1-2%, 1600+ about 5-7%, 1400+ about 18%, 1200+ about 40-46% of each list). The modes do not change the tier; they change the order.</p>
+  <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart so that fencing more never raises the skill tier. The counts are provisional.</p>
   <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue on the same scale, weighted to the top: most rows stay faint and the blue deepens only towards the leaders. Bars, tints and 🔥 are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
@@ -540,7 +558,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <thead>
 <tr>
 <th scope="col" title="Position when sorted by the Skill column for the selected mode.">Rank</th>
-<th scope="col" title="Performance band, S (top) to F. + / - shows whether a fencer sits near the top or bottom of their band.">Tier</th>
+<th scope="col" title="Skill tier from the published rating (Big 3 and Overall: the average of the best 3), whatever the mode: Bronze, Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+ (provisional lines). &quot;or X&quot;: the rating ± its uncertainty reaches tier X.">Tier</th>
 <th scope="col">Athlete</th>
 <th scope="col">Club</th>
 <th scope="col" title="Published HEMA Ratings value, unadjusted.">Rating</th>
@@ -672,6 +690,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <th scope="col" title="Wins as a share of bouts fenced (draws count as bouts, not wins).">Win %</th>
       <th scope="col" id="winsCol7" title="AU/NZ events with bouts in this division this season.">Events</th>
       <th scope="col" title="All-time wins on HEMA Ratings in this division (for Big 3 and Overall, across their divisions), all steel tournaments of the weapon. One 👑 per 100: centurion status.">Career wins</th>
+      <th scope="col" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
     </tr></thead>
     <tbody id="winsBody"></tbody>
   </table>
@@ -926,8 +945,6 @@ updateTitle();
 (async () => {
   const CONFIG = {
     topN: 100,
-    baseTiers: 6,
-    baseTierLabels: ["S", "A", "B", "C", "D", "F"],
     dataUrl: "https://icy-term-5678.nt-mcguigan.workers.dev",
     modePresets: {
       raw: {
@@ -965,6 +982,26 @@ updateTitle();
   const RISING_NEW_SHOWN = 10;
   // Percentile cut points for the Spread labels (see spreadLabel).
   const SPREAD_BANDS = [0.10, 0.25, 0.75, 0.90];
+  // Two tracks (Nelson, 2026-12-22: the preview's values, provisional). Track 1, skill tier: fixed lines on the published
+  // rating, the same for every division (the six AU/NZ lists have almost the same spread); Big 3 and Overall use their
+  // best-3 average, without the extra-division bonus. "or X" when rating ± TIER_RANGE_RD × uncertainty crosses a line.
+  const SKILL_TIERS = [ // lowest first; min = published rating needed
+    { name: "Bronze", min: -Infinity, color: "#c08a55" },
+    { name: "Silver", min: 1200, color: "#c4cad3" },
+    { name: "Gold", min: 1400, color: "#e8b931" },
+    { name: "Platinum", min: 1600, color: "#5fd3c6" },
+    { name: "Diamond", min: 1800, color: "#8fb3ff" }
+  ];
+  const TIER_RANGE_RD = 1;
+  // Track 2, season badges: this season's AU/NZ activity across all divisions (season.js, ahfl.js), earned at need.
+  // Display only: badges change no rank or score.
+  const SEASON_BADGES = [
+    { id: "active", ico: "🎯", name: "Active", need: 3, unit: "events", desc: "AU/NZ events this season (the most in any one division: season.js counts events per division)" },
+    { id: "multi", ico: "⚔️", name: "Multi-weapon", need: 3, unit: "divisions", desc: "Divisions with a bout at an AU/NZ event this season" },
+    { id: "wins", ico: "🗡️", name: "Bout winner", need: 25, unit: "wins", desc: "Bouts won at AU/NZ events this season, all divisions" },
+    { id: "ahfl", ico: "🏅", name: "AHFL scorer", need: 1, unit: "top 8s", desc: "Top 8 finishes in AHFL-listed divisions this season" },
+    { id: "crown", ico: "👑", name: "Centurion", need: 1, unit: "crowns", desc: "Career: one crown per 100 career wins in a division, all-time", career: true }
+  ];
 
   const dom = {
     tbody: document.getElementById("b"),
@@ -991,18 +1028,6 @@ updateTitle();
   };
 
   const labels = {
-    getTierLabel(index) {
-      if (index < CONFIG.baseTierLabels.length) return CONFIG.baseTierLabels[index];
-      if (index === CONFIG.baseTierLabels.length) return "F-";
-
-      const extraIndex = index - CONFIG.baseTierLabels.length - 1;
-      const tierNumber = 7 + Math.floor(extraIndex / 3);
-      const suffixCycle = ["+", "", "-"];
-      const suffix = suffixCycle[extraIndex % 3];
-
-      return `Tier ${tierNumber}${suffix}`;
-    },
-
     getReferenceLabel(referenceMode) {
       if (referenceMode === "mean") return "Vs Mean";
       if (referenceMode === "top16") return "Vs Top 16";
@@ -1076,31 +1101,11 @@ return { ...p, skill, sigma, change };
       });
     },
 
-    buildTierMaps(sorted) {
-      const tiers = Array.from({ length: CONFIG.baseTiers }, () => []);
-      sorted.forEach((p, i) => {
-        const idx = Math.min(CONFIG.baseTiers - 1, Math.floor((i / sorted.length) * CONFIG.baseTiers));
-        tiers[idx].push(p);
-      });
-
-      const tierMap = new Map();
-      tiers.forEach((tier, index) => tier.forEach(player => tierMap.set(player.athlete, labels.getTierLabel(index))));
-
-      const gradeMap = new Map();
-      tiers.forEach(tier => {
-        if (!tier.length) return;
-        const min = Math.min(...tier.map(p => p.skill));
-        const max = Math.max(...tier.map(p => p.skill));
-        tier.forEach(p => {
-          const z = (p.skill - min) / ((max - min) || 1);
-          let grade = "";
-          if (z > 0.66) grade = "+";
-          else if (z < 0.33) grade = "-";
-          gradeMap.set(p.athlete, grade);
-        });
-      });
-
-      return { tierMap, gradeMap };
+    // Skill tier of a published rating (SKILL_TIERS): the highest tier whose line it reaches.
+    skillTier(rating) {
+      let t = SKILL_TIERS[0];
+      for (const x of SKILL_TIERS) if ((rating ?? -Infinity) >= x.min) t = x;
+      return t;
     },
 
     createHeatFunction(enriched) {
@@ -1153,6 +1158,19 @@ return { ...p, skill, sigma, change };
       return `<a class="flink" href="#fencer=${encodeURIComponent(name || "")}" title="Fencer profile">${this.esc(name)}</a>`;
     },
 
+    // Skill tier pill for a published rating (Big 3 / Overall: the best-3 average) with its uncertainty: "or X" names the
+    // tier(s) the rating ± TIER_RANGE_RD × uncertainty reaches. full: "could be X" (profile) instead of "or X" (tables).
+    tierHtml(rating, rd, full = false) {
+      if (rating == null || !isFinite(rating)) return "–";
+      const t = rankingEngine.skillTier(rating);
+      const u = (rd || 0) * TIER_RANGE_RD;
+      const other = [rankingEngine.skillTier(rating + u), rankingEngine.skillTier(rating - u)].filter(x => x !== t).map(x => x.name);
+      const title = `Skill tier from the published rating ${Math.round(rating)}` + (u ? ` ± ${Math.round(u)}` : "") +
+        `. Lines: ${SKILL_TIERS.slice(1).map(x => `${x.name} ${x.min}`).join(", ")} (provisional).`;
+      return `<span class="tier" style="background:${t.color}" title="${this.esc(title)}">${t.name}</span>` +
+        (other.length ? ` <span class="muted">${full ? "could be" : "or"} ${other.join(" or ")}</span>` : "");
+    },
+
     metricRow(name, value) {
       return `<div class="metric"><span class="metric-name">${name}</span><span>${value}</span></div>`;
     },
@@ -1175,7 +1193,7 @@ return { ...p, skill, sigma, change };
         this.metricRow(sigmaLabel, `${derived.top16MaxRd.toFixed(1)}`)
       ].join("");
       dom.summaryNote.textContent = `${preset.label} is a curated analytical lens on the same published rating base.` +
-        (stateFilter ? ` State filter: ${derived.shown.length} ${stateFilter} fencer${derived.shown.length === 1 ? "" : "s"} shown; the figures above and the tiers are for all AU/NZ fencers (– : outside the AU/NZ top ${CONFIG.topN}).` : "");
+        (stateFilter ? ` State filter: ${derived.shown.length} ${stateFilter} fencer${derived.shown.length === 1 ? "" : "s"} shown; the figures above are for all AU/NZ fencers.` : "");
     },
 
     // Summary box for the Year to date, Season and Rising Stars views.
@@ -1201,18 +1219,17 @@ return { ...p, skill, sigma, change };
       return "Super-specialist";
     },
 
-    renderTable(sorted, tierMap, gradeMap, heat, winProb, spreadCuts) {
+    renderTable(sorted, heat, winProb, spreadCuts) {
       dom.tbody.innerHTML = "";
       document.getElementById("spreadHeader").hidden = !spreadCuts;
       if (!sorted.length) { this.showError(stateFilter ? `No ${stateFilter} fencers in this list.` : "No fencers in this list."); return; }
       sorted.forEach((p, i) => {
-        const tier = tierMap.get(p.athlete);
-        const grade = gradeMap.get(p.athlete);
         const tr = document.createElement("tr");
         tr.style.background = heat.color(p.skill ?? 0);
         tr.innerHTML =
           `<td>${i + 1}</td>` +
-          `<td>${tier ? tier + (grade || "") : "–"}</td>` +
+          // Skill tier: published rating (Big 3 / Overall: best-3 average) and its published uncertainty, whatever the mode.
+          `<td>${this.tierHtml(p.best3 ?? p.rating, p.confidence)}</td>` +
           `<td>${ui.fencerLink(p.athlete)}</td>` +
           `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
@@ -1231,7 +1248,7 @@ return { ...p, skill, sigma, change };
       dom.winPctHeader.innerHTML = `${derived.reference.label} <span class="help" aria-hidden="true" title="Chance of winning a single bout against the selected reference opponent: the rating system's expected score, from displayed skill, allowing for both sides' uncertainty.">?</span>`;
       dom.winPctHeader.title = `Chance of winning a single bout against the selected ${derived.reference.label.replace("Vs ", "").toLowerCase()} reference opponent: the rating system's expected score, allowing for both sides' uncertainty.`;
       this.renderSummary(state, derived);
-      this.renderTable(derived.shown, derived.tierMap, derived.gradeMap, derived.heat, derived.winProb, derived.spreadCuts);
+      this.renderTable(derived.shown, derived.heat, derived.winProb, derived.spreadCuts);
     }
   };
 
@@ -1270,8 +1287,7 @@ return { ...p, skill, sigma, change };
       const winProb = rankingEngine.createWinProbability(reference);
       const fullSorted = enriched.slice().sort((a, b) => b.skill - a.skill);
       const sorted = fullSorted.slice(0, CONFIG.topN);
-      const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted); // tiers from the AU/NZ table, whatever the State filter
-      // State filter: the state's fencers in AU/NZ order (display only; reference, tiers and summary use all AU/NZ fencers).
+      // State filter: the state's fencers in AU/NZ order (display only; reference and summary use all AU/NZ fencers).
       const shown = stateFilter ? fullSorted.filter(p => this.inState(p.athlete, p.club, p.nationality)).slice(0, CONFIG.topN) : sorted;
       const heat = rankingEngine.createHeatFunction(shown);
       const averageChange = stats.mean(enriched.map(p => p.change));
@@ -1288,8 +1304,6 @@ return { ...p, skill, sigma, change };
         fullSorted,
         sorted,
         shown,
-        tierMap,
-        gradeMap,
         heat,
         averageChange,
         maxAbsChange,
@@ -1330,6 +1344,7 @@ return { ...p, skill, sigma, change };
         club: e.club,
         nationality: e.nationality,
         rating,
+        best3: rating - EXTRA_DIVISION_BONUS * extra, // the best-3 average alone, for the skill tier
         confidence: Math.sqrt(variance),
         divisions: e.byWeapon.size,
         // Specialist/generalist spread: best rating minus the Nth-best (descriptive only, not part of the score).
@@ -1657,7 +1672,7 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("wins", [], "");
       if (!S || !S.divisions || !Object.values(S.divisions).some(d => d.wins)) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="8">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="9">Wins data (season.js) is missing. Rerun tools/build-season.js.</td></tr>`;
         document.getElementById("winsAwayBox").hidden = true;
         return;
       }
@@ -1712,13 +1727,14 @@ return { ...p, skill, sigma, change };
         (currentGroup ? `Wins are added up across ${ids.map(id => `${SHORT[id]} ${WEAPON_NAMES[id]}`).join(", ")}. ` : "") +
         `More events mean more chances to win: see the Season view for the strength of the opponents beaten.` +
         (career ? ` 👑 Centurion: one crown for every 100 career wins${currentGroup ? " across these divisions" : " in this division"}, all-time, from HEMA Ratings.` : "") +
+        ` Badges: this season across all divisions (hover for the counts).` +
         this.stateNote();
       document.getElementById("winsCol7").textContent = currentGroup ? "Divisions (wins)" : "Events";
       document.getElementById("winsCol7").title = currentGroup
         ? "Wins in each division. LS Longsword, RA Rapier, RD Rapier & Dagger, SA Sabre, SS Sidesword, SB Sword & Buckler."
         : "AU/NZ events with bouts in this division this season.";
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="8">No bouts recorded ${stateFilter ? `for ${stateFilter} fencers ` : ""}this season yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="9">No bouts recorded ${stateFilter ? `for ${stateFilter} fencers ` : ""}this season yet.</td></tr>`;
         return;
       }
       const totalW = list.reduce((s, p) => s + p.w, 0);
@@ -1750,7 +1766,7 @@ return { ...p, skill, sigma, change };
         const crown = crownHtml(p) + (p.rank <= 3 && p.w > 0 ? ui.hot(`Hot streak: top 3 for wins this season${stateFilter ? ` in ${stateFilter}` : ""}`) : "");
         return `<tr${heat.row(p.w)}><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
           `<td>${heat(p.w, p.w)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
-          `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;
+          `<td>${p.cw == null ? "–" : p.cw}</td><td>${this.badgeIcons(this.normName(p.n))}</td></tr>`;
       }).join("");
     },
 
@@ -1924,18 +1940,45 @@ return { ...p, skill, sigma, change };
       return this.allDivisions;
     },
 
-    // Position of the fencer (normName key) in `list` under a mode, as in the main table; tier only inside the top CONFIG.topN shown there.
+    // Position of the fencer (normName key) in `list` under a mode, as in the main table.
     profileRank(list, key, mode) {
       const ctx = { medianRating: stats.median(list.map(p => p.rating || 0)) };
       const sorted = rankingEngine.buildEnriched(list, ctx, mode).sort((a, b) => b.skill - a.skill);
       const i = sorted.findIndex(p => this.normName(p.athlete) === key);
       if (i < 0) return null;
-      let tier = "";
-      if (i < CONFIG.topN) {
-        const { tierMap, gradeMap } = rankingEngine.buildTierMaps(sorted.slice(0, CONFIG.topN));
-        tier = tierMap.get(sorted[i].athlete) + (gradeMap.get(sorted[i].athlete) || "");
+      return { p: sorted[i], rank: i + 1, of: sorted.length };
+    },
+
+    // Season badge values (SEASON_BADGES) for a fencer, by normName key: this season's AU/NZ bouts across all six divisions
+    // (season.js `wins`), AHFL top 8s (ahfl.js, only when its year is the season's) and career crowns. Built once.
+    badgeValues(key) {
+      if (!this.badgeMap) {
+        const S = window.SEASON, A = window.AHFL, m = new Map();
+        const get = k => { if (!m.has(k)) m.set(k, { active: 0, multi: 0, wins: 0, ahfl: 0, crown: 0 }); return m.get(k); };
+        if (S && S.divisions) {
+          for (const d of Object.values(S.divisions)) for (const r of (d.wins || [])) {
+            const v = get(this.normName(r.n));
+            v.active = Math.max(v.active, r.e || 0);
+            if (r.w + r.d + r.l > 0) v.multi++;
+            v.wins += r.w;
+          }
+          for (const [k, c] of Object.entries(S.career || {})) {
+            const v = get(this.normName(k.split("|")[0]));
+            v.crown = Math.max(v.crown, Object.values(c).reduce((t, w) => t + Math.floor((w || 0) / 100), 0));
+          }
+        }
+        if (A && A.fencers && S && A.year === S.year) for (const f of A.fencers) get(this.normName(f.n)).ahfl += f.pts.length;
+        this.badgeMap = m;
       }
-      return { p: sorted[i], rank: i + 1, of: sorted.length, tier };
+      return this.badgeMap.get(key) || { active: 0, multi: 0, wins: 0, ahfl: 0, crown: 0 };
+    },
+
+    // Earned badges as icons (Wins view column), the whole list with counts in the tooltip.
+    badgeIcons(key) {
+      const v = this.badgeValues(key);
+      const on = SEASON_BADGES.filter(b => v[b.id] >= b.need);
+      const title = SEASON_BADGES.map(b => `${v[b.id] >= b.need ? "✓" : "–"} ${b.name}: ${v[b.id]} ${b.unit} (${b.need} needed)`).join("\n");
+      return on.length ? `<span class="crown" title="${ui.esc(title)}">${on.map(b => b.ico).join("")}</span>` : `<span class="muted" title="${ui.esc(title)}">–</span>`;
     },
 
     async renderProfile(name) {
@@ -2032,13 +2075,41 @@ return { ...p, skill, sigma, change };
         fact(cwAll != null ? cwAll + crownsOf(cwAll) : "–", "career wins, all divisions, all-time") +
         `</div>`);
 
+      // Two tracks (2026-12-22): skill tier from the published ratings, and this season's badges, kept apart.
+      const skillRows = ids.map(id => rated[id]
+        ? `<tr><td class="l">${esc(WEAPON_NAMES[id])}</td><td>${ui.tierHtml(rated[id].rating, rated[id].confidence, true)}</td></tr>`
+        : `<tr class="unrated"><td class="l">${esc(WEAPON_NAMES[id])}</td><td class="l">Not rated</td></tr>`);
+      for (const g of ["threeWeapon", "overall"]) {
+        const e = groupList(g).find(p => this.normName(p.athlete) === key);
+        if (e) skillRows.push(`<tr><td class="l">${g === "threeWeapon" ? "Big 3" : "Overall"} <span class="muted">best-3 average</span></td><td>${ui.tierHtml(e.best3, e.confidence, true)}</td></tr>`);
+      }
+      const bv = this.badgeValues(key);
+      const earned = SEASON_BADGES.filter(b => bv[b.id] >= b.need).length;
+      const crownDivs = career ? ids.filter(id => (career[String(id)] || 0) >= 100)
+        .map(id => `${WEAPON_NAMES[id]} ${"👑".repeat(Math.min(5, Math.floor(career[String(id)] / 100)))}`) : [];
+      const badgeHtml = SEASON_BADGES.map(b => {
+        const val = bv[b.id], on = val >= b.need;
+        const detail = b.id === "crown" && crownDivs.length ? esc(crownDivs.join(", ")) : `${val} / ${b.need} ${esc(b.unit)}`;
+        return `<div class="badge${on ? "" : " off"}" title="${esc(b.desc)}"><div class="ico">${b.ico}</div>` +
+          `<div class="bt">${esc(b.name)}${b.career ? ` <span class="btag">career</span>` : ""}</div><div class="bd">${detail}</div>` +
+          (on ? "" : `<div class="prog"><i style="width:${Math.round(Math.min(100, 100 * val / b.need))}%"></i></div>`) + `</div>`;
+      }).join("");
+      html.push(`<div class="tracks">` +
+        `<div class="track"><h3>Skill tier <span class="muted">(published ratings)</span></h3>` +
+        `<p class="small">How good: changes with results, not with how often you fence. Lines: ${SKILL_TIERS.slice(1).map(t => `${t.name} ${t.min}`).join(", ")} (provisional); "could be" when the rating ± its uncertainty crosses a line.</p>` +
+        `<div class="tablewrap"><table><tbody>${skillRows.join("")}</tbody></table></div></div>` +
+        `<div class="track"><h3>${S ? S.year : ""} season badges <span class="muted">(${earned} of ${SEASON_BADGES.length})</span></h3>` +
+        `<p class="small">How much and how well you competed this season, across all divisions (provisional counts). Badges change no rank or score.</p>` +
+        `<div class="badges">${badgeHtml}</div></div>` +
+        `</div>`);
+
       // Current ratings
       const curRows = ids.map(id => {
         const p = rated[id];
         if (!p) return `<tr class="unrated"><td class="l">${link(WEAPON_NAMES[id], id)}</td><td colspan="8">Not rated (no result in the last 24 months)</td></tr>`;
         const raw = this.profileRank(all[id], key, "raw"), sd = this.profileRank(all[id], key, "conservative"), lb = this.profileRank(all[id], key, "balanced");
         return `<tr><td class="l">${link(WEAPON_NAMES[id], id)}</td><td>${p.rating.toFixed(1)}</td><td>${(p.confidence || 0).toFixed(1)}</td><td>${rankTxt(raw)}</td>` +
-          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${lb.tier || "–"}</td></tr>`;
+          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${ui.tierHtml(p.rating, p.confidence)}</td></tr>`;
       });
       for (const g of ["threeWeapon", "overall"]) {
         const list = groupList(g);
@@ -2054,7 +2125,7 @@ return { ...p, skill, sigma, change };
         const spreads = list.map(p => p.spread).sort((a, b) => a - b);
         const sl = ui.spreadLabel(raw.p.spread, SPREAD_BANDS.map(q => spreads[Math.floor(q * spreads.length)]));
         curRows.push(`<tr><td class="l">${link(label, g)} <span class="muted">${raw.p.divisions} div.${sl ? `, ${sl}` : ""}</span></td><td>${raw.p.rating.toFixed(1)}</td><td>${raw.p.confidence.toFixed(1)}</td><td>${rankTxt(raw)}</td>` +
-          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${lb.tier || "–"}</td></tr>`);
+          `<td>${sd.p.skill.toFixed(0)}</td><td>${rankTxt(sd)}</td><td>${lb.p.skill.toFixed(0)}</td><td>${rankTxt(lb)}</td><td>${ui.tierHtml(raw.p.best3, raw.p.confidence)}</td></tr>`);
       }
       html.push(`<h2>Current ratings</h2>` + table([
         ["Division"], ["Rating", "Published HEMA Ratings rating (Big 3 and Overall: the category score)."],
@@ -2062,7 +2133,7 @@ return { ...p, skill, sigma, change };
         ["Rank", "Position by published rating among AU/NZ fencers (the Raw mode)."],
         ["Seeding", "Seeding score: rating minus 0.75 × uncertainty."], ["Seeding rank"],
         ["Leaderboard", "Leaderboard score: the rating pulled toward the AU/NZ median, further the less certain it is."], ["Leaderboard rank"],
-        ["Tier", "Leaderboard tier (S to F) among the top 100 shown in the table."]
+        ["Tier", "Skill tier from the published rating (Big 3 and Overall: the best-3 average), fixed lines, provisional."]
       ], curRows));
 
       // Year to date and Rising Stars
