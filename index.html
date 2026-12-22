@@ -114,6 +114,9 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 .btag{font-size:10px;font-weight:normal;color:#aeb7c6;border:1px solid #3a4150;border-radius:3px;padding:0 4px;}
 .prog{height:5px;background:#222938;border-radius:3px;margin-top:6px;overflow:hidden;}
 .prog i{display:block;height:100%;background:#2d5bd0;}
+td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
+.badgekey{font-size:13px;color:#c9d1dc;line-height:1.6;}
+.badgekey > span{white-space:nowrap;cursor:help;}
 .psearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;}
 .psearch input{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;font-size:14px;min-width:240px;}
 /* AHFL results entry (#ahfl-entry) */
@@ -255,7 +258,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Wins</h3>
       <p>The same AU/NZ bouts as the Season view, ranked by the number of bouts won, against any opponent (rated or not) and with no minimum number of bouts. Fencers with the same number of wins share a rank, fewer losses first. Big 3 and Overall add up the wins in their divisions. 🔥 marks the top 3 for wins. It rewards fencing often as well as winning, so read it alongside the Season view, which weighs who was beaten.</p>
       <p><b>Centurions:</b> a 👑 for every 100 career wins, all-time on HEMA Ratings, in the division (or across the category's divisions), counting every steel tournament of the weapon, including women's and underrepresented genders events. Centurions who have not fenced the division this season, including those no longer active in it, are listed below the table.</p>
-      <p><b>Season badges</b> (provisional counts), shown in the Badges column and on fencer profiles, for this season across all divisions: 🎯 Active, 3+ events; ⚔️ Multi-weapon, 3+ divisions; 🗡️ Bout winner, 25+ wins; 🏅 AHFL scorer, an AHFL top 8; 👑 Centurion, 100+ career wins in a division. They change no rank or score.</p>
+      <p><b>Season badges</b> (provisional counts), shown in a Badges column in every view, with a key under the view buttons, and on fencer profiles, for this season across all divisions: 🎯 Active, 3+ events; ⚔️ Multi-weapon, 3+ divisions; 🗡️ Bout winner, 25+ wins; 🏅 AHFL scorer, an AHFL top 8; 👑 Centurion, 100+ career wins in a division. They change no rank or score.</p>
     </div>
     <div class="card">
       <h3>AHFL points</h3>
@@ -334,7 +337,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <h2 id="m-tiers">4. Tiers and flame bars</h2>
   <p><b>Skill tier:</b> the published rating against fixed lines, the same in every division: Bronze below 1200, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Big 3 and Overall use the average of the best 3 ratings, without the extra-division bonus, so the lines mean the same thing. Uncertainty (one rating deviation) is allowed for cautiously: if the rating minus it falls in a lower tier, the lower tier is shown (Silver at 1210 ± 60 reads Bronze); if only the rating plus it reaches a higher tier, the tier gets a + (Platinum +). The lines are provisional.</p>
   <p><b>Why fixed lines:</b> a tier then means the same rating whatever the weapon, mode, State filter or list size, and moves only when the fencer's rating does. One set of lines fits every division because the six AU/NZ lists have almost the same spread (December 2026: medians 1130 to 1165; 1800+ is the top 1-2%, 1600+ about 5-7%, 1400+ about 18%, 1200+ about 40-46% of each list). The modes do not change the tier; they change the order.</p>
-  <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart so that fencing more never raises the skill tier. The counts are provisional.</p>
+  <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart so that fencing more never raises the skill tier. Every view shows them in a Badges column next to the name, with a key under the view buttons; the fencer profile shows progress towards the badges not yet earned. The counts are provisional.</p>
   <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue on the same scale, weighted to the top: most rows stay faint and the blue deepens only towards the leaders. Bars, tints and 🔥 are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
@@ -521,6 +524,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <option>NSW</option><option>NT</option><option>QLD</option><option>SA</option><option>TAS</option><option>VIC</option><option>WA</option><option>NZ</option>
     </select>
   </label>
+  <span class="badgekey" id="badgeKey"></span>
 </div>
 
 <div id="currentView">
@@ -559,7 +563,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <tr>
 <th scope="col" title="Position when sorted by the Skill column for the selected mode.">Rank</th>
 <th scope="col" title="Skill tier from the published rating (Big 3 and Overall: the average of the best 3), whatever the mode: Bronze, Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+ (provisional lines). The lower tier is shown when the rating minus its uncertainty falls below a line; + : the rating plus its uncertainty reaches the next tier.">Tier</th>
-<th scope="col">Athlete</th>
+<th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
 <th scope="col">Club</th>
 <th scope="col" title="Published HEMA Ratings value, unadjusted.">Rating</th>
 <th scope="col" title="How far Skill moves from the published rating in this mode.">Change</th>
@@ -587,7 +591,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by rating gained since 1 January.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
       <th scope="col" title="Published rating now.">Now</th>
@@ -603,7 +607,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by rating change since 1 January.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
       <th scope="col" title="Published rating now.">Now</th>
@@ -618,7 +622,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <div class="tablewrap">
   <table>
     <thead><tr>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="Published rating now.">Now</th>
       <th scope="col" title="AU/NZ rank in this weapon now.">AU/NZ rank</th>
@@ -639,7 +643,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by year-to-date change in published rating.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="Published rating on the 1 January baseline.">1 Jan</th>
       <th scope="col" title="Published rating now.">Now</th>
@@ -661,7 +665,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by season performance rating.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" id="seasonCol4" title="The rating level this season's results show, given the published ratings of the opponents actually fenced. Pulled toward the median for small samples.">Season performance</th>
       <th scope="col" id="seasonCol5" title="Wins, draws and losses in this division at AU/NZ events this season.">Record (W-D-L)</th>
@@ -683,14 +687,13 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by number of wins. Fencers with the same number of wins share a rank (=); within a rank, fewer losses first.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="Bouts won at AU/NZ events this season, against any opponent.">Wins</th>
       <th scope="col" title="Wins, draws and losses at AU/NZ events this season.">Record (W-D-L)</th>
       <th scope="col" title="Wins as a share of bouts fenced (draws count as bouts, not wins).">Win %</th>
       <th scope="col" id="winsCol7" title="AU/NZ events with bouts in this division this season.">Events</th>
       <th scope="col" title="All-time wins on HEMA Ratings in this division (for Big 3 and Overall, across their divisions), all steel tournaments of the weapon. One 👑 per 100: centurion status.">Career wins</th>
-      <th scope="col" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
     </tr></thead>
     <tbody id="winsBody"></tbody>
   </table>
@@ -724,7 +727,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <table>
     <thead><tr>
       <th scope="col" title="Position by points. Equal points share a rank (=): the AHFL has no published tie-break. Fencers from outside Australia and New Zealand score but hold no titles, so they have no rank.">Rank</th>
-      <th scope="col">Athlete</th>
+      <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
       <th scope="col">Club</th>
       <th scope="col" title="State recorded by the AHFL. NZ counts as one state; ACT fencers count as NSW for state titles.">State</th>
       <th scope="col" title="AHFL points this season, as recorded by the league: top 8 in each listed division, more for larger divisions, plus travel bonuses.">Points</th>
@@ -996,11 +999,11 @@ updateTitle();
   // Track 2, season badges: this season's AU/NZ activity across all divisions (season.js, ahfl.js), earned at need.
   // Display only: badges change no rank or score.
   const SEASON_BADGES = [
-    { id: "active", ico: "🎯", name: "Active", need: 3, unit: "events", desc: "AU/NZ events this season (the most in any one division: season.js counts events per division)" },
-    { id: "multi", ico: "⚔️", name: "Multi-weapon", need: 3, unit: "divisions", desc: "Divisions with a bout at an AU/NZ event this season" },
-    { id: "wins", ico: "🗡️", name: "Bout winner", need: 25, unit: "wins", desc: "Bouts won at AU/NZ events this season, all divisions" },
-    { id: "ahfl", ico: "🏅", name: "AHFL scorer", need: 1, unit: "top 8s", desc: "Top 8 finishes in AHFL-listed divisions this season" },
-    { id: "crown", ico: "👑", name: "Centurion", need: 1, unit: "crowns", desc: "Career: one crown per 100 career wins in a division, all-time", career: true }
+    { id: "active", ico: "🎯", name: "Active", need: 3, unit: "events", key: "3+ events", desc: "AU/NZ events this season (the most in any one division: season.js counts events per division)" },
+    { id: "multi", ico: "⚔️", name: "Multi-weapon", need: 3, unit: "divisions", key: "3+ divisions", desc: "Divisions with a bout at an AU/NZ event this season" },
+    { id: "wins", ico: "🗡️", name: "Bout winner", need: 25, unit: "wins", key: "25+ wins", desc: "Bouts won at AU/NZ events this season, all divisions" },
+    { id: "ahfl", ico: "🏅", name: "AHFL scorer", need: 1, unit: "top 8s", key: "an AHFL top 8", desc: "Top 8 finishes in AHFL-listed divisions this season" },
+    { id: "crown", ico: "👑", name: "Centurion", need: 1, unit: "crowns", key: "100+ career wins in a division", desc: "Career: one crown per 100 career wins in a division, all-time", career: true }
   ];
 
   const dom = {
@@ -1178,7 +1181,7 @@ return { ...p, skill, sigma, change };
     },
 
     showError(message) {
-      dom.tbody.innerHTML = `<tr><td colspan="9">${message}</td></tr>`;
+      dom.tbody.innerHTML = `<tr><td colspan="11">${message}</td></tr>`;
     },
 
     renderSummary(state, derived) {
@@ -1232,7 +1235,7 @@ return { ...p, skill, sigma, change };
           `<td>${i + 1}</td>` +
           // Skill tier: published rating (Big 3 / Overall: best-3 average) and its published uncertainty, whatever the mode.
           `<td>${this.tierHtml(p.best3 ?? p.rating, p.confidence)}</td>` +
-          `<td>${ui.fencerLink(p.athlete)}</td>` +
+                    `<td>${ui.fencerLink(p.athlete)}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td>` +
           `<td>${this.esc(p.club)}</td>` +
           `<td>${(p.rating ?? 0).toFixed(1)}</td>` +
           `<td>${labels.formatChange(p.change ?? 0)}</td>` +
@@ -1464,11 +1467,11 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("rising", [], "");
       if (currentGroup) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="7">Rising Stars is per weapon. Pick a weapon.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">Rising Stars is per weapon. Pick a weapon.</td></tr>`;
         return;
       }
       const res = this.computeRising();
-      if (!res) { hint.textContent = ""; body.innerHTML = `<tr><td colspan="7">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      if (!res) { hint.textContent = ""; body.innerHTML = `<tr><td colspan="8">Baseline data (baseline.js) is missing.</td></tr>`; return; }
       if (stateFilter) { // the rule (AU/NZ top 16 on 1 Jan, AU/NZ ranks) is unchanged; only the rows shown are filtered
         const keep = p => this.inState(p.athlete, p.club);
         res.climbers = res.climbers.filter(keep); res.top = res.top.filter(keep); res.newcomers = res.newcomers.filter(keep);
@@ -1498,22 +1501,22 @@ return { ...p, skill, sigma, change };
         `Big gains from few events are partly noise.` + this.stateNote();
       body.innerHTML = res.climbers.length
         ? shown.map((p, i) =>
-          `<tr${heatGain.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
+          `<tr${heatGain.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td>` +
           `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heatGain(p.gain, `<span class="pos">+${p.gain.toFixed(1)}</span>`)}</td>` +
           `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("")
-        : `<tr><td colspan="7">No ${stateFilter ? stateFilter + " " : ""}fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
+        : `<tr><td colspan="8">No ${stateFilter ? stateFilter + " " : ""}fencer outside the top ${RISING_EXCLUDE_TOP} has gained rating since ${label}.</td></tr>`;
       const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
       topHint.textContent = `The AU/NZ top ${RISING_EXCLUDE_TOP} on ${label}${stateFilter ? `: the ${res.top.length} from ${stateFilter} still listed` : ""}, ranked by rating change since, gains and losses.` +
         (res.topMissing > 0 ? ` ${res.topMissing} of them ${res.topMissing === 1 ? "is" : "are"} no longer listed (no competition in 24 months).` : "");
       topBody.innerHTML = res.top.map((p, i) =>
-        `<tr${heatTop.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td>` +
+        `<tr${heatTop.row(p.gain)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heatTop(p.gain, fmt(p.gain))}</td>` +
         `<td>${p.startRank} → ${p.nowRank}</td></tr>`).join("");
       newHint.textContent = res.newcomers.length
         ? `${res.newcomers.length} fencer(s) had no ${label} rating in this weapon: newly rated, new to the weapon, or back after more than 24 months away. The ${Math.min(RISING_NEW_SHOWN, res.newcomers.length)} highest rated:`
         : `Every fencer listed had a ${label} rating in this weapon.`;
       newBody.innerHTML = res.newcomers.slice(0, RISING_NEW_SHOWN).map(p =>
-        `<tr${heatNew.row(p.now)}><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>${heatNew(p.now, p.now.toFixed(1))}</td><td>${p.nowRank}</td></tr>`).join("");
+        `<tr${heatNew.row(p.now)}><td>${ui.fencerLink(p.athlete)}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td><td>${heatNew(p.now, p.now.toFixed(1))}</td><td>${p.nowRank}</td></tr>`).join("");
     },
 
     // Season headers: per-division columns, or Big 3 / Overall columns.
@@ -1582,7 +1585,7 @@ return { ...p, skill, sigma, change };
         ["Median season score", list.length ? stats.median(list.map(p => p.rating)).toFixed(0) : "–"]
       ], `Same best-${OVERALL_BEST_N} rule as the current-ratings category, applied to season performances; provisional rows are greyed. Flame bars and a blue row tint show the season score, from the lowest listed.`);
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="6">No ${stateFilter ? stateFilter + " " : ""}fencer is listed in enough divisions this season yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7">No ${stateFilter ? stateFilter + " " : ""}fencer is listed in enough divisions this season yet.</td></tr>`;
         return;
       }
       const shown = list.slice(0, CONFIG.topN);
@@ -1592,7 +1595,7 @@ return { ...p, skill, sigma, change };
         const prov = d.some(x => x.prov);
         const w = d.reduce((s, x) => s + x.r.w, 0), dr = d.reduce((s, x) => s + x.r.d, 0), l = d.reduce((s, x) => s + x.r.l, 0);
         return `<tr${prov ? ' class="nobase"' : ""}${heat.row(p.rating)}><td>${i + 1}</td>` +
-          `<td>${ui.fencerLink(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
+          `<td>${ui.fencerLink(p.athlete)}${prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td>` +
           `<td>${heat(p.rating, p.rating.toFixed(0))}</td>` +
           `<td>${d.map(x => `${SHORT[x.id]} ${x.r.p.toFixed(0)}${x.prov ? "*" : ""}`).join(" · ")}</td>` +
           `<td>${w}-${dr}-${l}</td></tr>`;
@@ -1608,7 +1611,7 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("season", [], "");
       if (!S || !S.divisions) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="6">Season data (season.js) is missing.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7">Season data (season.js) is missing.</td></tr>`;
         return;
       }
       this.setSeasonHeaders(!!currentGroup);
@@ -1617,7 +1620,7 @@ return { ...p, skill, sigma, change };
       const rows = div ? div.rows.filter(p => this.inState(p.n, p.club, p.nat)) : [];
       if (!rows.length) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="6">No season results ${stateFilter && div && div.rows.length ? `for ${stateFilter} fencers ` : ""}in this division yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7">No season results ${stateFilter && div && div.rows.length ? `for ${stateFilter} fencers ` : ""}in this division yet.</td></tr>`;
         return;
       }
       const through = S.through ? ` Results to ${S.through}, from ${S.events} AU/NZ events.` : "";
@@ -1642,7 +1645,7 @@ return { ...p, skill, sigma, change };
       ], `Fencers are listed at ${S.rule.minBouts}+ bouts; provisional rows are greyed. Flame bars and a blue row tint show season performance, from the lowest listed.`);
       body.innerHTML = shown.map((p, i) =>
         `<tr${p.prov ? ' class="nobase"' : ""}${heat.row(p.p)}><td>${i + 1}</td>` +
-        `<td>${ui.fencerLink(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td>${esc(p.club)}</td>` +
+        `<td>${ui.fencerLink(p.n)}${p.prov ? ' <span class="muted">(provisional)</span>' : ""}</td><td class="bdg">${app.badgeIcons(app.normName(p.n))}</td><td>${esc(p.club)}</td>` +
         `<td>${heat(p.p, p.p.toFixed(0))}</td><td>${p.w}-${p.d}-${p.l}</td><td>${p.e}</td></tr>`).join("");
     },
 
@@ -1766,9 +1769,9 @@ return { ...p, skill, sigma, change };
           ? p.parts.slice().sort((a, b) => b.w - a.w).map(x => `${SHORT[x.id]} ${x.w}`).join(" · ")
           : String(p.e);
         const crown = crownHtml(p) + (p.rank <= 3 && p.w > 0 ? ui.hot(`Hot streak: top 3 for wins this season${stateFilter ? ` in ${stateFilter}` : ""}`) : "");
-        return `<tr${heat.row(p.w)}><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td>${esc(p.club)}</td>` +
+        return `<tr${heat.row(p.w)}><td>${rank}</td><td>${ui.fencerLink(p.n)}${crown}</td><td class="bdg">${app.badgeIcons(app.normName(p.n))}</td><td>${esc(p.club)}</td>` +
           `<td>${heat(p.w, p.w)}</td><td>${p.w}-${p.d}-${p.l}</td><td>${bouts ? Math.round(100 * p.w / bouts) : 0}%</td><td>${last}</td>` +
-          `<td>${p.cw == null ? "–" : p.cw}</td><td>${this.badgeIcons(this.normName(p.n))}</td></tr>`;
+          `<td>${p.cw == null ? "–" : p.cw}</td></tr>`;
       }).join("");
     },
 
@@ -1819,7 +1822,7 @@ return { ...p, skill, sigma, change };
       ui.renderViewSummary("ahfl", [], "");
       if (!A || !A.fencers) {
         hint.textContent = "";
-        body.innerHTML = `<tr><td colspan="7">AHFL data (ahfl.js) is missing. Run tools/build-ahfl.js.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">AHFL data (ahfl.js) is missing. Run tools/build-ahfl.js.</td></tr>`;
         document.getElementById("ahflClubBody").innerHTML = "";
         return;
       }
@@ -1870,13 +1873,13 @@ return { ...p, skill, sigma, change };
       ], `From the AHFL's ${A.year} results file, built ${A.generated}. Flame bars and a blue row tint show points.`);
 
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="7">No AHFL points ${stateFilter ? `for ${esc(stateFilter)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8">No AHFL points ${stateFilter ? `for ${esc(stateFilter)} fencers ` : ""}in ${multi ? "these divisions" : "this division"} yet.</td></tr>`;
       } else {
         const heat = rankingEngine.heatScale(list.map(p => p.total), true);
         body.innerHTML = list.map(p => {
           const rank = p.rank == null ? `<span class="muted" title="Not eligible for AHFL titles (state: ${esc(p.state || "none")})">–</span>` : `${p.tie ? "=" : ""}${p.rank}`;
           const results = p.pts.map(([e, d, v]) => `${esc(A.events[e].name)}${multi ? ` <span class="muted">${SHORT[A.events[e].divisions[d].w]}</span>` : ""} ${fmt(v)}`).join(" · ");
-          return `<tr${heat.row(p.total)}><td>${rank}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.club)}</td><td>${esc(p.state || "–")}</td>` +
+          return `<tr${heat.row(p.total)}><td>${rank}</td><td>${ui.fencerLink(p.n)}</td><td class="bdg">${app.badgeIcons(app.normName(p.n))}</td><td>${esc(p.club)}</td><td>${esc(p.state || "–")}</td>` +
             `<td>${heat(p.total, fmt(p.total))}</td><td>${p.events}</td><td class="small">${results}</td></tr>`;
         }).join("");
       }
@@ -1898,7 +1901,7 @@ return { ...p, skill, sigma, change };
       const hint = document.getElementById("ytdHint");
       let res = this.computeYtd();
       ui.renderViewSummary("ytd", [], "");
-      if (!res) { body.innerHTML = `<tr><td colspan="6">Baseline data (baseline.js) is missing.</td></tr>`; return; }
+      if (!res) { body.innerHTML = `<tr><td colspan="7">Baseline data (baseline.js) is missing.</td></tr>`; return; }
       if (stateFilter) res = { ranked: res.ranked.filter(p => this.inState(p.athlete, p.club)), noBase: res.noBase.filter(p => this.inState(p.athlete, p.club, p.nationality)) };
       const fmt = v => `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
       const label = window.BASELINE.label || "1 January";
@@ -1922,10 +1925,10 @@ return { ...p, skill, sigma, change };
       ], `Published ratings now compared with ${label}, with no uncertainty adjustment. Flame bars and a blue row tint show gains; drops get neither. 🔥 marks the 3 largest gains.`);
       const heat = rankingEngine.heatScale(res.ranked.slice(0, CONFIG.topN).map(p => p.change), true);
       const rows = res.ranked.slice(0, CONFIG.topN).map((p, i) =>
-        `<tr${heat.row(p.change)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 && p.change > 0 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td>${esc(p.club)}</td>` +
+        `<tr${heat.row(p.change)}><td>${i + 1}</td><td>${ui.fencerLink(p.athlete)}${i < 3 && p.change > 0 ? ui.hot(`Hot streak: one of the 3 largest gains since ${label}`) : ""}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td>` +
         `<td>${p.start.toFixed(1)}</td><td>${p.now.toFixed(1)}</td><td>${heat(p.change, fmt(p.change))}</td></tr>`);
       const extra = res.noBase.slice(0, 50).map(p =>
-        `<tr class="nobase"><td>–</td><td>${ui.fencerLink(p.athlete)}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
+        `<tr class="nobase"><td>–</td><td>${ui.fencerLink(p.athlete)}</td><td class="bdg">${app.badgeIcons(app.normName(p.athlete))}</td><td>${esc(p.club)}</td><td>none</td><td>${(p.rating ?? 0).toFixed(1)}</td><td>–</td></tr>`);
       body.innerHTML = rows.concat(extra).join("");
     },
 
@@ -2300,7 +2303,7 @@ return { ...p, skill, sigma, change };
       if (currentView === "ytd" || currentView === "rising") {
         ui.renderViewSummary(currentView, [], "");
         document.getElementById(currentView + "Hint").textContent = "";
-        document.getElementById(currentView + "Body").innerHTML = `<tr><td colspan="7">${msg}</td></tr>`;
+        document.getElementById(currentView + "Body").innerHTML = `<tr><td colspan="8">${msg}</td></tr>`;
         if (currentView === "rising") ["risingTopHint", "risingNewHint", "risingTopBody", "risingNewBody"].forEach(id => { document.getElementById(id).innerHTML = ""; });
       } else {
         dom.summaryGrid.innerHTML = "";
@@ -2334,7 +2337,14 @@ return { ...p, skill, sigma, change };
 
     async loadPlayers() {
   let players = [];
-  dom.tbody.innerHTML = `<tr><td colspan="9">Loading…</td></tr>`;
+  // Season badge key, under the view buttons in every view (badges column in every table; Nelson, 2026-12-22).
+  (() => {
+    const S = window.SEASON;
+    document.getElementById("badgeKey").innerHTML = `<b>${S ? S.year + " season" : "Season"} badges</b>: ` +
+      SEASON_BADGES.map(b => `<span title="${ui.esc(b.desc)}">${b.ico} ${ui.esc(b.name)} <span class="muted">${ui.esc(b.key)}</span></span>`).join(" · ") +
+      ` <span class="muted">(provisional; see the Badges column, hover for counts)</span>`;
+  })();
+  dom.tbody.innerHTML = `<tr><td colspan="11">Loading…</td></tr>`;
 
   try {
     const ids = currentGroup
