@@ -227,7 +227,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
       <h3>Reading the ratings table</h3>
       <ul>
         <li><b>Rating</b> is the published value; <b>Skill</b> is the mode's estimate on the same scale; <b>Change</b> is Skill minus Rating.</li>
-        <li><b>Tier</b> is the skill tier from the published rating, at fixed lines the same for every division: Bronze, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800 (provisional). Big 3 and Overall use the average of the best 3 ratings, without the bonus. "or Gold" means the rating plus or minus its uncertainty reaches Gold. The tier does not change with the mode.</li>
+        <li><b>Tier</b> is the skill tier from the published rating, at fixed lines the same for every division: Bronze, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800 (provisional). Big 3 and Overall use the average of the best 3 ratings, without the bonus. If the rating minus its uncertainty falls in a lower tier, that lower tier is shown (Silver at 1210 ± 60 reads Bronze); if only the rating plus its uncertainty reaches a higher tier, the tier gets a + (Platinum +). The tier does not change with the mode.</li>
         <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
         <li><b>Vs [comparison]</b>: the chance of winning a single bout against the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), as the rating system expects it. More uncertainty on either side pulls it toward 50%.</li>
         <li>A flame bar behind the Skill value grows longer and brighter, and the row turns a deeper blue, from weakest to strongest among the fencers shown.</li>
@@ -332,7 +332,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
   <p><b>How strong it is:</b> τ ≈ 84 is a chosen setting and much tighter than the spread of the field (a standard deviation of about 260 in longsword), so the pull is strong. Even well-established ratings move: with σ = 60 a fencer keeps about two thirds of their distance from the median. Read Leaderboard skill as a ranking score rather than as a rating to compare with the published list. The Uncertainty column shows σ unchanged in this mode.</p>
 
   <h2 id="m-tiers">4. Tiers and flame bars</h2>
-  <p><b>Skill tier:</b> the published rating against fixed lines, the same in every division: Bronze below 1200, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Big 3 and Overall use the average of the best 3 ratings, without the extra-division bonus, so the lines mean the same thing. When the rating plus or minus one uncertainty (rating deviation) crosses a line, the other tier is shown too ("Silver or Gold"). The lines are provisional.</p>
+  <p><b>Skill tier:</b> the published rating against fixed lines, the same in every division: Bronze below 1200, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Big 3 and Overall use the average of the best 3 ratings, without the extra-division bonus, so the lines mean the same thing. Uncertainty (one rating deviation) is allowed for cautiously: if the rating minus it falls in a lower tier, the lower tier is shown (Silver at 1210 ± 60 reads Bronze); if only the rating plus it reaches a higher tier, the tier gets a + (Platinum +). The lines are provisional.</p>
   <p><b>Why fixed lines:</b> a tier then means the same rating whatever the weapon, mode, State filter or list size, and moves only when the fencer's rating does. One set of lines fits every division because the six AU/NZ lists have almost the same spread (December 2026: medians 1130 to 1165; 1800+ is the top 1-2%, 1600+ about 5-7%, 1400+ about 18%, 1200+ about 40-46% of each list). The modes do not change the tier; they change the order.</p>
   <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart so that fencing more never raises the skill tier. The counts are provisional.</p>
   <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue on the same scale, weighted to the top: most rows stay faint and the blue deepens only towards the leaders. Bars, tints and 🔥 are for reading only and change no number.</p>
@@ -558,7 +558,7 @@ table.mtable td,table.mtable th{padding:5px 12px;text-align:left;}
 <thead>
 <tr>
 <th scope="col" title="Position when sorted by the Skill column for the selected mode.">Rank</th>
-<th scope="col" title="Skill tier from the published rating (Big 3 and Overall: the average of the best 3), whatever the mode: Bronze, Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+ (provisional lines). &quot;or X&quot;: the rating ± its uncertainty reaches tier X.">Tier</th>
+<th scope="col" title="Skill tier from the published rating (Big 3 and Overall: the average of the best 3), whatever the mode: Bronze, Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+ (provisional lines). The lower tier is shown when the rating minus its uncertainty falls below a line; + : the rating plus its uncertainty reaches the next tier.">Tier</th>
 <th scope="col">Athlete</th>
 <th scope="col">Club</th>
 <th scope="col" title="Published HEMA Ratings value, unadjusted.">Rating</th>
@@ -984,7 +984,7 @@ updateTitle();
   const SPREAD_BANDS = [0.10, 0.25, 0.75, 0.90];
   // Two tracks (Nelson, 2026-12-22: the preview's values, provisional). Track 1, skill tier: fixed lines on the published
   // rating, the same for every division (the six AU/NZ lists have almost the same spread); Big 3 and Overall use their
-  // best-3 average, without the extra-division bonus. "or X" when rating ± TIER_RANGE_RD × uncertainty crosses a line.
+  // best-3 average, without the extra-division bonus. Uncertainty (TIER_RANGE_RD): see ui.tierHtml.
   const SKILL_TIERS = [ // lowest first; min = published rating needed
     { name: "Bronze", min: -Infinity, color: "#c08a55" },
     { name: "Silver", min: 1200, color: "#c4cad3" },
@@ -1158,17 +1158,19 @@ return { ...p, skill, sigma, change };
       return `<a class="flink" href="#fencer=${encodeURIComponent(name || "")}" title="Fencer profile">${this.esc(name)}</a>`;
     },
 
-    // Skill tier pill for a published rating (Big 3 / Overall: the best-3 average) with its uncertainty: "or X" names the
-    // tier(s) the rating ± TIER_RANGE_RD × uncertainty reaches. full: "could be X" (profile) instead of "or X" (tables).
-    tierHtml(rating, rd, full = false) {
+    // Skill tier pill for a published rating (Big 3 / Overall: the best-3 average) with its uncertainty (Nelson, 2026-12-22):
+    // if rating − TIER_RANGE_RD × uncertainty falls in a lower tier, that lower tier alone ("Bronze", not "Silver or Bronze");
+    // else if rating + that reaches a higher tier, the tier with "+" ("Platinum +", not "Platinum or Diamond").
+    tierHtml(rating, rd) {
       if (rating == null || !isFinite(rating)) return "–";
       const t = rankingEngine.skillTier(rating);
       const u = (rd || 0) * TIER_RANGE_RD;
-      const other = [rankingEngine.skillTier(rating + u), rankingEngine.skillTier(rating - u)].filter(x => x !== t).map(x => x.name);
+      const down = rankingEngine.skillTier(rating - u), up = rankingEngine.skillTier(rating + u);
+      const shown = down !== t ? down : t, plus = down === t && up !== t;
       const title = `Skill tier from the published rating ${Math.round(rating)}` + (u ? ` ± ${Math.round(u)}` : "") +
+        ` (${t.name}${down !== t ? `; shown as ${down.name}, which the rating minus its uncertainty reaches` : plus ? `; + : the rating plus its uncertainty reaches ${up.name}` : ""})` +
         `. Lines: ${SKILL_TIERS.slice(1).map(x => `${x.name} ${x.min}`).join(", ")} (provisional).`;
-      return `<span class="tier" style="background:${t.color}" title="${this.esc(title)}">${t.name}</span>` +
-        (other.length ? ` <span class="muted">${full ? "could be" : "or"} ${other.join(" or ")}</span>` : "");
+      return `<span class="tier" style="background:${shown.color}" title="${this.esc(title)}">${shown.name}${plus ? " +" : ""}</span>`;
     },
 
     metricRow(name, value) {
@@ -2077,11 +2079,11 @@ return { ...p, skill, sigma, change };
 
       // Two tracks (2026-12-22): skill tier from the published ratings, and this season's badges, kept apart.
       const skillRows = ids.map(id => rated[id]
-        ? `<tr><td class="l">${esc(WEAPON_NAMES[id])}</td><td>${ui.tierHtml(rated[id].rating, rated[id].confidence, true)}</td></tr>`
+        ? `<tr><td class="l">${esc(WEAPON_NAMES[id])}</td><td>${ui.tierHtml(rated[id].rating, rated[id].confidence)}</td></tr>`
         : `<tr class="unrated"><td class="l">${esc(WEAPON_NAMES[id])}</td><td class="l">Not rated</td></tr>`);
       for (const g of ["threeWeapon", "overall"]) {
         const e = groupList(g).find(p => this.normName(p.athlete) === key);
-        if (e) skillRows.push(`<tr><td class="l">${g === "threeWeapon" ? "Big 3" : "Overall"} <span class="muted">best-3 average</span></td><td>${ui.tierHtml(e.best3, e.confidence, true)}</td></tr>`);
+        if (e) skillRows.push(`<tr><td class="l">${g === "threeWeapon" ? "Big 3" : "Overall"} <span class="muted">best-3 average</span></td><td>${ui.tierHtml(e.best3, e.confidence)}</td></tr>`);
       }
       const bv = this.badgeValues(key);
       const earned = SEASON_BADGES.filter(b => bv[b.id] >= b.need).length;
@@ -2096,7 +2098,7 @@ return { ...p, skill, sigma, change };
       }).join("");
       html.push(`<div class="tracks">` +
         `<div class="track"><h3>Skill tier <span class="muted">(published ratings)</span></h3>` +
-        `<p class="small">How good: changes with results, not with how often you fence. Lines: ${SKILL_TIERS.slice(1).map(t => `${t.name} ${t.min}`).join(", ")} (provisional); "could be" when the rating ± its uncertainty crosses a line.</p>` +
+        `<p class="small">How good: changes with results, not with how often you fence. Lines: ${SKILL_TIERS.slice(1).map(t => `${t.name} ${t.min}`).join(", ")} (provisional); the lower tier when the rating minus its uncertainty falls below a line, + when the rating plus it reaches the next tier.</p>` +
         `<div class="tablewrap"><table><tbody>${skillRows.join("")}</tbody></table></div></div>` +
         `<div class="track"><h3>${S ? S.year : ""} season badges <span class="muted">(${earned} of ${SEASON_BADGES.length})</span></h3>` +
         `<p class="small">How much and how well you competed this season, across all divisions (provisional counts). Badges change no rank or score.</p>` +
