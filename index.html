@@ -142,6 +142,9 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
   #bxTable td{border:0;}
   #bxTable td:last-child{grid-column:1/-1;}
   #best .nav button{font-size:14px;padding:8px 10px;}
+  #best th.r,#best #bxCompareTable td.r{white-space:normal;}
+  #bxCompareTable th:nth-child(2),#bxCompareTable td:nth-child(2){display:none;}
+  #bxCompareTable th,#bxCompareTable td{padding:5px 4px;}
 }
 /* AHFL results entry (#ahfl-entry) */
 #ahflEntry{max-width:1000px;margin:0 auto;line-height:1.5;}
@@ -471,7 +474,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
 <section id="best" hidden>
   <p class="topbar"><a href="#w=overall&v=ahfl">Full AHFL points table</a>&nbsp;·&nbsp;<a href="#guide">About this site</a></p>
   <h1>What a best-X rule would do to the <span id="bxYear"></span> AHFL top 10</h1>
-  <p class="tagline">Today every result adds to a fencer's season total. Under a best-X rule, only their X highest-scoring results count. Choose a rule to see the top 10 change.</p>
+  <p class="tagline">Today every result adds to a fencer's season total. Under a best-X rule, only their X highest-scoring results count towards the season champion and the final rankings. Fencers can still enter as much as they like. Choose a rule to see the top 10 change.</p>
   <div class="nav" id="bxButtons" role="group" aria-label="Scoring rule">
     <button data-n="0">Current rule: all results</button>
     <button data-n="8">Best 8</button>
@@ -484,19 +487,16 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
   </table></div>
   <p class="small">Each number is the points from one division (one weapon at one event). Blue results count; crossed-out results are dropped. Move is the change from the current rule.</p>
   <h2>All three rules side by side</h2>
-  <p>Everyone who makes the top 10 under at least one rule. Highlighted cells are top 10 places.</p>
-  <div class="tablewrap"><table>
+  <p>Everyone who makes the top 10 under at least one rule. Highlighted cells are top 10 places, with points in brackets.</p>
+  <div class="tablewrap"><table id="bxCompareTable">
     <thead><tr><th>Fencer</th><th>State</th><th class="r">Divisions scored in</th><th class="r">Current rule</th><th class="r">Best 8</th><th class="r">Best 6</th></tr></thead>
     <tbody id="bxCompare"></tbody>
   </table></div>
   <h2>Why use a best-X rule?</h2>
   <ul id="bxWhy"></ul>
+  <div id="bxSkill"></div>
   <h2>What it does not do</h2>
-  <ul>
-    <li>It does not measure how strong the opponents were.</li>
-    <li>Fencers who already have X good results have less reason to enter more divisions. A higher X softens this.</li>
-    <li>It does not settle ties. Equal points share a rank here (=).</li>
-  </ul>
+  <ul id="bxLimits"></ul>
   <p class="small" id="bxSource"></p>
 </section>
 
@@ -2893,6 +2893,42 @@ return { ...p, skill, sigma, change };
       }
       return list;
     },
+    // Spearman rank correlation of each rule's points with a skill measure, over the current rule's top 20.
+    // Season performance is computed from season.js; the HEMA Ratings row is a snapshot (ratings change), shown for 2026 only.
+    RATING_MATCH: { year: 2026, date: "29 December 2026", 0: 0.39, 8: 0.49, 6: 0.60 },
+    skillMatch(all) {
+      const S = window.SEASON;
+      if (!S || !S.divisions || S.year !== window.AHFL.year) return null;
+      const key = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const best = new Map();
+      for (const d of Object.values(S.divisions)) for (const r of d.rows || [])
+        best.set(key(r.n), Math.max(r.p, best.get(key(r.n)) ?? -Infinity));
+      const top = all[0].slice(0, 20).filter(p => best.has(key(p.n)));
+      if (top.length < 10) return null;
+      const ranks = a => a.map(x => a.filter(y => y > x).length + (a.filter(y => y === x).length + 1) / 2);
+      const skill = ranks(top.map(p => best.get(key(p.n))));
+      const mean = (top.length + 1) / 2;
+      const out = { n: top.length };
+      for (const n of [0, 8, 6]) {
+        const r = ranks(top.map(p => all[n].find(q => q.n === p.n).total));
+        let xy = 0, xx = 0, yy = 0;
+        r.forEach((x, i) => { const a = x - mean, b = skill[i] - mean; xy += a * b; xx += a * a; yy += b * b; });
+        out[n] = xy / Math.sqrt(xx * yy);
+      }
+      return out;
+    },
+    skillHtml(all) {
+      const m = this.skillMatch(all), h = this.RATING_MATCH;
+      if (!m) return "";
+      const row = (label, v) => `<tr><td>${label}</td>` + [0, 8, 6].map(n => `<td class="r">${v[n].toFixed(2)}</td>`).join("") + "</tr>";
+      const better = m[8] > m[0] && m[6] > m[0];
+      return `<h2>Does it track skill better?</h2>
+        <p>${better ? "Among this year's top fencers, yes. " : ""}This compares the order of the current top ${m.n} with two measures of skill: 1.00 would be the same order, 0 no relationship.</p>
+        <div class="tablewrap"><table><thead><tr><th>Compared with</th><th class="r">Current rule</th><th class="r">Best 8</th><th class="r">Best 6</th></tr></thead><tbody>` +
+        row('Best <a href="#math">season performance</a> in any weapon', m) +
+        (h.year === window.AHFL.year ? row(`Best HEMA Ratings rating in any weapon (${h.date})`, h) : "") +
+        `</tbody></table></div><p class="small">One season and ${m.n} fencers, so treat this as a sign, not proof. Across all ranked fencers the rules match skill about equally well, because most have too few results for a cap to matter.</p>`;
+    },
     render() {
       const A = window.AHFL, el = id => document.getElementById(id), esc = ui.esc;
       if (!A || !A.fencers) { el("bxNote").textContent = "AHFL data (ahfl.js) is missing."; return; }
@@ -2925,6 +2961,7 @@ return { ...p, skill, sigma, change };
           return `<td class="r ${q.rank <= 10 ? "in" : "out"}">${place(q)} (${fmt(q.total)})</td>`;
         }).join("") + "</tr>").join("");
       const range = l => { const c = l.map(p => p.pts.length), a = Math.min(...c), b = Math.max(...c); return a === b ? String(a) : `${a} to ${b}`; };
+      const gap = (n, a, b) => all[n][a - 1].total - all[n][b - 1].total; // lists are sorted by points
       const leaders = (n, s) => { const l = all[n].filter(p => !s || p.st === s); return l.filter(p => p.total === l[0].total).map(p => p.n).join("|"); };
       const scopes = ["", ...new Set(all[0].map(p => p.st))];
       const same = scopes.every(s => [8, 6].every(n => leaders(n, s) === leaders(0, s)));
@@ -2932,8 +2969,18 @@ return { ...p, skill, sigma, change };
         `<b>It rewards quality over quantity.</b> The current total rises with every division a fencer scores in: this year's top 5 scored in ${range(all[0].filter(p => p.rank <= 5))} divisions, and the rest of the top 10 in ${range(top(0).filter(p => p.rank > 5))}.`,
         "<b>It is fairer to fencers who cannot travel to everything.</b> A strong season of fewer events can compete with a full calendar.",
         "<b>There is no penalty for entering.</b> A poor result is simply not counted, and a better one replaces the lowest that is.",
+        `<b>The top 10 gets closer.</b> The gap from 1st to 2nd is ${fmt(gap(0, 1, 2))} points now, ${fmt(gap(8, 1, 2))} under best 8 and ${fmt(gap(6, 1, 2))} under best 6. From 2nd to 5th it is ${fmt(gap(0, 2, 5))}, ${fmt(gap(8, 2, 5))} and ${fmt(gap(6, 2, 5))}.`,
+        "<b>It leaves room for harder events.</b> Once a fencer has X good results, they can take on a harder event without falling behind on points. The hope is that top fencers meet more often, which gives clearer results and pushes everyone to improve.",
+        "<b>It keeps the AHFL's own flavour.</b> Placings, field size and travel still decide the points. This is not a copy of HEMA Ratings.",
         same ? `<b>It would not have changed this year's champions.</b> The leader nationally and in every state is the same under all three rules (${esc(leaders(0, "").replace(/\|/g, " and "))} nationally).` : ""
       ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+      const under6 = all[0].filter(p => p.pts.length < 6).length, over6 = all[0].filter(p => p.pts.length > 6).length, over8 = all[0].filter(p => p.pts.length > 8).length;
+      el("bxLimits").innerHTML = [
+        "It does not measure how strong the opponents were.",
+        `Fencers who already have X good results have less reason to enter more divisions. This year that is at most ${over6} of ${all[0].length} fencers under best 6, or ${over8} under best 8. ${under6} of ${all[0].length} scored in fewer than 6 divisions, so the bigger challenge is getting people to their first 6.`,
+        "It does not settle ties, and closer scores can mean more of them. Equal points share a rank here (=). The league could separate them by total points from all results or by divisions scored in, though both bring back some reward for quantity."
+      ].map(t => `<li>${t}</li>`).join("");
+      el("bxSkill").innerHTML = this.skillHtml(all);
       el("bxSource").textContent = `Points are the AHFL's own for ${A.year} (results file built ${A.generated}), recounted here. Best 8 and best 6 are illustrations, not AHFL rules. Fencers from outside Australia and New Zealand are left out, as they hold no titles. The file records only top 8 finishes, so "divisions scored in" can be fewer than divisions entered.`;
     }
   };
