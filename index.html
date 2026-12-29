@@ -133,6 +133,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
 #best td.out{color:#7d8590;}
 .bx-chips{display:flex;flex-wrap:wrap;gap:3px;}
 .bx-chips span{min-width:20px;padding:1px 4px;border-radius:4px;text-align:center;font-size:12px;background:#2d5bd0;color:#fff;}
+.bx-chips span.tb{background:none;color:#f0b429;box-shadow:inset 0 0 0 1px #f0b429;}
 .bx-chips span.drop{background:none;color:#7d8590;text-decoration:line-through;box-shadow:inset 0 0 0 1px #2a2f3a;}
 /* Phones: each fencer is a block, with the results on their own line. */
 @media (max-width:640px){
@@ -485,7 +486,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
     <thead><tr><th class="r">Rank</th><th class="r" id="bxMoveHead">Move</th><th>Fencer</th><th>State</th><th class="r">Points</th><th>Results, highest first</th></tr></thead>
     <tbody id="bxBody"></tbody>
   </table></div>
-  <p class="small">Each number is the points from one division (one weapon at one event). Blue results count; crossed-out results are dropped. Move is the change from the current rule.</p>
+  <p class="small">Each number is the points from one division (one weapon at one event). Blue results count; crossed-out results are dropped. Equal points are split by the next best result (the 9th under best 8, the 7th under best 6), outlined in gold; a fencer without one counts as 0. If that is level too, they share a rank (=). Move is the change from the current rule.</p>
   <h2>All three rules side by side</h2>
   <p>Everyone who makes the top 10 under at least one rule. Highlighted cells are top 10 places, with points in brackets.</p>
   <div class="tablewrap"><table id="bxCompareTable">
@@ -2882,14 +2883,18 @@ return { ...p, skill, sigma, change };
   // ---- Best-X comparison (#best): the National table recounted from each fencer's N best results (0 = all). Display only. ----
   const bestPage = {
     rule: 0,
+    // Equal points under best N: the higher N+1th result ranks first (none = 0; Nelson, 2026-12-29). Still level: shared rank.
     rank(n) {
       const list = window.AHFL.fencers.filter(f => f.ts).map(f => {
         const pts = f.pts.map(p => p[2]).sort((a, b) => b - a);
-        return { n: f.n, st: f.ts, pts, total: pts.slice(0, n || pts.length).reduce((t, x) => t + x, 0) };
-      }).filter(p => p.total > 0).sort((a, b) => b.total - a.total || a.n.localeCompare(b.n));
+        return { n: f.n, st: f.ts, pts, total: pts.slice(0, n || pts.length).reduce((t, x) => t + x, 0), next: n ? pts[n] || 0 : 0 };
+      }).filter(p => p.total > 0).sort((a, b) => b.total - a.total || b.next - a.next || a.n.localeCompare(b.n));
       for (const p of list) {
-        p.rank = 1 + list.filter(q => q.total > p.total).length;
-        p.tie = list.some(q => q !== p && q.total === p.total);
+        p.rank = 1 + list.filter(q => q.total > p.total || (q.total === p.total && q.next > p.next)).length;
+      }
+      for (const p of list) {
+        p.tie = list.some(q => q !== p && q.rank === p.rank);
+        p.level = list.some(q => q !== p && q.total === p.total);
       }
       return list;
     },
@@ -2952,7 +2957,7 @@ return { ...p, skill, sigma, change };
       el("bxBody").innerHTML = top(N).map(p => {
         const d = at(0, p.n).rank - p.rank;
         const move = !N ? "" : d > 0 ? `<span class="pos">▲ ${d}</span>` : d < 0 ? `<span class="neg">▼ ${-d}</span>` : `<span class="muted">–</span>`;
-        const chips = p.pts.map((x, i) => N && i >= N ? `<span class="drop">${fmt(x)}</span>` : `<span>${fmt(x)}</span>`).join("");
+        const chips = p.pts.map((x, i) => N && i === N && p.level ? `<span class="tb" title="Tie-break: next best result">${fmt(x)}</span>` : N && i >= N ? `<span class="drop">${fmt(x)}</span>` : `<span>${fmt(x)}</span>`).join("");
         return `<tr><td class="r">${place(p)}</td><td class="r">${move}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.st)}</td><td class="r"><b>${fmt(p.total)}</b></td><td><div class="bx-chips">${chips}</div></td></tr>`;
       }).join("");
       el("bxCompare").innerHTML = all[0].filter(p => [0, 8, 6].some(n => at(n, p.n).rank <= 10)).map(p =>
@@ -2962,7 +2967,7 @@ return { ...p, skill, sigma, change };
         }).join("") + "</tr>").join("");
       const range = l => { const c = l.map(p => p.pts.length), a = Math.min(...c), b = Math.max(...c); return a === b ? String(a) : `${a} to ${b}`; };
       const gap = (n, a, b) => all[n][a - 1].total - all[n][b - 1].total; // lists are sorted by points
-      const leaders = (n, s) => { const l = all[n].filter(p => !s || p.st === s); return l.filter(p => p.total === l[0].total).map(p => p.n).join("|"); };
+      const leaders = (n, s) => { const l = all[n].filter(p => !s || p.st === s); return l.filter(p => p.rank === l[0].rank).map(p => p.n).join("|"); };
       const scopes = ["", ...new Set(all[0].map(p => p.st))];
       const same = scopes.every(s => [8, 6].every(n => leaders(n, s) === leaders(0, s)));
       el("bxWhy").innerHTML = [
@@ -2978,7 +2983,7 @@ return { ...p, skill, sigma, change };
       el("bxLimits").innerHTML = [
         "It does not measure how strong the opponents were.",
         `Fencers who already have X good results have less reason to enter more divisions. This year that is at most ${over6} of ${all[0].length} fencers under best 6, or ${over8} under best 8. ${under6} of ${all[0].length} scored in fewer than 6 divisions, so the bigger challenge is getting people to their first 6.`,
-        "It does not settle ties, and closer scores can mean more of them. Equal points share a rank here (=). The league could separate them by total points from all results or by divisions scored in, though both bring back some reward for quantity."
+        "It does not settle every tie. Closer scores can mean more of them, and the next best result cannot separate fencers who are level on that too, or who have no further results."
       ].map(t => `<li>${t}</li>`).join("");
       el("bxSkill").innerHTML = this.skillHtml(all);
       el("bxSource").textContent = `Points are the AHFL's own for ${A.year} (results file built ${A.generated}), recounted here. Best 8 and best 6 are illustrations, not AHFL rules. Fencers from outside Australia and New Zealand are left out, as they hold no titles. The file records only top 8 finishes, so "divisions scored in" can be fewer than divisions entered.`;
