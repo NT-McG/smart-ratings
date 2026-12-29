@@ -119,6 +119,30 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
 .badgekey > span{white-space:nowrap;cursor:help;}
 .psearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;}
 .psearch input{background:#121621;color:#e6e6e6;border:1px solid #2a2f3a;border-radius:6px;padding:6px 10px;font-size:14px;min-width:240px;}
+/* Best-X comparison (#best) */
+#best{max-width:1000px;margin:0 auto;line-height:1.5;}
+#best h1{font-size:28px;margin:14px 0 6px;}
+#best h2{font-size:20px;margin:32px 0 8px;}
+#best p,#best li{color:#c9d1dc;}
+#best a{color:#8ab4ff;}
+#best .tagline{font-size:16px;max-width:75ch;margin:0 0 16px;}
+#best th,#best td{text-align:left;}
+#best th.r,#best td.r{text-align:right;white-space:nowrap;}
+#best .nav button{font-size:15px;padding:9px 16px;}
+#best td.in{font-weight:600;color:#fff;background:rgba(45,91,208,.3);}
+#best td.out{color:#7d8590;}
+.bx-chips{display:flex;flex-wrap:wrap;gap:3px;}
+.bx-chips span{min-width:20px;padding:1px 4px;border-radius:4px;text-align:center;font-size:12px;background:#2d5bd0;color:#fff;}
+.bx-chips span.drop{background:none;color:#7d8590;text-decoration:line-through;box-shadow:inset 0 0 0 1px #2a2f3a;}
+/* Phones: each fencer is a block, with the results on their own line. */
+@media (max-width:640px){
+  #bxTable,#bxTable tbody{display:block;}
+  #bxTable thead{display:none;}
+  #bxTable tr{display:grid;grid-template-columns:34px 42px 1fr auto auto;align-items:center;border:1px solid #2a2f3a;padding:4px 2px;}
+  #bxTable td{border:0;}
+  #bxTable td:last-child{grid-column:1/-1;}
+  #best .nav button{font-size:14px;padding:8px 10px;}
+}
 /* AHFL results entry (#ahfl-entry) */
 #ahflEntry{max-width:1000px;margin:0 auto;line-height:1.5;}
 #ahflEntry h1{font-size:30px;margin:14px 0 4px;}
@@ -442,6 +466,38 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
   <h1 id="profileName"></h1>
   <p class="tagline" id="profileTag"></p>
   <div id="profileBody"></div>
+</section>
+
+<section id="best" hidden>
+  <p class="topbar"><a href="#w=overall&v=ahfl">Full AHFL points table</a>&nbsp;·&nbsp;<a href="#guide">About this site</a></p>
+  <h1>What a best-X rule would do to the <span id="bxYear"></span> AHFL top 10</h1>
+  <p class="tagline">Today every result adds to a fencer's season total. Under a best-X rule, only their X highest-scoring results count. Choose a rule to see the top 10 change.</p>
+  <div class="nav" id="bxButtons" role="group" aria-label="Scoring rule">
+    <button data-n="0">Current rule: all results</button>
+    <button data-n="8">Best 8</button>
+    <button data-n="6">Best 6</button>
+  </div>
+  <p id="bxNote" aria-live="polite"></p>
+  <div class="tablewrap"><table id="bxTable">
+    <thead><tr><th class="r">Rank</th><th class="r" id="bxMoveHead">Move</th><th>Fencer</th><th>State</th><th class="r">Points</th><th>Results, highest first</th></tr></thead>
+    <tbody id="bxBody"></tbody>
+  </table></div>
+  <p class="small">Each number is the points from one division (one weapon at one event). Blue results count; crossed-out results are dropped. Move is the change from the current rule.</p>
+  <h2>All three rules side by side</h2>
+  <p>Everyone who makes the top 10 under at least one rule. Highlighted cells are top 10 places.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Fencer</th><th>State</th><th class="r">Divisions scored in</th><th class="r">Current rule</th><th class="r">Best 8</th><th class="r">Best 6</th></tr></thead>
+    <tbody id="bxCompare"></tbody>
+  </table></div>
+  <h2>Why use a best-X rule?</h2>
+  <ul id="bxWhy"></ul>
+  <h2>What it does not do</h2>
+  <ul>
+    <li>It does not measure how strong the opponents were.</li>
+    <li>Fencers who already have X good results have less reason to enter more divisions. A higher X softens this.</li>
+    <li>It does not settle ties. Equal points share a rank here (=).</li>
+  </ul>
+  <p class="small" id="bxSource"></p>
 </section>
 
 <section id="ahflEntry" hidden>
@@ -811,6 +867,8 @@ document.querySelectorAll("#math [data-go]").forEach(a => a.addEventListener("cl
 // Landing page: shown for the plain address (no #...) and for #guide. #math shows the Math explained page.
 // Both count as "landing" for the rest of the page: the app is hidden and writeHash does nothing. Any other link opens the ratings directly.
 // #fencer=<name> shows a fencer profile; it also counts as "landing".
+// #best compares the AHFL top 10 under the current rule, best 8 and best 6.
+const BEST_TITLE = "Best-X comparison: AHFL top 10 | AU-NZ Smart Ratings";
 let onLanding = false;
 let profileName = null;
 function updateLanding() {
@@ -818,8 +876,10 @@ function updateLanding() {
   profileName = location.hash.startsWith("#fencer=") ? new URLSearchParams(location.hash.slice(1)).get("fencer") : null;
   const onProfile = profileName != null;
   const onEntry = location.hash === "#ahfl-entry";
-  onLanding = onMath || onProfile || onEntry || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
-  document.getElementById("landing").hidden = !onLanding || onMath || onProfile || onEntry;
+  const onBest = location.hash === "#best";
+  onLanding = onMath || onProfile || onEntry || onBest || !location.hash || location.hash === "#" || location.hash === "#guide" || location.hash === "#guide-method";
+  document.getElementById("landing").hidden = !onLanding || onMath || onProfile || onEntry || onBest;
+  document.getElementById("best").hidden = !onBest;
   document.getElementById("ahflEntry").hidden = !onEntry;
   document.getElementById("math").hidden = !onMath;
   document.getElementById("profile").hidden = !onProfile;
@@ -831,6 +891,10 @@ function updateLanding() {
     document.title = "AHFL results | AU-NZ Smart Ratings";
     window.scrollTo(0, 0);
     if (window.renderAhflEntry) window.renderAhflEntry();
+  } else if (onBest) {
+    document.title = BEST_TITLE;
+    window.scrollTo(0, 0);
+    if (window.renderBest) window.renderBest();
   } else if (onMath) {
     document.title = "Math explained | AU-NZ Smart Ratings";
     window.scrollTo(0, 0);
@@ -872,6 +936,7 @@ function updateTitle() {
   const stateText = stateFilter ? `, ${stateFilter}` : "";
   document.getElementById("pageTitle").textContent = `AU-NZ ${name} – ${modeText}${stateText}`;
   document.title = location.hash === "#math" ? "Math explained | AU-NZ Smart Ratings"
+    : location.hash === "#best" ? BEST_TITLE
     : location.hash === "#ahfl-entry" ? "AHFL results | AU-NZ Smart Ratings"
     : profileName != null ? `${profileName || "Fencer profile"} | AU-NZ Smart Ratings`
     : onLanding ? "AU-NZ Smart Ratings" : `${name} – ${modeText}${stateText} | AU-NZ Smart Ratings`;
@@ -2813,6 +2878,67 @@ return { ...p, skill, sigma, change };
   window.renderAhflEntry = () => ahflEntry.build();
   window.ahflEntry = ahflEntry; // for testing from the console
   if (location.hash === "#ahfl-entry") ahflEntry.build();
+
+  // ---- Best-X comparison (#best): the National table recounted from each fencer's N best results (0 = all). Display only. ----
+  const bestPage = {
+    rule: 0,
+    rank(n) {
+      const list = window.AHFL.fencers.filter(f => f.ts).map(f => {
+        const pts = f.pts.map(p => p[2]).sort((a, b) => b - a);
+        return { n: f.n, st: f.ts, pts, total: pts.slice(0, n || pts.length).reduce((t, x) => t + x, 0) };
+      }).filter(p => p.total > 0).sort((a, b) => b.total - a.total || a.n.localeCompare(b.n));
+      for (const p of list) {
+        p.rank = 1 + list.filter(q => q.total > p.total).length;
+        p.tie = list.some(q => q !== p && q.total === p.total);
+      }
+      return list;
+    },
+    render() {
+      const A = window.AHFL, el = id => document.getElementById(id), esc = ui.esc;
+      if (!A || !A.fencers) { el("bxNote").textContent = "AHFL data (ahfl.js) is missing."; return; }
+      const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+      const place = p => (p.tie ? "=" : "") + p.rank;
+      const N = this.rule, all = { 0: this.rank(0), 8: this.rank(8), 6: this.rank(6) };
+      const at = (n, name) => all[n].find(p => p.n === name);
+      const top = n => all[n].filter(p => p.rank <= 10);
+      const names = l => l.map(p => ui.fencerLink(p.n)).join(", ");
+      el("bxYear").textContent = A.year;
+      document.querySelectorAll("#bxButtons button").forEach(b => {
+        const on = +b.dataset.n === N;
+        b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+        b.onclick = () => { this.rule = +b.dataset.n; this.render(); };
+      });
+      const ins = top(N).filter(p => at(0, p.n).rank > 10), outs = top(0).filter(p => at(N, p.n).rank > 10);
+      const over = N ? all[0].filter(p => p.pts.length > N).length : 0;
+      el("bxNote").innerHTML = !N ? "Every result counts, however many divisions a fencer enters."
+        : `Only each fencer's ${N} best results count. ${over} of ${all[0].length} fencers have more than ${N}, so only they lose points. ` +
+          (ins.length || outs.length ? `Into the top 10: ${names(ins) || "no one"}. Out: ${names(outs) || "no one"}.` : "The same fencers make the top 10, in a different order.");
+      el("bxBody").innerHTML = top(N).map(p => {
+        const d = at(0, p.n).rank - p.rank;
+        const move = !N ? "" : d > 0 ? `<span class="pos">▲ ${d}</span>` : d < 0 ? `<span class="neg">▼ ${-d}</span>` : `<span class="muted">–</span>`;
+        const chips = p.pts.map((x, i) => N && i >= N ? `<span class="drop">${fmt(x)}</span>` : `<span>${fmt(x)}</span>`).join("");
+        return `<tr><td class="r">${place(p)}</td><td class="r">${move}</td><td>${ui.fencerLink(p.n)}</td><td>${esc(p.st)}</td><td class="r"><b>${fmt(p.total)}</b></td><td><div class="bx-chips">${chips}</div></td></tr>`;
+      }).join("");
+      el("bxCompare").innerHTML = all[0].filter(p => [0, 8, 6].some(n => at(n, p.n).rank <= 10)).map(p =>
+        `<tr><td>${ui.fencerLink(p.n)}</td><td>${esc(p.st)}</td><td class="r">${p.pts.length}</td>` + [0, 8, 6].map(n => {
+          const q = at(n, p.n);
+          return `<td class="r ${q.rank <= 10 ? "in" : "out"}">${place(q)} (${fmt(q.total)})</td>`;
+        }).join("") + "</tr>").join("");
+      const range = l => { const c = l.map(p => p.pts.length), a = Math.min(...c), b = Math.max(...c); return a === b ? String(a) : `${a} to ${b}`; };
+      const leaders = (n, s) => { const l = all[n].filter(p => !s || p.st === s); return l.filter(p => p.total === l[0].total).map(p => p.n).join("|"); };
+      const scopes = ["", ...new Set(all[0].map(p => p.st))];
+      const same = scopes.every(s => [8, 6].every(n => leaders(n, s) === leaders(0, s)));
+      el("bxWhy").innerHTML = [
+        `<b>It rewards quality over quantity.</b> The current total rises with every division a fencer scores in: this year's top 5 scored in ${range(all[0].filter(p => p.rank <= 5))} divisions, and the rest of the top 10 in ${range(top(0).filter(p => p.rank > 5))}.`,
+        "<b>It is fairer to fencers who cannot travel to everything.</b> A strong season of fewer events can compete with a full calendar.",
+        "<b>There is no penalty for entering.</b> A poor result is simply not counted, and a better one replaces the lowest that is.",
+        same ? `<b>It would not have changed this year's champions.</b> The leader nationally and in every state is the same under all three rules (${esc(leaders(0, "").replace(/\|/g, " and "))} nationally).` : ""
+      ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
+      el("bxSource").textContent = `Points are the AHFL's own for ${A.year} (results file built ${A.generated}), recounted here. Best 8 and best 6 are illustrations, not AHFL rules. Fencers from outside Australia and New Zealand are left out, as they hold no titles. The file records only top 8 finishes, so "divisions scored in" can be fewer than divisions entered.`;
+    }
+  };
+  window.renderBest = () => bestPage.render();
+  if (location.hash === "#best") bestPage.render();
 
   // The profile loads its own data, so it can show before the ratings table has loaded.
   window.renderProfile = name => app.renderProfile(name);
