@@ -28,7 +28,8 @@ const PAST_FILES = {
   2022: "Full Leaderboard 2022.xlsx", 2023: "2023 Leaderboard.xlsx", 2024: "2024 Leaderboard.xlsx", 2025: "2025 Leaderboard.xlsx"
 };
 // 2016-2020: no workbooks, only images of the final leaderboards, typed into this text file (Nelson, 2027-01-02). Points per
-// event, not per weapon, so each event is one division of weapon 0 (National and state tables only).
+// event, not per weapon, so each event is one division of weapon 0 (National and state tables only), except where a weapon
+// leaderboard was published (2017 longsword, 2018 longsword and rapier): its points are split out of the event's total.
 const LISTED_FILE = "ahfl-2016-2020.txt";
 const PAST_OUT = path.join(__dirname, "..", "ahfl-past.js");
 
@@ -113,6 +114,8 @@ const LISTED_STATES = {
 };
 // Row whose cells do not add up to the image's total: the total counts (it matches the printed rank) -> [cells, total].
 const LISTED_TOTALS = { "2019 Christopher Robson": [2, 1.5] };
+// Weapon leaderboard row whose cells do not add up to its total; the cells count (no event for the rest; same rank) -> [cells, total].
+const LISTED_WEAPON_TOTALS = { "2017 Dan Arnold": [4.5, 5] };
 const AUNZ = /^(Australia|New Zealand)$/;
 const RATINGSETS = [1, 5, 4, 3, 9, 6];
 const DELAY_MS = 2000;
@@ -372,27 +375,45 @@ function buildListedSeasons(hr) {
   const byName = new Map();
   for (const p of hr.values()) { const k = norm(p.n); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
   const seasons = {};
-  let s = null, prev = null, pos = 0, rank = 0;
+  let s = null, prev = null, pos = 0, rank = 0, w = 0, cols = []; // w: 0 for an overall leaderboard, else the weapon; cols: weapon leaderboard columns -> event
   for (const line of fs.readFileSync(path.join(__dirname, "..", "data", LISTED_FILE), "utf8").split(/\r?\n/)) {
     if (!line.trim() || line[0] === "#") continue;
     const c = line.replace(/^==/, "").split("|").map(clean);
     if (line.startsWith("==")) {
-      s = seasons[c[0]] = { year: Number(c[0]), source: c[1], generated: new Date().toISOString().slice(0, 10), totalsOnly: true,
-        titleStates: TITLE_STATES, events: [], fencers: [] };
       prev = null; pos = 0;
+      w = Number(c[2]) || 0;
+      if (w) { s = seasons[c[0]]; s.weapons.push(w); s.source += `, ${c[1]}`; continue; }
+      s = seasons[c[0]] = { year: Number(c[0]), source: c[1], generated: new Date().toISOString().slice(0, 10), totalsOnly: true,
+        titleStates: TITLE_STATES, weapons: [], events: [], fencers: [] };
+      continue;
+    }
+    if (c[0] === "events" && w) {
+      cols = c.slice(1).map(name => s.events.findIndex(e => e.name === name));
+      if (cols.includes(-1)) throw new Error(`${s.year} weapon ${w}: unknown event among ${c.slice(1).join(", ")}`);
       continue;
     }
     if (c[0] === "events") { s.events = c.slice(1).map(name => ({ name, divisions: [{ name: "All weapons", w: 0, size: null }] })); continue; }
     const [n, school, where] = c.slice(1), at = `${s.year} ${n}`;
     const total = Number(c[c.length - 1]), cells = c.slice(4, -1).map(Number);
-    if (cells.length !== s.events.length || [total, ...cells].some(Number.isNaN)) throw new Error(`${at}: wrong number of columns`);
+    if (cells.length !== (w ? cols.length : s.events.length) || [total, ...cells].some(Number.isNaN)) throw new Error(`${at}: wrong number of columns`);
     let pts = cells.flatMap((p, e) => p ? [[e, 0, p]] : []);
     const sum = pts.reduce((t, x) => t + x[2], 0), fix = LISTED_TOTALS[at];
     if (fix && pts.length === 1 && fix[0] === sum && fix[1] === total) pts = [[pts[0][0], 0, total]];
-    else if (sum !== total) throw new Error(`${at}: events add to ${sum}, the image says ${total}`);
+    else if (sum !== total && !(w && (LISTED_WEAPON_TOTALS[at] || []).join() === `${sum},${total}`)) throw new Error(`${at}: events add to ${sum}, the image says ${total}`);
     pos++;
     if (total !== prev) { rank = pos; prev = total; }
-    if (Number(c[0]) !== (s.year === 2020 ? pos : rank)) throw new Error(`${at}: rank ${c[0]} in the image, ${rank} by points`); // 2020 numbers ties in turn
+    if (Number(c[0]) !== (s.year === 2020 || (s.year === 2017 && w) ? pos : rank)) throw new Error(`${at}: rank ${c[0]} in the image, ${rank} by points`); // these two number ties in turn
+    if (w) { // split the weapon's points out of the event's total
+      const f = s.fencers.find(x => x.src === n);
+      if (!f) throw new Error(`${at}: on the weapon ${w} leaderboard but not the overall one`);
+      for (const [i, , p] of pts) {
+        const rest = f.pts.find(x => x[0] === cols[i] && x[1] === 0);
+        if (!rest || rest[2] < p) throw new Error(`${at}: ${p} points for weapon ${w} at ${s.events[cols[i]].name}, more than the overall leaderboard gives`);
+        rest[2] -= p;
+        f.pts.push([cols[i], w, p]); // the weapon for now; its division below
+      }
+      continue;
+    }
     const state = LISTED_STATES[where.toLowerCase()];
     if (state == null) throw new Error(`${at}: unknown state "${where}"`);
     const alias = LISTED_ALIASES[n] || ALIASES[n];
@@ -406,11 +427,11 @@ function buildListedSeasons(hr) {
     }
     if (!f) {
       const st = state || (s.year === 2016 && LISTED_2016_STATES[n]) || "";
-      s.fencers.push({ n, id: null, hr: false, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state: st, ts: TITLE_STATE[st] || null, pts });
+      s.fencers.push({ src: n, n, id: null, hr: false, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state: st, ts: TITLE_STATE[st] || null, pts });
       continue;
     }
     if (s.fencers.some(x => x.id === f.id)) throw new Error(`${at}: fighter ${f.id} is listed twice`);
-    s.fencers.push({ n: f.n, id: f.id, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state, ts: TITLE_STATE[state] || null, pts });
+    s.fencers.push({ src: n, n: f.n, id: f.id, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state, ts: TITLE_STATE[state] || null, pts });
   }
   // The 2016 image has no states: an Australian or New Zealander takes the state of their next season.
   for (const f of seasons[2016].fencers) {
@@ -420,6 +441,14 @@ function buildListedSeasons(hr) {
     f.state = next.state; f.ts = next.ts;
   }
   for (const x of Object.values(seasons)) {
+    // Weapon ids -> divisions: each event gets the weapons scored there, then what is left ("Other weapons").
+    if (x.weapons.length) x.events.forEach((e, ei) => {
+      const at = x.fencers.flatMap(f => f.pts.filter(p => p[0] === ei && p[2]));
+      const ws = [...x.weapons, 0].filter(id => at.some(p => p[1] === id));
+      e.divisions = ws.map(id => ({ name: id ? { 1: "Longsword", 5: "Rapier" }[id] : "Other weapons", w: id, size: null }));
+      for (const p of at) p[1] = ws.indexOf(p[1]);
+    });
+    for (const f of x.fencers) { delete f.src; f.pts = f.pts.filter(p => p[2]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); }
     console.log(`${x.year}: ${x.events.length} events, ${x.fencers.length} fencers with points (${x.fencers.filter(f => !f.ts).length} not eligible for titles)` +
       `. Not on HEMA Ratings: ${x.fencers.filter(f => f.hr === false).map(f => f.n).join(", ") || "none"}`);
     x.fencers.sort((a, b) => a.n.localeCompare(b.n));
