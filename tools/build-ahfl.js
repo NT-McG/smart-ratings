@@ -36,7 +36,7 @@ const NOT_EVENTS = /^(leaderboard|rankings|cheat sheet|strongest club|copy of .*
 const TITLE_STATE = { NSW: "NSW", ACT: "NSW", NT: "NT", QLD: "QLD", SA: "SA", TAS: "TAS", VIC: "VIC", WA: "WA", NZ: "NZ" };
 const TITLE_STATES = ["NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA", "NZ"];
 
-// Workbook names that differ from HEMA Ratings, or that match a fighter from outside AU/NZ at another club -> fighter id. Katie Livingston confirmed by Nelson; the others
+// Workbook names that differ from HEMA Ratings, or that match a fighter from outside AU/NZ at another club -> fighter id. All confirmed by Nelson (Katie Livingston 2026-12-07, the rest 2027-01-02); they
 // are the only close match on HEMA Ratings (James Campbell: the workbook's own Centurians sheet links fighter 1770).
 const ALIASES = {
   "Katie Livingston": "6795",       // Katherine Livingston
@@ -49,7 +49,7 @@ const ALIASES = {
   "Garry Andrews": "12805",         // Gary Andrews, same club
   "Sean Ahern": "17529",            // Shaun Ahern, same club
   "Lee North Connor": "11958",      // Lee North-Connor
-  "Jacinta Reynolds": "11931",      // Jacinta Critchley, same club (Ursa Major), War in the West 2023 and 2025
+  "Jacinta Reynolds": "11931",      // Jacinta Critchley: same person, new surname (Nelson, 2027-01-02)
   "Michael Smallridge": "1309",     // listed under the United Kingdom, Auckland Longsword
   "Minh Nguyen": "11075"            // listed under Vietnam; the other Minh Nguyen has fenced only in the United States
 };
@@ -58,10 +58,12 @@ const NAME_FIXES = { "Datain Li": "Datian Li", "Chris Biggeli": "Chris Binggeli"
 // State left blank in a past workbook -> the one in the 2026 workbook.
 const STATE_FIXES = { "Atreyu Norman": "NZ" };
 // State at odds with the league's published honours ("year name" -> state): it names Geraud Lemenager the 2025 Western
-// Australian champion (https://www.aushistoricalfencing.com/leaderboard-archive); the workbook still has Queensland.
+// Australian champion (https://www.aushistoricalfencing.com/leaderboard-archive); the workbook still has Queensland. Confirmed by Nelson, 2027-01-02.
 const STATE_OVERRIDES = { "2025 Geraud Lemenager": "WA" };
 // Past seasons show the workbook's club, the fencer's club at the time (today's clubs would give 2023's Strongest Club to
-// another club than the league did). Short names -> the club's HEMA Ratings name; names not listed (MSS, BMC, SOS...) stay.
+// another club than the league did). Short names -> the club's HEMA Ratings name; names not listed stay.
+// MSS, BMC and SOS (one fencer each: Edward Craig, Daniel Cooper, Patrick Bromfield) are unexplained: they show the fencer's
+// current HEMA Ratings club (Nelson, 2027-01-02).
 const PAST_CLUBS = {
   "ASSSS": "Australis Scherma Scuola di Spada e Sciabola", "Auckland Sword & Shield": "Auckland Sword and Shield",
   "Big Tree": "Big Tree Combat Academy", "BSIS": "Brisbane School of Iberian Swordsmanship",
@@ -71,7 +73,8 @@ const PAST_CLUBS = {
   "Iron Folk Combat": "IronFolk Combat", "Ironclad": "Ironclad Academy Of The Sword", "MMC": "Melbourne Messer Club",
   "SdB": "Spada di Bolognese", "SHF": "The School of Historical Fencing", "Stoccata": "Stoccata School of Defence",
   "Sword Fighter": "Sword Fighter Gold Coast", "Sword-Point": "Sword-Point College of Arms", "Ursa Major": "Ursa Major HEMA Academy",
-  "Vanguard": "Vanguard Swordsmanship Academy", "VHCA": "Victorian Historical Combat Academy", "WMCC": "Whangarei Medieval Combat Club"
+  "Vanguard": "Vanguard Swordsmanship Academy", "VHCA": "Victorian Historical Combat Academy", "WMCC": "Whangarei Medieval Combat Club",
+  "MSS": "Melbourne Historical Fencing", "BMC": "Western Wolves", "SOS": "Ursa Major HEMA Academy"
 };
 // Points on an event sheet that the workbook's Leaderboard sheet missed: "year name" -> its (too low) total. The event sheet is used.
 const SHORT_TOTALS = { "2023 Michael Smallridge": 0, "2023 Denis Antipov": 1.5, "2023 Edward Carey": 0 };
