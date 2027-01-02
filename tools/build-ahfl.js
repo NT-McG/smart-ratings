@@ -83,7 +83,7 @@ const PAST_CLUBS = {
 const SHORT_TOTALS = { "2023 Michael Smallridge": 0, "2023 Denis Antipov": 1.5, "2023 Edward Carey": 0 };
 // Workbook club spellings (used only if a fighter has no club on HEMA Ratings). Confirmed by Nelson, 2026-12-07.
 const CLUB_FIXES = { "Aucklan Longsword": "Auckland Longsword", "FCoA": "Fitzroy College of Arms" };
-// The 2016-2020 images: names that differ from HEMA Ratings -> fighter id. Same club and state, unless noted.
+// The 2016-2020 images: names that differ from HEMA Ratings -> fighter id. Same club and state, unless noted. All confirmed by Nelson, 2027-01-02.
 const LISTED_ALIASES = {
   "Chris Denby": "1762", "Chris Godwin": "1771", "Dan Arnold": "1789", "Kristian Guevarra": "1764", "Alexander Roberson": "1778",
   "Jay Mackley": "1802", "Rhys Kinslough": "1797", "Ben Keillor": "3272", "Ben Keiller": "3272", "Ben Keiler": "3272",
@@ -94,7 +94,8 @@ const LISTED_ALIASES = {
   "Woody Craig": "2748",            // Edward Craig: at the 2017 events where Woody Craig scored
   "Emma Fowler": "1366",            // Emma O'Toner: at the 2016-2019 events where Emma Fowler scored; no Fowler was at the 2018 ones
   "Chanara Gettons": "3318",        // Chanara Paratz: at Sydney Super Series 2019, the only Chanara on HEMA Ratings
-  "Harry Ridgeway": "943",          // Harrison Ridgeway: the only close match, unconfirmed
+  "Harry Ridgeway": "943",          // Harrison Ridgeway: the only close match
+  "Dimitri Pinney": "3270",         // Dimitri Blake, same club
   "Ingulf Kohlweiss": "1332",       // Ingulf Popp-Kohlweiss, INDES
   "Sky Chen": "2744",               // listed under China; at the same events
   "Jerry Gullotti": "5039"          // listed under Italy, same club
@@ -362,6 +363,10 @@ function tidyEvents(events, fencers, lb, eventCols) {
   for (const pts of fencers.values()) for (const p of pts) { const e = p[0]; p[0] = newE[e]; p[1] = newD[e][p[1]]; }
 }
 
+// 2016 fencers who are in no later image: the state every later fencer of their school has (Ironclad: South Australia).
+const LISTED_2016_STATES = { "Dayne Lawrence": "SA", "Mark Krebbex": "SA" };
+// Fencers not on HEMA Ratings are kept in these seasons, marked hr: false (Nelson, 2027-01-02: an exception for the AHFL
+// points view only), so the tables match the league's.
 // The 2016-2020 seasons from LISTED_FILE, each row checked against the image's total and rank.
 function buildListedSeasons(hr) {
   const byName = new Map();
@@ -373,7 +378,7 @@ function buildListedSeasons(hr) {
     const c = line.replace(/^==/, "").split("|").map(clean);
     if (line.startsWith("==")) {
       s = seasons[c[0]] = { year: Number(c[0]), source: c[1], generated: new Date().toISOString().slice(0, 10), totalsOnly: true,
-        titleStates: TITLE_STATES, events: [], fencers: [], dropped: [] };
+        titleStates: TITLE_STATES, events: [], fencers: [] };
       prev = null; pos = 0;
       continue;
     }
@@ -399,21 +404,24 @@ function buildListedSeasons(hr) {
       f = hits[0];
       if (f && TITLE_STATE[state] && !AUNZ.test(f.nat)) throw new Error(`${at}: matches fighter ${f.id} from ${f.nat}; confirm in LISTED_ALIASES`);
     }
-    if (!f) { s.dropped.push(`${n} (${state || "no state"}, ${total} points)`); continue; }
+    if (!f) {
+      const st = state || (s.year === 2016 && LISTED_2016_STATES[n]) || "";
+      s.fencers.push({ n, id: null, hr: false, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state: st, ts: TITLE_STATE[st] || null, pts });
+      continue;
+    }
     if (s.fencers.some(x => x.id === f.id)) throw new Error(`${at}: fighter ${f.id} is listed twice`);
     s.fencers.push({ n: f.n, id: f.id, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state, ts: TITLE_STATE[state] || null, pts });
   }
   // The 2016 image has no states: an Australian or New Zealander takes the state of their next season.
   for (const f of seasons[2016].fencers) {
-    if (!AUNZ.test(hr.get(f.id).nat)) continue;
+    if (!f.id || !AUNZ.test(hr.get(f.id).nat)) continue;
     const next = [2017, 2018, 2019, 2020].map(y => seasons[y].fencers.find(x => x.id === f.id)).find(Boolean);
     if (!next) throw new Error(`2016 ${f.n}: no later season to take the state from`);
     f.state = next.state; f.ts = next.ts;
   }
   for (const x of Object.values(seasons)) {
     console.log(`${x.year}: ${x.events.length} events, ${x.fencers.length} fencers with points (${x.fencers.filter(f => !f.ts).length} not eligible for titles)` +
-      (x.dropped.length ? `. Left out, not found on HEMA Ratings: ${x.dropped.join("; ")}` : ""));
-    delete x.dropped;
+      `. Not on HEMA Ratings: ${x.fencers.filter(f => f.hr === false).map(f => f.n).join(", ") || "none"}`);
     x.fencers.sort((a, b) => a.n.localeCompare(b.n));
   }
   return seasons;
