@@ -8,7 +8,7 @@
 // ALIASES, and takes that fighter's name and club. Fencers not found on HEMA Ratings are left out (and listed).
 // The state is the workbook's (HEMA Ratings has none).
 // Usage: node tools/build-ahfl.js [path/to/workbook.xlsx] [--year 2026] [--cache <dir>]
-//        node tools/build-ahfl.js --past [--cache <dir>]   the finished seasons in PAST_FILES -> ahfl-past.js
+//        node tools/build-ahfl.js --past [--cache <dir>]   the finished seasons in PAST_FILES and LISTED_FILE -> ahfl-past.js
 // Needs Node 18+ (built-in fetch). No dependencies: reads the .xlsx (a zip of XML files) with Node's zlib.
 "use strict";
 const fs = require("fs");
@@ -27,6 +27,9 @@ const OUT = path.join(__dirname, "..", "ahfl.js");
 const PAST_FILES = {
   2022: "Full Leaderboard 2022.xlsx", 2023: "2023 Leaderboard.xlsx", 2024: "2024 Leaderboard.xlsx", 2025: "2025 Leaderboard.xlsx"
 };
+// 2016-2020: no workbooks, only images of the final leaderboards, typed into this text file (Nelson, 2027-01-02). Points per
+// event, not per weapon, so each event is one division of weapon 0 (National and state tables only).
+const LISTED_FILE = "ahfl-2016-2020.txt";
 const PAST_OUT = path.join(__dirname, "..", "ahfl-past.js");
 
 // Sheets that are not events.
@@ -80,6 +83,36 @@ const PAST_CLUBS = {
 const SHORT_TOTALS = { "2023 Michael Smallridge": 0, "2023 Denis Antipov": 1.5, "2023 Edward Carey": 0 };
 // Workbook club spellings (used only if a fighter has no club on HEMA Ratings). Confirmed by Nelson, 2026-12-07.
 const CLUB_FIXES = { "Aucklan Longsword": "Auckland Longsword", "FCoA": "Fitzroy College of Arms" };
+// The 2016-2020 images: names that differ from HEMA Ratings -> fighter id. Same club and state, unless noted. All confirmed by Nelson, 2027-01-02.
+const LISTED_ALIASES = {
+  "Chris Denby": "1762", "Chris Godwin": "1771", "Dan Arnold": "1789", "Kristian Guevarra": "1764", "Alexander Roberson": "1778",
+  "Jay Mackley": "1802", "Rhys Kinslough": "1797", "Ben Keillor": "3272", "Ben Keiller": "3272", "Ben Keiler": "3272",
+  "Ben Pope": "1795", "Ben Spratt": "1799", "Ken Yuen": "3079", "Max Kerault": "2750", "Carter Walsh": "1790",
+  "Aloysius Gindi Wauchope": "527", "Lachy Baily": "5380", "Jeff Alvres": "3111", "Jeff Alvrez": "3111", "Samuel Webb": "8071",
+  "Matt Simpson": "2739", "Tanzer, Ryan": "1763", "Sean Recihman": "1800", "Chrispher Stanley": "8675",
+  "Joshua Smith-Monaghan": "3275", "Benjamin Gordon-Edwards": "8835",
+  "Woody Craig": "2748",            // Edward Craig: at the 2017 events where Woody Craig scored
+  "Emma Fowler": "1366",            // Emma O'Toner: at the 2016-2019 events where Emma Fowler scored; no Fowler was at the 2018 ones
+  "Chanara Gettons": "3318",        // Chanara Paratz: at Sydney Super Series 2019, the only Chanara on HEMA Ratings
+  "Harry Ridgeway": "943",          // Harrison Ridgeway: the only close match
+  "Dimitri Pinney": "3270",         // Dimitri Blake, same club
+  "Ingulf Kohlweiss": "1332",       // Ingulf Popp-Kohlweiss, INDES
+  "Sky Chen": "2744",               // listed under China; at the same events
+  "Jerry Gullotti": "5039"          // listed under Italy, same club
+};
+// Short school names in the images (PAST_CLUBS covers the rest; names not listed stay as written).
+const LISTED_CLUBS = {
+  "ASA": "Adelaide Sword Academy", "VSA": "Vanguard Swordsmanship Academy", "Darksun": "House Darksun",
+  "Big Tree Combat": "Big Tree Combat Academy", "BTCA": "Big Tree Combat Academy", "Stocatta": "Stoccata School of Defence",
+  "HERA": "Historical European Rapier Academy", "Prima Spada": "Prima Spada School of Fence", "Waterloo SG": "Waterloo Sparring Group",
+  "BSS": "Bratislavsk\u00fd \u0161ermiarsky spolok", "TSC": "Trnavsk\u00fd \u0160ermiarsky Cech", "Zward&Steen": "Zwaard & Steen"
+};
+const LISTED_STATES = {
+  "queensland": "QLD", "victoria": "VIC", "south australia": "SA", "new south wales": "NSW",
+  "west australia": "WA", "western austrlia": "WA", "usa": "USA", "uk": "UK", "netherlands": "Netherlands", "": ""
+};
+// Row whose cells do not add up to the image's total: the total counts (it matches the printed rank) -> [cells, total].
+const LISTED_TOTALS = { "2019 Christopher Robson": [2, 1.5] };
 const AUNZ = /^(Australia|New Zealand)$/;
 const RATINGSETS = [1, 5, 4, 3, 9, 6];
 const DELAY_MS = 2000;
@@ -330,13 +363,77 @@ function tidyEvents(events, fencers, lb, eventCols) {
   for (const pts of fencers.values()) for (const p of pts) { const e = p[0]; p[0] = newE[e]; p[1] = newD[e][p[1]]; }
 }
 
+// 2016 fencers who are in no later image: the state every later fencer of their school has (Ironclad: South Australia).
+const LISTED_2016_STATES = { "Dayne Lawrence": "SA", "Mark Krebbex": "SA" };
+// Fencers not on HEMA Ratings are kept in these seasons, marked hr: false (Nelson, 2027-01-02: an exception for the AHFL
+// points view only), so the tables match the league's.
+// The 2016-2020 seasons from LISTED_FILE, each row checked against the image's total and rank.
+function buildListedSeasons(hr) {
+  const byName = new Map();
+  for (const p of hr.values()) { const k = norm(p.n); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
+  const seasons = {};
+  let s = null, prev = null, pos = 0, rank = 0;
+  for (const line of fs.readFileSync(path.join(__dirname, "..", "data", LISTED_FILE), "utf8").split(/\r?\n/)) {
+    if (!line.trim() || line[0] === "#") continue;
+    const c = line.replace(/^==/, "").split("|").map(clean);
+    if (line.startsWith("==")) {
+      s = seasons[c[0]] = { year: Number(c[0]), source: c[1], generated: new Date().toISOString().slice(0, 10), totalsOnly: true,
+        titleStates: TITLE_STATES, events: [], fencers: [] };
+      prev = null; pos = 0;
+      continue;
+    }
+    if (c[0] === "events") { s.events = c.slice(1).map(name => ({ name, divisions: [{ name: "All weapons", w: 0, size: null }] })); continue; }
+    const [n, school, where] = c.slice(1), at = `${s.year} ${n}`;
+    const total = Number(c[c.length - 1]), cells = c.slice(4, -1).map(Number);
+    if (cells.length !== s.events.length || [total, ...cells].some(Number.isNaN)) throw new Error(`${at}: wrong number of columns`);
+    let pts = cells.flatMap((p, e) => p ? [[e, 0, p]] : []);
+    const sum = pts.reduce((t, x) => t + x[2], 0), fix = LISTED_TOTALS[at];
+    if (fix && pts.length === 1 && fix[0] === sum && fix[1] === total) pts = [[pts[0][0], 0, total]];
+    else if (sum !== total) throw new Error(`${at}: events add to ${sum}, the image says ${total}`);
+    pos++;
+    if (total !== prev) { rank = pos; prev = total; }
+    if (Number(c[0]) !== (s.year === 2020 ? pos : rank)) throw new Error(`${at}: rank ${c[0]} in the image, ${rank} by points`); // 2020 numbers ties in turn
+    const state = LISTED_STATES[where.toLowerCase()];
+    if (state == null) throw new Error(`${at}: unknown state "${where}"`);
+    const alias = LISTED_ALIASES[n] || ALIASES[n];
+    let f = alias ? hr.get(alias) : null;
+    if (alias && !f) throw new Error(`Alias for ${n}: fighter ${alias} is not on the HEMA Ratings lists`);
+    if (!f) {
+      const all = byName.get(norm(n)) || [], hits = all.length > 1 ? all.filter(h => AUNZ.test(h.nat)) : all;
+      if (all.length && hits.length !== 1) throw new Error(`${at}: several HEMA Ratings fighters of that name; add the right one to LISTED_ALIASES`);
+      f = hits[0];
+      if (f && TITLE_STATE[state] && !AUNZ.test(f.nat)) throw new Error(`${at}: matches fighter ${f.id} from ${f.nat}; confirm in LISTED_ALIASES`);
+    }
+    if (!f) {
+      const st = state || (s.year === 2016 && LISTED_2016_STATES[n]) || "";
+      s.fencers.push({ n, id: null, hr: false, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state: st, ts: TITLE_STATE[st] || null, pts });
+      continue;
+    }
+    if (s.fencers.some(x => x.id === f.id)) throw new Error(`${at}: fighter ${f.id} is listed twice`);
+    s.fencers.push({ n: f.n, id: f.id, club: LISTED_CLUBS[school] || PAST_CLUBS[school] || school, state, ts: TITLE_STATE[state] || null, pts });
+  }
+  // The 2016 image has no states: an Australian or New Zealander takes the state of their next season.
+  for (const f of seasons[2016].fencers) {
+    if (!f.id || !AUNZ.test(hr.get(f.id).nat)) continue;
+    const next = [2017, 2018, 2019, 2020].map(y => seasons[y].fencers.find(x => x.id === f.id)).find(Boolean);
+    if (!next) throw new Error(`2016 ${f.n}: no later season to take the state from`);
+    f.state = next.state; f.ts = next.ts;
+  }
+  for (const x of Object.values(seasons)) {
+    console.log(`${x.year}: ${x.events.length} events, ${x.fencers.length} fencers with points (${x.fencers.filter(f => !f.ts).length} not eligible for titles)` +
+      `. Not on HEMA Ratings: ${x.fencers.filter(f => f.hr === false).map(f => f.n).join(", ") || "none"}`);
+    x.fencers.sort((a, b) => a.n.localeCompare(b.n));
+  }
+  return seasons;
+}
+
 async function main() {
   const hr = await hemaratingsFighters();
   const head = "// Generated by tools/build-ahfl.js from the AHFL's season workbook. Do not edit by hand.\n";
   if (args.includes("--past")) {
-    const seasons = {};
+    const seasons = buildListedSeasons(hr);
     for (const [y, f] of Object.entries(PAST_FILES)) seasons[y] = buildSeason(path.join(__dirname, "..", "data", f), Number(y), hr, true);
-    fs.writeFileSync(PAST_OUT, head.replace("workbook", "workbooks for past seasons") + `window.AHFL_PAST = ${JSON.stringify(seasons)};\n`);
+    fs.writeFileSync(PAST_OUT, head.replace("season workbook", "workbooks for past seasons and data/" + LISTED_FILE) + `window.AHFL_PAST = ${JSON.stringify(seasons)};\n`);
     console.log(`Wrote ${PAST_OUT}`);
   } else {
     const data = buildSeason(file, year, hr, false);

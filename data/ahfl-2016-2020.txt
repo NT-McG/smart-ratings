@@ -1,0 +1,255 @@
+# AHFL final leaderboards 2016-2020, typed from the league's images in this folder (no workbook was available).
+# Read by tools/build-ahfl.js --past, which checks every row against the image's own total and printed rank.
+# The images give points per event only, not per weapon. Spellings are the images'; corrections belong in the tool.
+# Rows: rank | name | school | state | points per event, in the order of "events" | total
+
+== 2016 | leaderboard 2016.jpg
+events | Australia Day Tourney | Festival of the Sword | Sword Fight | Swordplay | War in the West | HAC
+1 | James Campbell | Darksun | | | | | 12 | 7 | | 19
+2 | Daniel Green | Vanguard | | | | 4 | 6 | 4 | 2 | 16
+3 | Mark Holgate | ASA | | 4 | 3 | | 4 | 4 | | 15
+4 | Alex Roberson | Sword Fighter | | | | 3 | 3 | | 3 | 9
+5 | Chris Denby | Vanguard | | | 2 | 1 | 3 | | 1.5 | 7.5
+6 | Emma Fowler | Sword Fighter | | | 4 | | | 1 | 1.5 | 6.5
+6 | Ross Davies | Vanguard | | | | | | 3 | 3.5 | 6.5
+8 | Chris Godwin | SHDA | | | | 2 | 2 | | 2 | 6
+9 | Dan Arnold | CIA | | | 3 | | | | 1 | 4
+9 | Gindi Wauchope | SHF | | | | | 4 | | | 4
+9 | Ingulf Kohlweiss | INDES | | | 4 | | | | | 4
+12 | Brad White | Vanguard | | | | | | | 3.5 | 3.5
+13 | Dayne Lawrence | Ironclad | | 3 | | | | | | 3
+13 | Kristian Guevarra | Vanguard | | | | | 3 | | | 3
+13 | Jay Mackley | GLECA | | | | | 3 | | | 3
+16 | Kai Wen Li | ASA | | 2 | | | | | | 2
+16 | Peter Smallridge | Waterloo SG | | | 2 | | | | | 2
+18 | Mark Krebbex | Ironclad | | 1 | | | | | | 1
+18 | Ben Coburn | Darksun | | | | | | 1 | | 1
+
+== 2017 | leaderboard2017.webp
+events | Australia Day | Festival of the Sword | 400 Years | Sword Fight | Swordplay | War in the West | History Alive
+1 | Christopher Godwin | ASSSS | Queensland | | 16 | | 44 | 44 | 56 | 16.5 | 176.5
+2 | Kristian Guivarra | VSA | Queensland | | 32 | | 24 | 64 | | | 120
+3 | Daniel Green | VSA | Queensland | | 32 | | 40 | 25 | | 20 | 117
+4 | Mark Holgate | ASA | South Australia | 40 | 16 | 16 | | 40 | | | 112
+5 | James Campbell | Darksun | West Australia | | 14 | | | 27 | 52 | | 93
+6 | Woody Craig | SHF | Victoria | 20 | | 20 | 13 | 8 | | | 61
+7 | Alexander Roberson | Sword Fighter | Queensland | | 5 | | 18 | 17 | | 10 | 50
+8 | Daniel Pope | FSV | Victoria | | | 20 | 8 | 20 | | | 48
+9 | Dan Arnold | CIA | Queensland | 22 | | | 16 | | | 4 | 42
+10 | Rhys Kinslough | ASA | South Australia | 40 | | | | | | | 40
+10 | Joshua Bekker | GLECA | Victoria | 40 | | | | | | | 40
+12 | Emma Fowler | Sword Fighter | Queensland | | 12 | | 10 | 5 | | 6 | 33
+13 | Peter Shaw | Darksun | West Australia | | | | | | 32 | | 32
+14 | Brett Kagan | SHF | Victoria | | 3 | 12 | 8 | 1 | | | 24
+15 | Travis McKenzie | MFC | Victoria | | 2 | 20 | | | | | 22
+16 | Martin Fabian | BSS | | | 20 | | | | | | 20
+16 | Reinier van Noort | FFD | | | 20 | | | | | | 20
+18 | Toby Lunn | Big Tree | New South Wales | 19 | | | | | | | 19
+19 | Chris Denby | VSA | Queensland | | 2 | | | | | 16 | 18
+20 | Habibi Favilla | SHF | Victoria | 16 | | | | | | | 16
+20 | Anton Kohutovic | TSC | | | 16 | | | | | | 16
+22 | Ross Davies | VSA | Queensland | | | | 6 | 4 | | 4 | 14
+22 | Robert Thomson | Darksun | West Australia | | | | | | 14 | | 14
+24 | Patrick Bromfield | Darksun | West Australia | | | | | | 13 | | 13
+25 | Matthew Simpson | ASA | South Australia | 12 | | | | | | | 12
+25 | Ben Keillor | ASA | South Australia | 12 | | | | | | | 12
+25 | Hunter wild | FSV | Victoria | | | 12 | | | | | 12
+25 | Chris Nguyen | Darksun | West Australia | | | | | | 12 | | 12
+29 | Ciaran Sparks | | South Australia | 11 | | | | | | | 11
+29 | Ben Pope | VSA | Queensland | | | | 3 | | | 8 | 11
+31 | Gindi Wauchope | SHF | Victoria | | 2 | | | 8 | | | 10
+32 | Justin Jay Mackley | GLECA | Victoria | | | 8 | | 1 | | | 9
+33 | George McLoughlin | FSV | Victoria | 8 | | | | | | | 8
+33 | Gavin Corben | FSV | Victoria | | | 8 | | | | | 8
+35 | Ben Spratt | Sword Fighter | Queensland | | | | | | | 6 | 6
+36 | Daniel Chapman | Sword Fighter | Queensland | | | | 4 | | | 1.5 | 5.5
+37 | Khiya Barrett | ASA | South Australia | 5 | | | | | | | 5
+37 | Kimito Wynn | ASA | South Australia | 1 | | 4 | | | | | 5
+37 | Ryan Thomson | Darksun | West Australia | | | | | | 5 | | 5
+37 | Christopher Robson | Darksun | West Australia | | | | | | 5 | | 5
+41 | James Spottiswoode | Ironclad | South Australia | 4 | | | | | | | 4
+41 | James Handley | ASA | South Australia | 4 | | | | | | | 4
+41 | Dimitri Pinney | ASA | South Australia | 4 | | | | | | | 4
+41 | Kristine Konsmo | GHFS | | | 4 | | | | | | 4
+41 | Ben Coburn | Darksun | West Australia | | | | | | 4 | | 4
+46 | Ken Yuen | FSV | Victoria | | | 3 | | | | | 3
+46 | Pavle Ivanov | SHF | Victoria | | | 3 | | | | | 3
+46 | Jake Richards | Sword Fighter | Queensland | | | | 3 | | | | 3
+46 | Ashley Taylor | Darksun | West Australia | | | | | | 3 | | 3
+50 | Max Kerault | SHF | Victoria | 2 | | | | | | | 2
+50 | Alec Luke | ASA | South Australia | 2 | | | | | | | 2
+50 | Tim Harris | GLECA | Victoria | | 2 | | | | | | 2
+50 | Ryan Tanzer | VSA | Queensland | | | | | | | 2 | 2
+50 | Carter Walsh | Sword Fighter | Queensland | | | | | | | 2 | 2
+50 | Sky Chen | FSV | Victoria | | | 2 | | | | | 2
+50 | William Deasy | MSG | Victoria | | | 2 | | | | | 2
+50 | Luke Gaynor | Darksun | West Australia | | | | | | 2 | | 2
+58 | Sean Reichman | BSIS | Queensland | | | | | | | 1.5 | 1.5
+59 | Harry Ridgeway | FSV | Victoria | 1 | | | | | | | 1
+59 | James Bakie | ASA | South Australia | 1 | | | | | | | 1
+59 | Rhys Brennan | CIA | Queensland | | | | | | | 1 | 1
+59 | Daniel Bolitho | SHF | Victoria | | | 1 | | | | | 1
+59 | Stuart Manahan | SHF | Victoria | | | 1 | | | | | 1
+59 | James Bennett | VSA | Queensland | | | | 1 | | | | 1
+65 | Brad White | VSA | Queensland | | | | | | | 0.5 | 0.5
+
+== 2018 | leaderboard2018.webp
+events | Axel Pettersson Challenge | Swordplay | Australia Day | Prima Spada | Sword Fight | HERA | 400 Years
+1 | Christopher Godwin | ASSSS | Queensland | 44 | 44 | | 20 | 10 | 10 | | 128
+2 | Mark Holgate | ASA | South Australia | 24 | 17 | 20 | | 11 | 1.5 | 18 | 91.5
+3 | Daniel Green | VSA | Queensland | | 59 | | | 30 | | | 89
+4 | Alex Roberson | Sword Fighter | Queensland | 28 | 20 | | 14 | | 9 | | 71
+5 | Kristian Guivarra | VSA | Queensland | | 41 | | | 20 | | | 61
+6 | Daniel Pope | Scholar Victoria | Victoria | | 21 | | | | | 18 | 39
+7 | Toby Lunn | Big Tree Combat | New South Wales | 8 | | 24 | | | 6 | | 38
+8 | Emma Fowler | Sword Fighter | Queensland | | 11 | | 12 | 2 | 10.5 | | 35.5
+9 | James Campbell | Darksun | West Australia | 14 | 21 | | | | | | 35
+10 | Benjamin Keiller | ASA | South Australia | 8 | | 24 | | | | | 32
+11 | Edward Craig | SHF | Victoria | 20 | | | | | 9.5 | | 29.5
+12 | Aloysius Gindi Wauchope | SHF | Victoria | 28 | | | | | | | 28
+13 | Daniel Arnold | ASSSS | Queensland | 5 | 3 | | 2 | 5.5 | 10 | | 25.5
+14 | Benjamin Pope | VSA | Queensland | | 15 | | 6 | | | | 21
+15 | James Handley | ASA | South Australia | 3 | | 13.5 | | | | | 16.5
+16 | Brett Kagan | SHF | Victoria | | | | | 8 | 4 | 0.5 | 12.5
+17 | Martin Kraskov | VHCA | Victoria | | | 11 | | | | | 11
+18 | Jerry Gullotti | HERA | South Australia | | | 10 | | | | | 10
+18 | Benson Sanders-Carter | Ironclad | South Australia | 4 | | 4 | | | 2 | | 10
+20 | Ciaran Sparks | SCA | South Australia | 8 | | | | | | | 8
+20 | Christopher Denby | VSA | Queensland | | 4 | | | 4 | | | 8
+20 | Nelson McGuigan | MMC | Victoria | | | | | | | 8 | 8
+23 | Rhys Kinlough | ASA | South Australia | | | 7.5 | | | | | 7.5
+23 | Stuart Manahan | SHF | Victoria | | | 6 | | | 1.5 | | 7.5
+25 | Sky Chen | Scholar Victoria | Victoria | | | | | 1 | | 5.5 | 6.5
+26 | Ross Davies | VSA | Queensland | | | | 2 | 4 | | | 6
+26 | Jake Richards | Sword Fighter | Queensland | | 4 | | 1 | 1 | | | 6
+26 | Jay Mackley | GLECA | Victoria | | 4 | | | | 2 | | 6
+26 | Tim Harris | GLECA | Victoria | | | | | | | 6 | 6
+30 | Kimito Wynn | ASA | South Australia | 1 | | 4 | | | | | 5
+31 | Paul Roberson | Sword Fighter | Queensland | | | | 4 | 0.5 | | | 4.5
+31 | Sean Reichman | BSIS | Queensland | | | | | 0.5 | | 4 | 4.5
+33 | Adam Gilkes | ASA | South Australia | 2 | | 2 | | | | | 4
+34 | Joseph Sarunic | ASA | South Australia | | | 2.5 | | | | | 2.5
+35 | David Kent | Scholar Victoria | Victoria | | | | | | | 2 | 2
+36 | James Mooney | Big Tree Combat | New South Wales | | | 1.5 | | | | | 1.5
+36 | Matthew Simpson | ASA | South Australia | 1 | | 0.5 | | | | | 1.5
+36 | Lachy Baily | Prima Spada | Queensland | | | | 1.5 | | | | 1.5
+36 | Phil Frost | Brisbane Swords | Queensland | | | | | 1.5 | | | 1.5
+36 | Jeff Alvres | Sword Fighter | Queensland | | | | 1.5 | | | | 1.5
+36 | Minh Le | SHF | Victoria | | | | | | | 1.5 | 1.5
+42 | James Spottiswoode | Ironclad | South Australia | | | 1 | | | | | 1
+42 | Ryan Tanzer | BSIS | Queensland | | | | 1 | | | | 1
+42 | Stanley Foster | MMC | Victoria | | | | | | | 1 | 1
+42 | Madeleine Kelly | FSV | Victoria | | | | | | | 1 | 1
+46 | Alec Luke | ASA | South Australia | | | 0.5 | | | | | 0.5
+46 | Tim Davissen | Prima Spada | Queensland | | | | 0.5 | | | | 0.5
+46 | Mark Arnold | Prima Spada | Queensland | | | | 0.5 | | | | 0.5
+46 | Jared Ong | FSV | Victoria | | | | | | | 0.5 | 0.5
+
+== 2019 | leaderboard2019.webp
+events | Festival of the Sword | War in the West | Sword Fight V | World Broadsword Championship | Australia Day | Prima Spada | Swordplay 19 | Oktoberfecht 2.0 | Sydney Super Series
+1 | Daniel Green | VSA | Queensland | 52 | 90 | 36 | 52 | | 10 | 20 | | | 260
+2 | Mark Holgate | ASA | South Australia | 32 | 42 | 20 | 48 | 10 | | 10 | | | 162
+3 | Daniel Arnold | ASSSS | Queensland | | 42 | 20 | | | | | | 20 | 82
+4 | Kristian Guivarra | VSA | Queensland | | | 56 | | | 8 | 12 | | | 76
+5 | Jim Campbell | Ursa Major | Western Austrlia | | 54 | | | | | | | | 54
+6 | Daniel Pope | Scholar Victoria | Victoria | 32 | 4.5 | | 16 | | | | | | 52.5
+7 | Jay Mackley | GLECA | Victoria | 16 | | | 8 | | | 8 | | | 32
+8 | Samuel Webb | Ursa Major | Western Austrlia | | 3 | | 27 | | | | | | 30
+9 | Alex Roberson | Sword Fighter | Queensland | | 3 | | | | 6 | 20 | | | 29
+10 | Edward Craig | SHF | Victoria | 4 | | 19 | | | | | 4 | | 27
+11 | Ross Davies | SdB | Queensland | | | 19 | | | 7.5 | | | | 26.5
+12 | Emma Fowler | ASSSS | Queensland | | | | | | 12 | 13 | | | 25
+13 | Peter Shaw | Ursa Major | Western Austrlia | | 24 | | | | | | | | 24
+14 | Christopher Denby | CIA | Queensland | | | 8 | | | | 4 | | 9 | 21
+15 | Dimitri Blake | ASA | South Australia | 8 | | | | 8 | | | | | 16
+15 | Gavin Corben | Scholar Victoria | Victoria | | | | | | | | 16 | | 16
+15 | Travis McKenzie | Scholar Victoria | Victoria | | | | | | | | 16 | | 16
+18 | Toby Lunn | BTCA | New South Wales | | | | | 14 | | | | | 14
+18 | Matt Simpson | ASA | South Australia | | | | 12 | 2 | | | | | 14
+20 | Owen Jin | Scholar Victoria | Victoria | | | 1 | | | | | 12 | | 13
+21 | David Critchley | ASSSS | Queensland | | 12 | | | | 0.5 | | | | 12.5
+22 | Brett Kagan | SHF | Victoria | 12 | | | | | | | | | 12
+22 | Daniel Romano | FSV | Victoria | 4 | | | | | | | 8 | | 12
+22 | Rhys Kinlough | ASA | South Australia | | | | 4 | 4 | | | 4 | | 12
+25 | Ben Keiller | ASA | South Australia | | | | 9 | | | 2 | | | 11
+25 | Tanzer, Ryan | VSA | Queensland | | | | | | 10 | 1 | | | 11
+27 | Sky Chen | Scholar Victoria | Victoria | 1 | | | | 9.5 | | | | | 10.5
+28 | Benjamin Pope | Scholar Victoria | Queensland | | | | | | | | 10 | | 10
+28 | James Stallard | SHF | Victoria | | | | | | | | 10 | | 10
+30 | Nelson McGuigan | MMC | Victoria | 6 | | | | | | | 2.5 | | 8.5
+30 | Jake Richards | Sword Fighter | Queensland | | | 4 | | | 4.5 | | | | 8.5
+32 | Christian Trosclair | Système d’Armes | USA | 8 | | | | | | | | | 8
+32 | Gindi Wauchope | SHF | Victoria | 8 | | | | | | | | | 8
+32 | James Mooney | BTCA | New South Wales | | | | | 6 | | | 1 | 1 | 8
+32 | Benjamin Spratt | Sword Fighter | Queensland | | | 1 | | | 1 | | | 6 | 8
+32 | Simon Wilson | BTCA | New South Wales | | | | | | | | | 8 | 8
+37 | Kimito Wynn | ASA | South Australia | | | | 6 | 1 | | | | | 7
+37 | Kai Wen Li | ASA | South Australia | | | | 7 | | | | | | 7
+39 | Ciaran Sparks | CST | South Australia | | | | | 6 | | | | | 6
+39 | Sean Recihman | BSIS | Queensland | | 6 | | | | | | | | 6
+39 | Chris Nguyen | Ursa Major | Western Austrlia | | 6 | | | | | | | | 6
+39 | Geraud lemenager | Sword Fighter | Queensland | | | 6 | | | | | | | 6
+39 | Stanley Foster | MMC | Victoria | | | | | | | | 6 | | 6
+39 | Victor Wang | BTCA | New South Wales | | | | | | | | | 6 | 6
+45 | Jonathon Paratz | ASSSS | Queensland | | 4.5 | | | | | | | 0.5 | 5
+46 | Vesselin Petkov | CESA | Queensland | | 3 | | | | | 1.5 | | | 4.5
+47 | Stuart Manahan | SHF | Victoria | 4 | | | | | | | | | 4
+47 | Chrispher Stanley | GLECA | New South Wales | | | | | | | | | 4 | 4
+47 | Chanara Gettons | ASSSS | Queensland | | | | | | | | | 4 | 4
+50 | Cohen Benson | Prima Spada | Queensland | | | | | | 2 | 1.5 | | | 3.5
+50 | Samuel Lewis | BTCA | Victoria | | | | | | | | 0.5 | 3 | 3.5
+52 | Tea Kew | New Cross | UK | 3 | | | | | | | | | 3
+52 | Justin Weaver | SHF | Victoria | 3 | | | | | | | | | 3
+52 | Jeff Alvrez | Sword Fighter | Queensland | | | 3 | | | | | | | 3
+52 | James Handley | ASA | South Australia | | | | 2 | | | 1 | | | 3
+52 | Matthew Pihodnya | Ironclad | South Australia | | | | 3 | | | | | | 3
+52 | Ben Stockdale | Scholar Victoria | Victoria | | | | | | | | 3 | | 3
+58 | Lachy Bailey | Prima Spada | Queensland | | | | | | 2 | | | | 2
+58 | Benson Sanders-Carter | Ironclad | South Australia | | | | | 2 | | | | | 2
+58 | Joe Mahoney | Stocatta | New South Wales | | | | | 2 | | | | | 2
+58 | Nicholas Choo | FSV | Victoria | 2 | | | | | | | | | 2
+58 | Lewis Hand | Stoccata | New South Wales | 2 | | | | | | | | | 2
+58 | William Carew | CIA | Queensland | | | 2 | | | | | | | 2
+58 | Paul Roberson | Sword Fighter | Queensland | | | 2 | | | | | | | 2
+58 | Christopher Shackley | ASSSS | Queensland | | | | | | | 2 | | | 2
+58 | Joseph Sarunic | ASA | South Australia | | | | 2 | | | | | | 2
+58 | Ken Yuen | Scholar Victoria | Victoria | | | | | | | | 2 | | 2
+58 | Bryce Exley | FSV | Victoria | | | | | | | | 2 | | 2
+58 | Ken McKenzie | GLECA | New South Wales | | | | | | | | | 2 | 2
+58 | Andrew Hecker | BTCA | New South Wales | | | | | | | | | 2 | 2
+71 | Christopher Robson | Ursa Major | Western Austrlia | | 2 | | | | | | | | 1.5
+71 | Wolf | Free Company | Western Austrlia | | 1.5 | | | | | | | | 1.5
+71 | Joshua Smith-Monaghan | KDF | Queensland | | | | | | | 1.5 | | | 1.5
+71 | Thomas Tucker | Scholar Victoria | Victoria | 1 | | | | | | | 0.5 | | 1.5
+71 | Liam Richards | Sword Fighter | Queensland | | | | | | 1.5 | | | | 1.5
+76 | Benjamin Gordon-Edwards | ASA | South Australia | | | | | 1 | | | | | 1
+76 | Dylan Butler | Sword Fighter | Queensland | | | 1 | | | | | | | 1
+76 | Luke Dornan | CESA | Queensland | | | | | | | 1 | | | 1
+76 | James Spottiswoode | Ironclad | South Australia | | | | 1 | | | | | | 1
+76 | Scott Prideaux | ASA | South Australia | | | | 1 | | | | | | 1
+76 | Liu Yuxing | Scholar Victoria | Victoria | | | | | | | | 1 | | 1
+76 | Asa Walters-Sherriff | Prima Spada | Queensland | | | | | | 1 | | | | 1
+83 | Adam Gilkes | ASA | South Australia | | | | | 0.5 | | | | | 0.5
+83 | James Bennett | VSA | Queensland | | | | | | | 0.5 | | | 0.5
+83 | Joel Thomas | Scholar Victoria | Victoria | | | | | | | | 0.5 | | 0.5
+83 | Eugene Lai | BTCA | New South Wales | | | | | | | | | 0.5 | 0.5
+
+== 2020 | leaderboard 2020.jpg
+events | Summer Sword Clash | Ides of March
+1 | Daniel Pope | Scholar Victoria | Victoria | 24 | | 24
+2 | Arto Fama | Zward&Steen | Netherlands | 15 | | 15
+3 | Ben Keiler | Adelaide Sword Academy | South Australia | 12 | | 12
+4 | Dimitri Blake | Adelaide Sword Academy | South Australia | 12 | | 12
+5 | Nelson Mcguigan | Melbourne Messer Club | Victoria | | 10 | 10
+6 | Ben Stockdale | Scholar Victoria | Victoria | | 8 | 8
+7 | Mark Holgate | Adelaide Sword Academy | South Australia | 8 | | 8
+8 | Daniel Romano | Scholar Victoria | Victoria | 3 | 4 | 7
+9 | Owen Jin | Scholar Victoria | Victoria | | 6 | 6
+10 | Vesselin Petkov | Cairns European Sword Academy | Queensland | 2.25 | | 2.25
+11 | James Handley | Adelaide Sword Academy | South Australia | 2 | | 2
+12 | Lachlan Yeates | Fitzroy College of Arms | Victoria | | 2 | 2
+13 | Samuel Webb | Ursa Major | South Australia | 1.5 | | 1.5
+14 | Travis McKenzie | Scholar Victoria | Victoria | | 1.5 | 1.5
+15 | Bryce Exley | Scholar Victoria | Victoria | | 1 | 1
+16 | Matt Simpson | Adelaide Sword Academy | South Australia | 1 | | 1
+17 | Ronald Lee | Melbourne Messer Club | Victoria | | 0.5 | 0.5
