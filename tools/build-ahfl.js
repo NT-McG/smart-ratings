@@ -61,7 +61,9 @@ const STATE_FIXES = { "Atreyu Norman": "NZ" };
 // Australian champion (https://www.aushistoricalfencing.com/leaderboard-archive); the workbook still has Queensland. Confirmed by Nelson, 2027-01-02.
 const STATE_OVERRIDES = { "2025 Geraud Lemenager": "WA" };
 // Past seasons show the workbook's club, the fencer's club at the time (today's clubs would give 2023's Strongest Club to
-// another club than the league did). Short names -> the club's HEMA Ratings name; names not listed (MSS, BMC, SOS...) stay.
+// another club than the league did). Short names -> the club's HEMA Ratings name; names not listed stay.
+// MSS, BMC and SOS (one fencer each: Edward Craig, Daniel Cooper, Patrick Bromfield) are unexplained: they show the fencer's
+// current HEMA Ratings club (Nelson, 2027-01-02).
 const PAST_CLUBS = {
   "ASSSS": "Australis Scherma Scuola di Spada e Sciabola", "Auckland Sword & Shield": "Auckland Sword and Shield",
   "Big Tree": "Big Tree Combat Academy", "BSIS": "Brisbane School of Iberian Swordsmanship",
@@ -71,7 +73,8 @@ const PAST_CLUBS = {
   "Iron Folk Combat": "IronFolk Combat", "Ironclad": "Ironclad Academy Of The Sword", "MMC": "Melbourne Messer Club",
   "SdB": "Spada di Bolognese", "SHF": "The School of Historical Fencing", "Stoccata": "Stoccata School of Defence",
   "Sword Fighter": "Sword Fighter Gold Coast", "Sword-Point": "Sword-Point College of Arms", "Ursa Major": "Ursa Major HEMA Academy",
-  "Vanguard": "Vanguard Swordsmanship Academy", "VHCA": "Victorian Historical Combat Academy", "WMCC": "Whangarei Medieval Combat Club"
+  "Vanguard": "Vanguard Swordsmanship Academy", "VHCA": "Victorian Historical Combat Academy", "WMCC": "Whangarei Medieval Combat Club",
+  "MSS": "Melbourne Historical Fencing", "BMC": "Western Wolves", "SOS": "Ursa Major HEMA Academy"
 };
 // Points on an event sheet that the workbook's Leaderboard sheet missed: "year name" -> its (too low) total. The event sheet is used.
 const SHORT_TOTALS = { "2023 Michael Smallridge": 0, "2023 Denis Antipov": 1.5, "2023 Edward Carey": 0 };
