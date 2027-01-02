@@ -258,7 +258,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
       <h3>Reading the ratings table</h3>
       <ul>
         <li><b>Rating</b> is the published value; <b>Skill</b> is the mode's estimate on the same scale; <b>Change</b> is Skill minus Rating.</li>
-        <li><b>Tier</b> is the skill tier: the highest line the fencer's Skill reaches, so it follows the mode. Raw and Seeding: Bronze, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Leaderboard pulls every Skill toward the median, so its lines are lower: 1200, 1300, 1400 and 1500. The lines are the same for every division, and provisional. Big 3 and Overall leave the extra-division bonus out of the tier.</li>
+        <li><b>Tier</b> is the skill tier: the highest line the fencer's Skill reaches, so it follows the mode. Raw and Seeding: Bronze, Silver from 1200, Gold from 1400, Platinum from 1600, Diamond from 1800. Leaderboard pulls every Skill toward the median, so its lines are lower: 1200, 1300, 1400 and 1500. The lines are the same for every division, and provisional. In Overall, Skill includes the extra-division bonus, so the tier does too.</li>
         <li><b>Uncertainty</b> (σ): lower means more reliable.</li>
         <li><b>Vs [comparison]</b>: the chance of winning a single bout against the chosen opponent (the field's median or average fencer, the average of the top 16, or the #1 fencer), as the rating system expects it. More uncertainty on either side pulls it toward 50%.</li>
         <li>A flame bar behind the Skill value grows longer and brighter, and the row turns a deeper blue, from weakest to strongest among the fencers shown.</li>
@@ -371,11 +371,11 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
       <tr><td>Leaderboard</td><td>1200</td><td>1300</td><td>1400</td><td>1500</td></tr>
     </tbody>
   </table>
-  <p>Below Silver is Bronze. In Big 3 and Overall the mode's formula is applied to the average of the best 3 ratings, without the extra-division bonus (in Leaderboard, M is then the median of those averages), so entering more divisions for the bonus cannot raise a tier. A fencer's Overall tier can therefore be lower than their Skill, which includes the bonus, suggests.</p>
-  <p><b>Why Skill and not the published rating:</b> the tier then agrees with the column the table is ranked by: within a division, a fencer never ranks above someone in a higher tier. Seeding and Leaderboard Skill already allow for uncertainty, so the tier makes no further allowance; in Raw, which makes none, neither does the tier.</p>
+  <p>Below Silver is Bronze. In Overall, Skill includes the bonus for each division beyond 3, so the tier does too: fencing more divisions can raise an Overall tier, as it raises the Overall rank. Tiers in a single weapon and in Big 3 have no bonus.</p>
+  <p><b>Why Skill and not the published rating:</b> the tier then agrees with the column the table is ranked by: a fencer never ranks above someone in a higher tier. Seeding and Leaderboard Skill already allow for uncertainty, so the tier makes no further allowance; in Raw, which makes none, neither does the tier.</p>
   <p><b>Why Leaderboard has its own lines:</b> it pulls ratings so far toward the median that the other lines would leave it with no Diamonds (in January 2027 the highest longsword Leaderboard Skill was 1650). With its own lines, about 2% of the AU/NZ division ratings are Diamond, 3% Platinum, 8% Gold and 18% Silver. Compare tiers within a mode, not between modes.</p>
   <p><b>Why fixed lines:</b> a tier then means the same Skill whatever the weapon, State filter or list size. One set of lines per mode fits every division because the six AU/NZ lists have almost the same spread (December 2026: median ratings 1130 to 1165).</p>
-  <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart so that fencing more never raises the skill tier. Every view shows them in a Badges column next to the name, with a key under the view buttons; the fencer profile shows progress towards the badges not yet earned. The counts are provisional.</p>
+  <p><b>Season badges</b> are a separate track: what a fencer did this season, across all divisions, not how strong they are. 🎯 Active: 3+ AU/NZ events (counted as the most events in any one division, so a fencer who did different divisions at different events may read low); ⚔️ Multi-weapon: bouts in 3+ divisions; 🗡️ Bout winner: 25+ bout wins; 🏅 AHFL scorer: at least one top 8 in an AHFL-listed division (podiums are not counted: the 2026 results give points, not places); 👑 Centurion: 100+ career wins in a division (all-time). Kept apart from the skill tier: badges never change a tier, rank or score. Every view shows them in a Badges column next to the name, with a key under the view buttons; the fencer profile shows progress towards the badges not yet earned. The counts are provisional.</p>
   <p><b>Flame bars</b> sit behind the value each table is ranked by: their length and colour, from a dim ember to bright gold, grow in a straight line with the value. For ratings and season scores the shortest bar is the lowest value shown; for wins, points and gains bars start from zero, and drops get no bar. 🔥 marks a hot streak: the 3 largest gains in Year to date and among the Rising Stars climbers, and the top 3 for wins (ties included) in Wins. Each row is also tinted blue on the same scale, weighted to the top: most rows stay faint and the blue deepens only towards the leaders. Bars, tints and 🔥 are for reading only and change no number.</p>
 
   <h2 id="m-win">5. The win chance column (Vs Median, Vs Top 16, …)</h2>
@@ -629,7 +629,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
 <thead>
 <tr>
 <th scope="col" title="Position when sorted by the Skill column for the selected mode.">Rank</th>
-<th scope="col" title="Skill tier: the highest line this mode's Skill reaches (Big 3 and Overall: without the extra-division bonus). Raw and Seeding: Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+. Leaderboard: Silver 1200+, Gold 1300+, Platinum 1400+, Diamond 1500+. Provisional lines.">Tier</th>
+<th scope="col" title="Skill tier: the highest line this mode's Skill reaches. Raw and Seeding: Silver 1200+, Gold 1400+, Platinum 1600+, Diamond 1800+. Leaderboard: Silver 1200+, Gold 1300+, Platinum 1400+, Diamond 1500+. Provisional lines.">Tier</th>
 <th scope="col">Athlete</th><th scope="col" class="bdg" title="Season badges earned this season, across all divisions whatever the division shown (provisional counts): 🎯 Active 3+ events, ⚔️ Multi-weapon 3+ divisions, 🗡️ Bout winner 25+ wins, 🏅 AHFL scorer 1+ AHFL top 8, 👑 Centurion 100+ career wins in a division. Hover a cell for the counts.">Badges</th>
 <th scope="col">Club</th>
 <th scope="col" title="Published HEMA Ratings value, unadjusted.">Rating</th>
@@ -1063,7 +1063,8 @@ updateTitle();
   const SPREAD_BANDS = [0.10, 0.25, 0.75, 0.90];
   // Two tracks (Nelson, 2026-12-22, provisional values). Track 1, skill tier: fixed lines on the mode's Skill (Nelson,
   // 2027-01-02; was the published rating ± its uncertainty), the same for every division. Leaderboard has its own, lower
-  // lines because it pulls every Skill toward the median. Big 3 and Overall leave out the extra-division bonus (tierSkill).
+  // lines because it pulls every Skill toward the median. In Overall, Skill
+  // and so the tier include the extra-division bonus: tiers must follow the rank order (Nelson, 2027-01-02).
   const SKILL_TIERS = [ // lowest first
     { name: "Bronze", color: "#c08a55" },
     { name: "Silver", color: "#c4cad3" },
@@ -1174,16 +1175,13 @@ updateTitle();
 
     buildEnriched(players, ratingContext, mode) {
       const preset = CONFIG.modePresets[mode];
-      // Big 3 / Overall: the tier uses the same formula on the best-3 averages, without the extra-division bonus.
-      const best3Median = players.length && players[0].best3 != null ? stats.median(players.map(p => p.best3)) : null;
       return players.map(p => {
         const rating = p.rating || 0;
         const rd = p.confidence || 0;
         const skill = this.modeSkill(rating, rd, ratingContext.medianRating, mode);
-        const tierSkill = p.best3 != null ? this.modeSkill(p.best3, rd, best3Median, mode) : skill;
         // Seeding: residual uncertainty after the skill discount
         const sigma = mode === "conservative" ? rd * (1 - preset.strength) : rd;
-        return { ...p, skill, tierSkill, sigma, change: skill - rating };
+        return { ...p, skill, sigma, change: skill - rating };
       });
     },
 
@@ -1244,8 +1242,8 @@ updateTitle();
 
     // Skill tier pill for a fencer from buildEnriched under the same mode.
     tierHtml(p, mode) {
-      const t = rankingEngine.skillTier(p.tierSkill, mode);
-      const title = `Skill tier from ${MODE_NAMES[mode]} Skill ${p.tierSkill.toFixed(1)}${p.best3 != null ? " (best-3 average, without any extra-division bonus)" : ""}. Lines: ${this.tierLines(mode)} (provisional).`;
+      const t = rankingEngine.skillTier(p.skill, mode);
+      const title = `Skill tier from ${MODE_NAMES[mode]} Skill ${p.skill.toFixed(1)}. Lines: ${this.tierLines(mode)} (provisional).`;
       return `<span class="tier" style="background:${t.color}" title="${this.esc(title)}">${t.name}</span>`;
     },
 
@@ -1425,7 +1423,6 @@ updateTitle();
         club: e.club,
         nationality: e.nationality,
         rating,
-        best3: rating - EXTRA_DIVISION_BONUS * extra, // the best-3 average alone, for the skill tier (tierSkill)
         confidence: Math.sqrt(variance),
         divisions: e.byWeapon.size,
         // Specialist/generalist spread: best rating minus the Nth-best (descriptive only, not part of the score).
@@ -2164,7 +2161,7 @@ updateTitle();
       for (const g of ["threeWeapon", "overall"]) {
         const list = groupList(g);
         if (list.some(p => this.normName(p.athlete) === key))
-          skillRows.push(`<tr><td class="l">${g === "threeWeapon" ? "Big 3" : "Overall"} <span class="muted">best-3 average</span></td>${tierCells(list)}</tr>`);
+          skillRows.push(`<tr><td class="l">${g === "threeWeapon" ? "Big 3" : "Overall"}</td>${tierCells(list)}</tr>`);
       }
       const bv = this.badgeValues(key);
       const earned = SEASON_BADGES.filter(b => bv[b.id] >= b.need).length;
@@ -2179,7 +2176,7 @@ updateTitle();
       }).join("");
       html.push(`<div class="tracks">` +
         `<div class="track"><h3>Skill tier <span class="muted">(from Skill)</span></h3>` +
-        `<p class="small">How good: changes with results, not with how often you fence. Seeding lines: ${ui.tierLines("conservative")}. Leaderboard lines: ${ui.tierLines("balanced")} (provisional).</p>` +
+        `<p class="small">How good: the highest line each Skill score reaches (Overall includes its extra-division bonus). Seeding lines: ${ui.tierLines("conservative")}. Leaderboard lines: ${ui.tierLines("balanced")} (provisional).</p>` +
         `<div class="tablewrap"><table><thead><tr><th scope="col" class="l">Division</th><th scope="col">Seeding</th><th scope="col">Leaderboard</th></tr></thead><tbody>${skillRows.join("")}</tbody></table></div></div>` +
         `<div class="track"><h3>${S ? S.year : ""} season badges <span class="muted">(${earned} of ${SEASON_BADGES.length})</span></h3>` +
         `<p class="small">How much and how well you competed this season, across all divisions (provisional counts). Badges change no rank or score.</p>` +
@@ -2215,9 +2212,9 @@ updateTitle();
         ["Uncertainty", "Published rating deviation: lower means more trusted."],
         ["Rank", "Position by published rating among AU/NZ fencers (the Raw mode)."],
         ["Seeding", "Seeding score: rating minus 0.75 × uncertainty."], ["Seeding rank"],
-        ["Seeding tier", `Skill tier from the Seeding score (Big 3 and Overall: without the extra-division bonus). Lines: ${ui.tierLines("conservative")} (provisional).`],
+        ["Seeding tier", `Skill tier from the Seeding score. Lines: ${ui.tierLines("conservative")} (provisional).`],
         ["Leaderboard", "Leaderboard score: the rating pulled toward the AU/NZ median, further the less certain it is."], ["Leaderboard rank"],
-        ["Leaderboard tier", `Skill tier from the Leaderboard score (Big 3 and Overall: without the extra-division bonus). Lines: ${ui.tierLines("balanced")} (provisional).`]
+        ["Leaderboard tier", `Skill tier from the Leaderboard score. Lines: ${ui.tierLines("balanced")} (provisional).`]
       ], curRows));
 
       // Year to date and Rising Stars
