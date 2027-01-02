@@ -299,7 +299,7 @@ td.bdg{white-space:nowrap;font-size:15px;letter-spacing:1px;}
     </div>
     <div class="card">
       <h3>Fencer profiles</h3>
-      <p>One fencer's figures from every view, for each division plus Big 3 and Overall, in two tracks first: the skill tier in each division (Seeding and Leaderboard), and this season's badges (with progress towards those not yet earned). Then rating, uncertainty, rank in each mode and skill tiers; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
+      <p>One fencer's figures from every view, for each division plus Big 3 and Overall, in two tracks first: the skill tier in each division (Seeding and Leaderboard), and this season's badges (with progress towards those not yet earned). Then rating, uncertainty, rank in each mode and skill tiers; change since 1 January and Rising Stars place; season performance and rank; wins, rank and career wins; AHFL points, ranks and results, and AHFL ranks in each season since 2022. They are worked out exactly as in the views, and each division name links to its table. Fencers who no longer have a current rating still have a profile, with their career wins.</p>
     </div>
   </div>
 
@@ -2176,6 +2176,10 @@ updateTitle();
       }
       const A = window.AHFL;
       if (A && A.fencers) A.fencers.forEach(f => addName(f.n));
+      // AHFL seasons, latest first: the current one, then the past ones (ahfl-past.js).
+      const ahflSeasons = [A, ...Object.values(window.AHFL_PAST || {}).filter(s => !A || s.year !== A.year)]
+        .filter(s => s && s.fencers).sort((a, b) => b.year - a.year);
+      ahflSeasons.forEach(s => s.fencers.forEach(f => addName(f.n)));
       document.getElementById("profileNames").innerHTML =
         [...names.values()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}"></option>`).join("");
       if (!name) {
@@ -2194,7 +2198,9 @@ updateTitle();
       const career = careerKey ? S.career[careerKey] : null;
       const anyOf = o => Object.values(o).find(Boolean);
       const ahflF = A && A.fencers ? A.fencers.find(f => this.normName(f.n) === key) || null : null;
-      if (!anyOf(rated) && !anyOf(seasonRow) && !anyOf(winsRow) && !anyOf(baseRow) && !career && !ahflF) {
+      const ahflBySeason = ahflSeasons.map(s => ({ s, f: s.fencers.find(f => (ahflF && ahflF.id && f.id === ahflF.id) || this.normName(f.n) === key) || null }));
+      const ahflAny = (ahflBySeason.find(x => x.f) || {}).f || null; // latest season with points
+      if (!anyOf(rated) && !anyOf(seasonRow) && !anyOf(winsRow) && !anyOf(baseRow) && !career && !ahflAny) {
         const words = key.split(" ").filter(w => w.length > 2);
         const close = [...names.entries()].filter(([k]) => words.some(w => k.includes(w))).map(([, n]) => n).slice(0, 12);
         tag.textContent = "No Australian or New Zealand fencer of that name in the ratings, this season's results, the career records or the AHFL points.";
@@ -2204,12 +2210,12 @@ updateTitle();
       }
 
       const r0 = anyOf(rated), w0 = anyOf(winsRow);
-      const display = (r0 && r0.athlete) || (w0 && w0.n) || (anyOf(seasonRow) || {}).n || (careerKey ? careerKey.split("|")[0] : ahflF ? ahflF.n : name);
-      const club = (r0 && r0.club) || (w0 && w0.club) || (careerKey && (S.careerClubs || {})[careerKey]) || (ahflF && ahflF.club) || "";
+      const display = (r0 && r0.athlete) || (w0 && w0.n) || (anyOf(seasonRow) || {}).n || (careerKey ? careerKey.split("|")[0] : ahflAny ? ahflAny.n : name);
+      const club = (r0 && r0.club) || (w0 && w0.club) || (careerKey && (S.careerClubs || {})[careerKey]) || (ahflAny && ahflAny.club) || "";
       const nat = r0 ? (/new zealand/i.test(r0.nationality) ? "New Zealand" : "Australia")
         : w0 ? (w0.nat === "NZ" ? "New Zealand" : "Australia")
         : careerKey ? (careerKey.endsWith("|NZ") ? "New Zealand" : "Australia")
-        : ahflF && ahflF.ts ? (ahflF.ts === "NZ" ? "New Zealand" : "Australia") : "";
+        : ahflAny && ahflAny.ts ? (ahflAny.ts === "NZ" ? "New Zealand" : "Australia") : "";
       const crownsOf = cw => {
         const c = Math.floor((cw || 0) / 100);
         return c ? ` <span class="crown" title="Centurion: ${c * 100}+ career wins (${cw})">${c <= 5 ? "👑".repeat(c) : `👑×${c}`}</span>` : "";
@@ -2441,6 +2447,26 @@ updateTitle();
             ["Event"], ["Division"], ["Fencers", "Number of fencers in the division, which sets the points per place."], ["Points", "Including any travel bonus."]
           ], resRows) + `<p class="small">From the AHFL's ${A.year} results file, built ${esc(A.generated)}. State recorded by the AHFL: ${esc(ahflF.state || "none")}${ahflF.ts && ahflF.ts !== ahflF.state ? ` (counts as ${esc(ahflF.ts)} for state titles)` : ""}.</p>`);
         }
+      }
+      // AHFL ranks season by season, once the fencer has points in a past season.
+      if (ahflBySeason.some(x => x.f && x.s !== A)) {
+        const rows = ahflBySeason.map(({ s, f }) => {
+          if (!f) return `<tr class="unrated"><td class="l">${s.year}</td><td class="l" colspan="${ids.length + 3}">No AHFL points</td></tr>`;
+          const cell = (gIds, w, st) => {
+            const l = this.ahflTally(gIds, st || "", s), p = l.find(x => x.n === f.n);
+            if (!p) return "<td>–</td>";
+            const pts = Number.isInteger(p.total) ? p.total : p.total.toFixed(1);
+            if (p.rank == null) return `<td><span class="muted">no title</span></td>`;
+            return `<td title="${pts} points, rank ${p.rank} of ${l.filter(x => x.rank != null).length}"><a href="#w=${w}&v=ahfl${st ? `&s=${encodeURIComponent(st)}` : ""}${s === A ? "" : `&y=${s.year}`}&m=balanced&r=median">${p.tie ? "=" : ""}${p.rank}</a></td>`;
+          };
+          return `<tr><td class="l">${s.year}</td><td class="l">${esc(f.club)}</td>${cell(ids, "overall")}` +
+            `${f.ts ? cell(ids, "overall", f.ts).replace("</a>", `</a> <span class="muted">${esc(f.ts)}</span>`) : "<td>–</td>"}${ids.map(id => cell([id], id)).join("")}</tr>`;
+        });
+        html.push(`<h2>AHFL ranks by season</h2>` + table([
+          ["Season"], ["Club", "Past seasons: the club the league recorded that season."],
+          ["National", "Rank by points in all listed divisions."], ["State", "Rank among the fencers of the state the league recorded that season."],
+          ...ids.map(id => [SHORT[id], `${WEAPON_NAMES[id]}: rank by points in that weapon.`])
+        ], rows) + `<p class="small">Ranks among the Australian and New Zealand fencers who scored that season (= shared; –: no points there). Hover a rank for the points and the number of fencers; it links to that season's table. Seasons before 2022 are not included.</p>`);
       }
       html.push(`<p class="small">Every figure comes from the same data and rules as the views (division names link to them); ranks are among Australian and New Zealand fencers. ` +
         `Ratings are read live from HEMA Ratings; season results and career wins are from season.js, generated ${esc((S && S.generated) || "–")}. <a href="#math">Math explained</a>.</p>`);
