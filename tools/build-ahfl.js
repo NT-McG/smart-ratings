@@ -8,6 +8,7 @@
 // ALIASES, and takes that fighter's name and club. Fencers not found on HEMA Ratings are left out (and listed).
 // The state is the workbook's (HEMA Ratings has none).
 // Usage: node tools/build-ahfl.js [path/to/workbook.xlsx] [--year 2026] [--cache <dir>]
+//        node tools/build-ahfl.js --past [--cache <dir>]   the finished seasons in PAST_FILES -> ahfl-past.js
 // Needs Node 18+ (built-in fetch). No dependencies: reads the .xlsx (a zip of XML files) with Node's zlib.
 "use strict";
 const fs = require("fs");
@@ -21,9 +22,15 @@ const cacheDir = opt("--cache");
 const file = args.find((a, i) => !a.startsWith("--") && !/^--(year|cache)$/.test(args[i - 1] || "")) ||
   path.join(__dirname, "..", "data", `ahfl-${year}.xlsx`);
 const OUT = path.join(__dirname, "..", "ahfl.js");
+// Finished seasons (Nelson's workbooks, 2027-01-02), written to ahfl-past.js as window.AHFL_PAST = {year: season}.
+// When ahfl.js moves on to a new year, add the finished year's workbook here and run --past.
+const PAST_FILES = {
+  2022: "Full Leaderboard 2022.xlsx", 2023: "2023 Leaderboard.xlsx", 2024: "2024 Leaderboard.xlsx", 2025: "2025 Leaderboard.xlsx"
+};
+const PAST_OUT = path.join(__dirname, "..", "ahfl-past.js");
 
 // Sheets that are not events.
-const NOT_EVENTS = /^(leaderboard|rankings|cheat sheet|copy of .*|centuri.*)$/i;
+const NOT_EVENTS = /^(leaderboard|rankings|cheat sheet|strongest club|copy of .*|centuri.*)$/i;
 // Workbook state -> the state it counts for in state titles (NZ counts as one state; ACT counts as NSW: Nelson, 2026-12-07).
 // Anyone else (overseas, or no state) scores but holds no title (Nelson, 2026-12-07).
 const TITLE_STATE = { NSW: "NSW", ACT: "NSW", NT: "NT", QLD: "QLD", SA: "SA", TAS: "TAS", VIC: "VIC", WA: "WA", NZ: "NZ" };
@@ -37,8 +44,37 @@ const ALIASES = {
   "Mark Morris": "13971",           // Mark Marb Morris
   "Henry Mitchel-Hibbert": "10715", // Henry Mitchell-Hibbert
   "Yat Chung (MJ) Ma": "5103",      // Ma Yat Chung
-  "Yong Jun Yeo": "8190"            // Yeo Yong Jun
+  "Yong Jun Yeo": "8190",           // Yeo Yong Jun
+  // 2022-2025 workbooks: each fighter's HEMA Ratings page lists the events where the workbook gives them points.
+  "Garry Andrews": "12805",         // Gary Andrews, same club
+  "Sean Ahern": "17529",            // Shaun Ahern, same club
+  "Lee North Connor": "11958",      // Lee North-Connor
+  "Jacinta Reynolds": "11931",      // Jacinta Critchley, same club (Ursa Major), War in the West 2023 and 2025
+  "Michael Smallridge": "1309",     // listed under the United Kingdom, Auckland Longsword
+  "Minh Nguyen": "11075"            // listed under Vietnam; the other Minh Nguyen has fenced only in the United States
 };
+// Spellings that differ between an event sheet and the Leaderboard sheet of the same workbook -> the Leaderboard's.
+const NAME_FIXES = { "Datain Li": "Datian Li", "Chris Biggeli": "Chris Binggeli", "Gary Andrews": "Garry Andrews" };
+// State left blank in a past workbook -> the one in the 2026 workbook.
+const STATE_FIXES = { "Atreyu Norman": "NZ" };
+// State at odds with the league's published honours ("year name" -> state): it names Geraud Lemenager the 2025 Western
+// Australian champion (https://www.aushistoricalfencing.com/leaderboard-archive); the workbook still has Queensland.
+const STATE_OVERRIDES = { "2025 Geraud Lemenager": "WA" };
+// Past seasons show the workbook's club, the fencer's club at the time (today's clubs would give 2023's Strongest Club to
+// another club than the league did). Short names -> the club's HEMA Ratings name; names not listed (MSS, BMC, SOS...) stay.
+const PAST_CLUBS = {
+  "ASSSS": "Australis Scherma Scuola di Spada e Sciabola", "Auckland Sword & Shield": "Auckland Sword and Shield",
+  "Big Tree": "Big Tree Combat Academy", "BSIS": "Brisbane School of Iberian Swordsmanship",
+  "Canterbury HFC": "Canterbury Historical Fencing Club", "CESA": "Cairns European Sword Academy", "CIA": "Collegium in Armis",
+  "FCoA": "Fitzroy College of Arms", "FSV": "Fechtschule Victoria", "GLECA": "Glen Lachlann Estate College of Arms",
+  "HEFT": "Historical European Fighting Tasmania", "Invicta": "Invicta Fencing Academy", "Invicta Fencing": "Invicta Fencing Academy",
+  "Iron Folk Combat": "IronFolk Combat", "Ironclad": "Ironclad Academy Of The Sword", "MMC": "Melbourne Messer Club",
+  "SdB": "Spada di Bolognese", "SHF": "The School of Historical Fencing", "Stoccata": "Stoccata School of Defence",
+  "Sword Fighter": "Sword Fighter Gold Coast", "Sword-Point": "Sword-Point College of Arms", "Ursa Major": "Ursa Major HEMA Academy",
+  "Vanguard": "Vanguard Swordsmanship Academy", "VHCA": "Victorian Historical Combat Academy", "WMCC": "Whangarei Medieval Combat Club"
+};
+// Points on an event sheet that the workbook's Leaderboard sheet missed: "year name" -> its (too low) total. The event sheet is used.
+const SHORT_TOTALS = { "2023 Michael Smallridge": 0, "2023 Denis Antipov": 1.5, "2023 Edward Carey": 0 };
 // Workbook club spellings (used only if a fighter has no club on HEMA Ratings). Confirmed by Nelson, 2026-12-07.
 const CLUB_FIXES = { "Aucklan Longsword": "Auckland Longsword", "FCoA": "Fitzroy College of Arms" };
 const AUNZ = /^(Australia|New Zealand)$/;
@@ -46,7 +82,10 @@ const RATINGSETS = [1, 5, 4, 3, 9, 6];
 const DELAY_MS = 2000;
 
 // Division name -> HEMA Ratings division id (as in index.html's WEAPON_NAMES). Order matters: rapier & dagger before rapier.
+// 0: a listed division outside the site's six (past seasons); it counts in the National table only.
 const WEAPONS = [
+  [/side\s*sword\s*(and|&)\s*dagger|broad\s*sword|single\s*sword|spear|^dagger$|dussack|^marozzo|^3 weapons$|^mixed$|^team$/i, 0],
+  [/^s\s*&\s*b$/i, 6],
   [/rapier\s*(and|&)\s*dagger/i, 4], [/rapier/i, 5], [/sword\s*(and|&)\s*buckler/i, 6],
   [/side\s*sword/i, 9], [/sab(re|er)/i, 3], [/long\s*sword/i, 1]
 ];
@@ -147,7 +186,8 @@ async function hemaratingsFighters() {
 }
 const cols = row => Object.keys(row).sort((a, b) => a.length - b.length || a.localeCompare(b));
 
-async function main() {
+// One season's data from its workbook. past: a finished season (events named and ordered as on the Leaderboard sheet).
+function buildSeason(file, year, hr, past) {
   const sheets = readWorkbook(file);
   const lb = sheets.find(s => /^leaderboard$/i.test(s.name));
   if (!lb) throw new Error('No "Leaderboard" sheet');
@@ -160,7 +200,7 @@ async function main() {
     const n = clean(r[cName]);
     if (!n) continue;
     const prev = info.get(n);
-    const club = clean(r[cClub]), state = clean(r[cState]).toUpperCase();
+    const club = clean(r[cClub]), state = STATE_OVERRIDES[`${year} ${n}`] || clean(r[cState]).toUpperCase() || STATE_FIXES[n] || "";
     if (prev && (prev.club !== club || prev.state !== state)) console.warn(`Warning: ${n} is listed twice with different club/state; using the first`);
     if (!prev) info.set(n, { club, state });
   }
@@ -170,22 +210,22 @@ async function main() {
   for (const s of sheets) {
     if (NOT_EVENTS.test(s.name.trim()) || !s.rows.length) continue;
     const h = s.rows[0];
-    const nameCol = cols(h).find(c => /^fencer name$/i.test(clean(h[c])));
+    const nameCol = cols(h).find(c => /^(fencer name|#REF!)$/i.test(clean(h[c]))); // #REF!: a broken link in two Marozzo Cup sheets
     const totalCol = cols(h).find(c => /^total$/i.test(clean(h[c])));
     if (!nameCol || !totalCol) { console.warn(`Skipping sheet "${s.name}": no Fencer Name / Total columns`); continue; }
     const divCols = cols(h).filter(c => c > totalCol && c.length >= totalCol.length && clean(h[c]));
     const divisions = divCols.map(c => {
-      const label = clean(h[c]);
+      const label = clean(h[c]).replace(/\s*\+\s*\d+$/, ""); // "Rapier 33 +1": the +1 is the size bonus
       const size = Number((label.match(/(\d+)\s*\)?\s*$/) || [])[1]) || null;
       const name = label.replace(/\(?\s*\d+\s*\)?\s*$/, "").trim();
       const w = (WEAPONS.find(([re]) => re.test(name)) || [])[1];
-      if (!w) throw new Error(`Sheet "${s.name}": cannot tell the weapon of division "${label}"`);
+      if (w == null) throw new Error(`Sheet "${s.name}": cannot tell the weapon of division "${label}"`);
       return { name: name.charAt(0).toUpperCase() + name.slice(1), w, size };
     });
     const e = events.length;
     events.push({ name: s.name.trim(), divisions });
     for (const r of s.rows.slice(1)) {
-      const n = clean(r[nameCol]);
+      const raw = clean(r[nameCol]), n = NAME_FIXES[raw] || raw;
       if (!n) continue;
       let sum = 0;
       divCols.forEach((c, d) => {
@@ -199,6 +239,8 @@ async function main() {
     }
   }
 
+  if (past) tidyEvents(events, fencers, lb, cols(head).filter(c => !/^(fencer name|club|state|total|rank)$/i.test(clean(head[c])) && clean(head[c])));
+
   // Check against the Leaderboard sheet's totals (a fencer listed twice there is compared on their highest row).
   const lbTotal = new Map();
   const cTotal = colOf(/^total$/i);
@@ -210,7 +252,6 @@ async function main() {
   // the name -> the one from Australia or New Zealand, else stop. A name match from another country, for a fencer the
   // workbook places in Australia or New Zealand, is accepted only at the workbook's club (e.g. a French national at an NZ
   // club); at another club it may be a namesake, so the build stops: confirm it with an ALIASES entry.
-  const hr = await hemaratingsFighters();
   const byName = new Map();
   for (const p of hr.values()) { const k = norm(p.n); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
   const byId = new Map(), dropped = [], renamed = [], foreign = [];
@@ -218,7 +259,7 @@ async function main() {
     const i = info.get(n);
     if (!i) throw new Error(`${n} scored points but is not on the Leaderboard sheet (no club or state)`);
     const total = pts.reduce((t, x) => t + x[2], 0);
-    if (cTotal && Math.abs(total - lbTotal.get(n)) > 1e-9) throw new Error(`${n}: events add to ${total}, Leaderboard sheet says ${lbTotal.get(n)}`);
+    if (cTotal && Math.abs(total - (lbTotal.get(n) ?? 0)) > 1e-9 && SHORT_TOTALS[`${year} ${n}`] !== (lbTotal.get(n) ?? 0)) throw new Error(`${n}: events add to ${total}, Leaderboard sheet says ${lbTotal.get(n)}`);
     let f = ALIASES[n] ? hr.get(ALIASES[n]) : null;
     if (ALIASES[n] && !f) throw new Error(`Alias for ${n}: fighter ${ALIASES[n]} is not on the HEMA Ratings lists`);
     if (!f) {
@@ -238,7 +279,7 @@ async function main() {
     const prev = byId.get(f.id);
     if (prev) { prev.pts.push(...pts); continue; }
     const ts = TITLE_STATE[i.state] || null;
-    byId.set(f.id, { n: f.n, id: f.id, club: f.club || CLUB_FIXES[i.club] || i.club, state: i.state, ts, pts });
+    byId.set(f.id, { n: f.n, id: f.id, club: (past && (PAST_CLUBS[i.club] || i.club)) || f.club || CLUB_FIXES[i.club] || i.club, state: i.state, ts, pts });
   }
   if (foreign.length) throw new Error(`Matched by name to a fighter from outside Australia and New Zealand, though the workbook ` +
     `places them there. If it is the same person, add them to ALIASES; if not, they are not on HEMA Ratings:\n  ${foreign.join("\n  ")}`);
@@ -249,14 +290,56 @@ async function main() {
     year, source: path.basename(file), generated: new Date().toISOString().slice(0, 10),
     titleStates: TITLE_STATES, events, fencers: out
   };
-  fs.writeFileSync(OUT,
-    "// Generated by tools/build-ahfl.js from the AHFL's season workbook. Do not edit by hand.\n" +
-    `window.AHFL = ${JSON.stringify(data)};\n`);
   const nDiv = events.reduce((t, e) => t + e.divisions.length, 0);
-  console.log(`Wrote ${OUT}: ${events.length} events, ${nDiv} divisions, ${out.length} fencers with points ` +
+  console.log(`${year}: ${events.length} events, ${nDiv} divisions, ${out.length} fencers with points ` +
     `(${out.filter(f => !f.ts).length} not eligible for titles: ${out.filter(f => !f.ts).map(f => `${f.n} (${f.state || "no state"})`).join(", ")})`);
   if (renamed.length) console.log(`Names from HEMA Ratings: ${renamed.join("; ")}`);
   if (dropped.length) console.log(`Left out, not found on HEMA Ratings: ${dropped.join("; ")}`);
+  return data;
+}
+
+// Past seasons: drop divisions with no points (planned but not scored), then name and order the events as the Leaderboard
+// sheet does (its columns run in calendar order; one 2025 sheet still has the previous year's name). Each sheet is paired
+// with the column whose points match it best.
+function tidyEvents(events, fencers, lb, eventCols) {
+  const scored = new Set([...fencers.values()].flat().map(([e, d]) => `${e} ${d}`));
+  const byEvent = events.map((e, ei) => {
+    const m = new Map();
+    for (const [n, pts] of fencers) for (const [pe, , p] of pts) if (pe === ei) m.set(n, (m.get(n) || 0) + p);
+    return m;
+  });
+  const nameCol = cols(lb.rows[0]).find(c => /^fencer name$/i.test(clean(lb.rows[0][c])));
+  const order = events.map((e, ei) => {
+    const agree = c => lb.rows.slice(1).filter(r => Number(r[c]) && byEvent[ei].get(clean(r[nameCol])) === Number(r[c])).length;
+    const c = eventCols.slice().sort((a, b) => agree(b) - agree(a))[0];
+    if (agree(c) < 0.75 * byEvent[ei].size) throw new Error(`Sheet "${e.name}": no Leaderboard column matches its points`);
+    return { ei, c, pos: eventCols.indexOf(c), name: clean(lb.rows[0][c]) };
+  }).sort((a, b) => a.pos - b.pos);
+  if (new Set(order.map(o => o.c)).size !== events.length) throw new Error("Two event sheets match the same Leaderboard column");
+  const newE = [], newD = [];
+  const tidy = order.map((o, i) => {
+    newE[o.ei] = i;
+    const old = events[o.ei], divisions = [];
+    newD[o.ei] = old.divisions.map((d, di) => scored.has(`${o.ei} ${di}`) ? divisions.push(d) - 1 : null);
+    return { name: o.name.toLowerCase() === old.name.toLowerCase() ? old.name : o.name, divisions };
+  });
+  events.splice(0, events.length, ...tidy);
+  for (const pts of fencers.values()) for (const p of pts) { const e = p[0]; p[0] = newE[e]; p[1] = newD[e][p[1]]; }
+}
+
+async function main() {
+  const hr = await hemaratingsFighters();
+  const head = "// Generated by tools/build-ahfl.js from the AHFL's season workbook. Do not edit by hand.\n";
+  if (args.includes("--past")) {
+    const seasons = {};
+    for (const [y, f] of Object.entries(PAST_FILES)) seasons[y] = buildSeason(path.join(__dirname, "..", "data", f), Number(y), hr, true);
+    fs.writeFileSync(PAST_OUT, head.replace("workbook", "workbooks for past seasons") + `window.AHFL_PAST = ${JSON.stringify(seasons)};\n`);
+    console.log(`Wrote ${PAST_OUT}`);
+  } else {
+    const data = buildSeason(file, year, hr, false);
+    fs.writeFileSync(OUT, head + `window.AHFL = ${JSON.stringify(data)};\n`);
+    console.log(`Wrote ${OUT}`);
+  }
 }
 
 main().catch(e => { console.error(e.message || e); process.exit(1); });
